@@ -8,7 +8,7 @@ _Twenty-eight principles for the machine layer of governance_
 
 **Status**: In force. This corpus has standing over every Terrene Foundation specification. A specification answers to it; it describes no specification.
 
-**Version**: 1.1 | December 2026
+**Version**: 1.2 | December 2026
 
 **License**: CC BY 4.0
 
@@ -32,6 +32,7 @@ they are named in § *What this document does not claim*.
 
 **Provenance.** The Foundation holds this corpus as an anchor document, established 26 August 2026,
 with principles 1 to 25 established on 27 August 2026, 26 and 27 on 30 August, and 28 on 23 December.
+Principles 2, 7, 21 and 22 were extended on 23 December 2026.
 Each principle's statement, body and
 failure line here is the anchor's text, character for character; where the two ever differ, the anchor
 governs. Two passages reproducing text from an unpublished third-party document have been removed for
@@ -214,7 +215,19 @@ in that literature.** The board's question is not whether authority attenuates c
 processes. It is *does the machine still hold the authority we actually granted, now that the
 resolution behind it may have lapsed.*
 
-> **A specification fails this when** any grant may convey more than the granter holds, at any depth, or a grant survives the **withdrawal or lapse** of the authority that made it, or **authority may be held by a component with no grant that conferred it**.
+A grant often rests on a check: this person was vetted, this system was tested. The check was of one
+holder, on one date. When the holder changes, the period ends, or something happens that the check did
+not foresee, what the grant stood on has gone, although nobody has withdrawn anything. Renewing it means
+checking again, not moving the date.
+
+*Prior art for the check, and we claim none.* NIST SP 800-53 Rev. 5 calls for individuals to be screened
+before they are given access and screened again under conditions the organisation defines (PS-3). When
+someone changes post, PS-5 asks the organisation to *"Review and confirm ongoing operational need for
+current logical and physical access authorizations to systems and facilities when individuals are
+reassigned or transferred to other positions within the organization"*. Both concern people. The same
+reasoning reaches a tested system whose model has been replaced.
+
+> **A specification fails this when** any grant may convey more than the granter holds, at any depth, or a grant survives the **withdrawal or lapse** of the authority that made it, or **authority may be held by a component with no grant that conferred it**; or, where a grant is conditional on a check of its holder, the grant may outlast that check, or pass to a holder who has not been checked, or state neither a period nor an event that ends the check's validity.
 
 **3. What a system may do is decided by the organisation, not assessed by the system.**
 A system must not extend itself into work it was not given. Which of its systems handles which kind of
@@ -398,7 +411,16 @@ An agent taking an irreversible action in milliseconds collapses the interval in
 possible. **The claim is not that detective controls are lesser; they are controls in good standing.
 The claim is that the window the frameworks assume has closed.**
 
-> **A specification fails this when** an irreversible action may proceed on a detective control alone, with no correction path inside the window in which correction is still possible.
+A check made beforehand is prevention only for the faults it can find. One that confirms the sender and
+never opens the parcel prevents the wrong sender, not the wrong contents. Where nothing can be undone
+afterwards, a board needs to know which faults its check would miss.
+
+*The nearest practice elsewhere* is in identity checking. NIST SP 800-63-4 sets how strongly to verify a
+person by the harm an error would do: *"the impact categories and impact levels are evaluated to
+determine the initial assurance levels"*. That matches the strength of a check to the harm. This
+principle adds a second question: which faults the check cannot find.
+
+> **A specification fails this when** an irreversible action may proceed on a detective control alone, with no correction path inside the window in which correction is still possible; or a prior check may be counted as prevention of a fault it cannot detect.
 
 **8. A required control that can be absent is not required.**
 Where a human decision is required before something takes effect, a system with no such decision step
@@ -588,12 +610,24 @@ can prevent that. What it delivers is that the fabrication is **attributable** a
 disowned. That is worth more than the overclaim, and stating it is the difference between a contract a
 board can rely on and one it cannot.
 
+An intact record shows that an entry was not altered. It does not show that the entry was true. Where a
+record is used to judge a named person, that person is often the only one who can say it was wrong when
+it was made. Whether they are owed sight of it is counsel's question.
+
+*Data-protection law already contains the parts of this.* Under Regulation (EU) 2016/679, Article 15(1)
+gives a person *"access to the personal data"* being processed about them, and Article 15(4) provides
+that the copy they receive *"shall not adversely affect the rights and freedoms of others"*. Article 16
+lets incomplete data be completed, *"including by means of providing a supplementary statement"*. For
+certain automated decisions, Article 22(3) protects the right *"to express his or her point of view and
+to contest the decision"*. What a person is owed depends on the law that applies to them, so this
+principle covers only what the system must be able to do.
+
 *Prior art:* hash-linked, tamper-evident ordering of records without a trusted archivist is Haber and
 Stornetta (1991); the principles that make an attestation about a remote party mean anything — freshness,
 target-controlled disclosure, explicit claim semantics under composition — are Coker et al. (2011). In
 law, Federal Rules of Evidence 902(13)–(14) on self-authenticating electronic records.
 
-> **A specification fails this when** the record is verifiable only by its producer, or the specification claims a property its own security section disclaims.
+> **A specification fails this when** the record is verifiable only by its producer, or the specification claims a property its own security section disclaims; or, where it provides for records to be used in a decision about a named person, it gives no means to show that person what was relied on, with what concerns only others removed, or to keep their objection and its outcome with the record.
 
 **22. A control's presence is not evidence that it binds. Only its observed operation is.**
 Governance apparatus fully present on paper and inert in practice is the characteristic failure of
@@ -607,12 +641,23 @@ structure and activity is not visible from outside. At the machine layer it is m
 which changes the equilibrium those accounts describe. That is the contribution, and it is the whole
 of it.
 
+The evidence must be of that control. A reviewer under whom nothing went wrong may have judged well, may
+have been kept from error by the limits around them, or may have been lucky. The result reads the same
+in all three. The same is true of a reviewer marked down for a loss that the limits or chance produced.
+What bears on the reviewer is the reasoning recorded at the time, weighed by someone else, or their
+response to a case known to be wrong.
+
+*People judge a decision by its result even when they think they should not.* Baron and Hershey (1988)
+ran five studies with undergraduate subjects, who rated decisions more favourably when they turned out well:
+*"Although subjects who were asked felt that they should not consider outcomes in making these
+evaluations, they did so."*
+
 *The strongest objection to this document.* Bamberger (2010) argues the opposite: that automating
 compliance transfers legal interpretation to programmers, masks uncertainty and induces automation
 bias — that automation makes oversight **worse**. We think observability is the answer to it, and we
 would rather have that argued now than assumed.
 
-> **A specification fails this when** conformance may be claimed on the presence of a control, with no evidence of its operation.
+> **A specification fails this when** conformance may be claimed on the presence of a control, with no evidence of its operation; or a result that the surrounding limits, or chance, could equally have produced may be accepted, on its own, as evidence of how well a control works.
 
 **23. An executed action traces back to the position that authorised it.**
 It must be possible to take any action a system took and follow it back to the approved position that
@@ -794,6 +839,7 @@ evidence, when it arrives, settles the question rather than being read to fit.
 | 1.0     | September 2026 | First publication of the corpus. Carries the twenty-seven principles established in the Foundation's anchor between 27 and 30 August 2026, with two passages of unpublished third-party text removed and their attribution retained. |
 | 1.0.1   | December 2026  | Principle 12: the disclosure that two Foundation standards permitted approval by timeout is moved to the past tense, because both were changed on 23 December 2026. No principle changes. |
 | 1.1     | December 2026  | Principle 28 added: one approved limit gives one answer, whichever system applies it. No existing principle changes. |
+| 1.2     | December 2026  | Principles 2, 7, 21 and 22 extended, in the body and the failure line: a grant ends when the check it rests on ends (2); a check is not prevention of a fault it cannot detect (7); a person judged on a record can be shown it, and their objection is kept with it (21); a result that limits or chance could have produced is not, alone, evidence about a control (22). No opening statement changes, and there are still twenty-eight principles. |
 
 ---
 
@@ -803,7 +849,7 @@ services against those standards are delivered by independent commercial entitie
 Foundation._
 
 _Cite as: Hong, J. (2026g). The Expert Corpus: From Decision to Control. White Paper Series,
-Version 1.1. Terrene Foundation._
+Version 1.2. Terrene Foundation._
 
 _See also: Hong, J. (2026a). CARE: A Core Thesis, for governance philosophy. Hong, J. (2026b). EATP:
 A Core Thesis, for trust verification. Hong, J. (2026c). CO: A Core Thesis, for methodology.
