@@ -8,9 +8,19 @@ _Why Organizational Architecture Is the Missing Layer for Governed AI at Scale_
 
 **Status**: Ratified Terrene Foundation standard (v1.0). Promoted from Working Architecture on 2026-06-21; see Section 16 for the promotion record.
 
-**Version**: 1.0 | June 2026 (promoted from 0.1-WA, March 2026)
+**Version**: 1.0.1 | December 2026
 
 **License**: CC BY 4.0
+
+---
+
+## v1.0.1 erratum
+
+A substantive correction to v1.0. The principle of monotonic tightening is unchanged.
+
+| Erratum | Defect in v1.0 | Resolution |
+| ------- | -------------- | ---------- |
+| **E1** (numeric limits) | Section 5.3 gave one rule for numeric limits, min(). It is correct for ceilings in one currency. Applied to a required wait or to a rate limit, it can produce a child envelope wider than its parent, which the section forbids. | The table now states each case: ceilings take the smaller value, required waits take the larger, every rate limit is kept, and different currencies are rejected rather than converted. The formal statement now says "at most as permissive as", and the table of familiar patterns places rate limiting under Temporal. |
 
 ---
 
@@ -244,19 +254,21 @@ Each layer uses EATP's five constraint dimensions without modification.
 
 No envelope at any level can be wider than any ancestor envelope. Authority can only tighten through delegation.
 
-Formally: for any child envelope E_child under parent envelope E_parent, for every dimension d: E_child.d is at most E_parent.d.
+Formally: for any child envelope E_child under parent envelope E_parent, for every dimension d: E_child.d is at most as permissive as E_parent.d.
 
 Enforced at write time. A wider envelope is rejected with the violating dimension identified. This implements the principle that delegated authority cannot exceed the delegator's authority (Fama & Jensen, 1983; Hart & Moore, 1990).
 
-The intersection operation is defined per dimension, following XACML's (OASIS, 2013) principle that policy combining algorithms must be formally specified:
+The intersection operation is defined by kind of constraint; the principal kinds are shown below, grouped by dimension, following XACML's (OASIS, 2013) principle that policy combining algorithms must be formally specified:
 
 | Dimension     | Intersection                                                        | Example                                                           |
 | ------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Financial     | min() of numeric limits                                             | min($500K, $100K) = $100K                                         |
+| Financial     | min() of ceilings in the same currency; different currencies are rejected, not converted | min($500K, $100K) = $100K                                         |
 | Operational   | set intersection of allowed actions; set union of blocked actions   | allowed: {A,B,C} and {A,B} = {A,B}                                |
-| Temporal      | overlap of operating windows; union of blackout periods             | Mon-Fri 07:00-20:00 and Mon-Fri 09:00-18:00 = Mon-Fri 09:00-18:00 |
+| Temporal      | overlap of operating windows; union of blackout periods; max() of required waits; every rate limit is kept and all must be satisfied | Mon-Fri 07:00-20:00 and Mon-Fri 09:00-18:00 = Mon-Fri 09:00-18:00 |
 | Data Access   | min() of classification ceiling; set intersection of allowed scopes | min(CONFIDENTIAL, RESTRICTED) = RESTRICTED                        |
 | Communication | set intersection of allowed recipients and channels                 | {internal, banking} and {internal} = {internal}                   |
+
+The operation follows the direction in which a constraint tightens, not its data type. A ceiling tightens downward, so the smaller value applies. A required wait tightens upward, so the larger value applies.
 
 Each operation guarantees that the result is at most as permissive as either input. This is a deny-overrides combining algorithm in XACML terms: wherever two envelopes disagree, the more restrictive value applies. Absent dimensions are treated as maximally permissive (the parent imposes no constraint on that dimension). When composed allowed and blocked sets overlap for Operational actions, the blocked set takes precedence (deny-overrides).
 
@@ -439,7 +451,7 @@ When you define Advisory (D1-R1-D2) and Trading (D1-R1-D3) as separate D contain
 | Inter-service APIs                        | Bridges (scoped, audited, bilateral)                  |
 | RBAC (role to permission to resource)     | Containment + clearance + envelope (structural)       |
 | Approval workflows (coded step-by-step)   | Verification gradient (auto-surfaces held actions)    |
-| Rate limiting middleware                  | Operational dimension of the operating envelope       |
+| Rate limiting middleware                  | Temporal dimension of the operating envelope       |
 | Budget controls                           | Financial dimension of the operating envelope         |
 | Audit logging (sprinkled throughout code) | EATP records by construction                          |
 | Data classification labels                | Knowledge clearance framework (enforced, not labeled) |
@@ -698,6 +710,7 @@ Williamson, O. E. (1985). _The Economic Institutions of Capitalism_. Free Press.
 | 0.8     | 2026-03-21 | Cross-thesis coherence audit: EATP Conformant description now complete (reasoning traces included), classification level attribution corrected, Property 5 acknowledged as CO's domain. Section 10 (Architectural Inversion) added. Enterprise GRC positioning (SAP GRC, Microsoft Entra, Zero Trust). 55 references. Conditional accept (Round 7).                                                                                                                     |
 | 0.1-WA  | 2026-03-21 | Repackaged as Working Architecture. Added provenance disclosure, Foundation independence statement, PACT reference implementation stats (133 modules, 41K LOC, 4,191 tests). Added Section 16 (promotion criteria). Shadow Agent Planning (analysis spec Part 6) earmarked for CO methodology.                                                                                                                                                                          |
 | 1.0     | 2026-06-21 | Promoted from Working Architecture to a ratified Terrene Foundation standard, peer to CARE/EATP/CO, by founder determination that accumulated maturity evidence (production commercial deployment + open reference implementations + adversarial validation) is sufficient. Title "A Working Architecture" → "A Core Thesis"; citation key Hong (2026f) retained. Section 16 reframed as the promotion record. Supersedes ADR-003 Decision 1; see terrene journal 0034. |
+| 1.0.1   | 2026-12-23 | Erratum E1: Section 5.3 states the rule for required waits, rate limits and different currencies, where min() is wrong or undefined. Monotonic tightening is unchanged. |
 
 ---
 

@@ -8,9 +8,19 @@ _Doing Better Things, Not Just Doing Things Better_
 
 **Author**: Dr. Jack Hong, Singapore Management University
 
-**Version**: 2.2.1 | August 2026
+**Version**: 2.2.2 | December 2026
 
 **License**: CC BY 4.0
+
+---
+
+## v2.2.2 erratum
+
+A substantive correction to v2.2.1. It withdraws one permission; no other argument, definition or falsification condition changes.
+
+| Erratum | Defect in v2.2.1 | Resolution |
+| ------- | ---------------- | ---------- |
+| **E1** (approval by timeout) | The Graceful Degradation principle allowed a held action to be approved after a timeout, as an organizational policy choice. That contradicts the paper's own position that accountability stays with people: when nobody has decided, no person is accountable for the approval. | The permission is withdrawn. A held action that nobody decides ends in refusal or escalation, never approval. |
 
 ---
 
@@ -365,7 +375,7 @@ CARE stands for Collaborative Autonomous Reflective Enterprise. Each word is cho
 3. **Transparency as Foundation**: Every AI action is fully visible---not because humans watch everything, but because the ability to look makes the choice not to look an informed one
 4. **Continuous Operation**: AI maintains consistent quality; humans bring judgment when needed, not when the clock demands it
 5. **Human Accountability Preserved**: Every consequential action traces to human authority through the trust chain
-6. **Graceful Degradation**: When AI reaches competence boundaries, it degrades safely---reduced autonomy, increased transparency, escalation---preserving human agency. Graceful degradation also applies to human unavailability: when a held action cannot be resolved because no authorized reviewer is available, implementations should reduce autonomy rather than block indefinitely. Auto-approval after timeout is a policy choice requiring explicit organizational authorization.
+6. **Graceful Degradation**: When AI reaches competence boundaries, it degrades safely---reduced autonomy, increased transparency, escalation---preserving human agency. Graceful degradation also applies to human unavailability: when a held action cannot be resolved because no authorized reviewer is available, implementations should reduce autonomy rather than block indefinitely. A held action is never approved because time has passed: without a decision it ends in refusal or escalation.
 7. **Evolutionary Trust**: Trust boundaries evolve based on demonstrated performance, not assumption
 8. **Purpose Alignment**: AI executes within human-defined organizational purposes, not its own optimization targets
 
@@ -514,6 +524,8 @@ The tools used were Claude Code (Anthropic) with specialized subagents for resea
 | 2.0     | March 2026    | Organizational economics grounding (Fama & Jensen, Hart & Moore, Holmstrom). Constrained Organization introduced. Eight CARE principles defined |
 | 2.1     | March 2026    | Separated CARE (philosophy) from Constrained Organization (integration). Scope boundaries enforced. Agency theory foundation strengthened       |
 | 2.2     | August 2026   | Publication reconciliation (terrene#73): restored the no-independent-validation / no-peer-review disclosure and the analyst attribution for "control plane", both dropped from the custodial copy while the published copy retained them |
+| 2.2.1   | August 2026   | Erratum E1: the reference-implementation counts are restated as a dated census |
+| 2.2.2   | December 2026 | Erratum E1: approval by timeout is withdrawn. A held action that nobody decides ends in refusal or escalation, never approval |
 
 ---
 
