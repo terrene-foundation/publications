@@ -6,11 +6,17 @@ _Why Trust Lineage Is the Missing Infrastructure for Enterprise AI_
 
 **Author**: Dr. Jack Hong, Singapore Management University
 
-**Version**: 2.3.1 | August 2026
+**Version**: 2.3.2 | December 2026
 
 **License**: CC BY 4.0
 
 ---
+
+## Erratum — v2.3.2 (2026-12-23)
+
+| Erratum | Defect in v2.3.1 | Resolution |
+| ------- | ---------------- | ---------- |
+| **E1** (approval by timeout) | The verification gradient said HELD actions SHOULD NOT be approved after a timeout, and then allowed it if a FLAGGED Audit Anchor recorded the fact. A record that nobody decided is not a decision, and the resulting action does not trace to human authority. | The permission is withdrawn. A HELD action whose deadline expires is denied, escalated, or held for a further limited period under a downgraded posture, and the expiry is recorded. This is a normative change: an implementation that approves on timeout no longer conforms. |
 
 ## Erratum — v2.3.1 (2026-08-22)
 
@@ -172,7 +178,7 @@ When an agent proposes an action, the system checks the entire Trust Lineage Cha
 | **Held**          | Soft limit exceeded      | Queue for human approval         |
 | **Blocked**       | Hard limit violated      | Reject with explanation          |
 
-This gradient focuses human attention where it matters: near boundaries and at limits, rather than distributing it across all actions. A manager does not need to see the routine transactions. They need to see the ones approaching limits or entering grey areas. HELD actions SHOULD NOT auto-approve after timeout. Implementations MAY auto-deny or auto-downgrade the action instead. Any organization that enables timeout-based auto-approval MUST audit the weaker guarantee by recording a FLAGGED Audit Anchor, acknowledging that the action proceeded without explicit human authorization.
+This gradient focuses human attention where it matters: near boundaries and at limits, rather than distributing it across all actions. A manager does not need to see the routine transactions. They need to see the ones approaching limits or entering grey areas. HELD actions MUST NOT be approved because a timeout has passed. When its deadline expires, a HELD action is denied, escalated to another reviewer, or held for a further limited period under a downgraded posture, and the expiry is recorded in an Audit Anchor.
 
 The reference implementation provides three verification levels that trade off speed for thoroughness: QUICK (~1ms, hash and expiration check), STANDARD (~5ms, capability and constraint validation), and FULL (~50ms, cryptographic signature verification of the entire chain including reasoning trace hash and signature verification when present). These latency figures are design targets, not benchmarks; actual performance depends on implementation, storage backend, and chain depth. A `REASONING_REQUIRED` constraint mandates that reasoning traces be present. The name expresses organizational policy intent; enforcement escalates with the verification gradient: at STANDARD level, missing reasoning produces a non-blocking warning; at FULL level, missing reasoning when `REASONING_REQUIRED` is active causes verification failure. When reasoning traces are present at FULL level, both hash integrity and signature validity are verified. Production deployments can select the appropriate level based on the sensitivity of each operation.
 
@@ -738,3 +744,4 @@ _This paper is Hong (2026b), derived from the theoretical foundation in Hong, J.
 | 2.2     | March 2026    | Structured reasoning traces with dual-binding cryptographic signing. REASONING_REQUIRED constraint type. Confidentiality classification. Verification gradient integration (QUICK ignores → STANDARD warns → FULL fails) |
 | 2.3     | August 2026   | Publication reconciliation (terrene#73): merged two unsynced edit streams. Restored the Notational Conventions (RFC 2119/8174) block and the normative Conformance levels, which existed only in the published copy; adopted the current kailash-py v2.28.1 / `kailash.trust` implementation surface; retained the custodial additions (dimension-scoped delegation, chain-depth guidance, posture-transition triggers, proxy enforcement pattern, VerificationBundle, held-timeout rule, PACT references) |
 | 2.3.1   | August 2026 | Erratum E1: the reference-implementation census is restated as a dated census of the pinned tag `kailash-py v2.28.1`, with its counting basis. Figures verified against the tag; no count changed |
+| 2.3.2   | December 2026 | Erratum E1: approval by timeout is withdrawn. A HELD action whose deadline expires is denied, escalated or held for a further limited period, never approved |
