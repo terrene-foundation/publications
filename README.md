@@ -28,6 +28,12 @@ Open publications from the [Terrene Foundation](https://terrene.foundation) — 
 
 **The Expert Corpus** — *From Decision to Control*. The Foundation's own body of expert principles on machine-enforceable governance: twenty-eight statements of what must be true of the layer beneath a board's decision, each carrying the test that a specification can fail. It sits one level above the ratified standards, which are written from it rather than described by it. In force as a Foundation anchor since 27 August 2026.
 
+## Drafts for comment
+
+These are working drafts. They are not Foundation standards and must not be cited as standards. They carry no citation key.
+
+- **CARE Human Competency**, Working Draft 0.1 (23 December 2026): [PDF](drafts/CARE-Human-Competency-Draft.pdf) · [Markdown](drafts/CARE-Human-Competency-Draft.md). How an organisation could assess whether people are ready to oversee AI systems. It has not been tested. To comment, [open an issue](https://github.com/terrene-foundation/publications/issues).
+
 ## The Four Ratified Standards
 
 The Foundation's four ratified standards form an integrated set, with PACT providing organizational structure:
