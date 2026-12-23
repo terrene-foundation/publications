@@ -8,11 +8,18 @@ _Why Organizational Architecture Is the Missing Layer for Governed AI at Scale_
 
 **Status**: Ratified Terrene Foundation standard (v1.0). Promoted from Working Architecture on 2026-06-21; see Section 16 for the promotion record.
 
-**Version**: 1.0.1 | December 2026
+**Version**: 1.0.2 | December 2026
 
 **License**: CC BY 4.0
 
 ---
+
+## v1.0.2 erratum
+
+| Erratum | Defect in v1.0.1 | Resolution |
+| ------- | ---------------- | ---------- |
+| **E1** (roles that report to the board) | The grammar in Section 4.2 allowed only departments and teams directly under the board. A company secretary or chief internal auditor who reports to the board could not be represented. | The board's children are now a `body`: roles, departments and teams. |
+| **E2** (bridge approval) | Section 12.9 said the specification requires only bilateral agreement for a bridge. Section 4.4 also requires approval by the lowest common ancestor or a designated compliance role. | Section 12.9 now agrees with Section 4.4. |
 
 ## v1.0.1 erratum
 
@@ -195,14 +202,14 @@ This constraint encodes a governance principle from Fama and Jensen (1983): deci
 In BNF:
 
 ```
-organization ::= BOD ( unit )*
+organization ::= BOD body
 unit         ::= container head body
 container    ::= "D" | "T"
 head         ::= "R"                    /* mandatory */
 body         ::= ( R | unit )*
 ```
 
-BOD denotes the Board of Directors or equivalent apex governance body. When a D or T is created without an R, the system auto-creates a vacant head role. Vacant roles satisfy the constraint but cannot execute.
+BOD denotes the Board of Directors or equivalent apex governance body. Its children are a `body`, so a role such as a company secretary may report to the board directly. When a D or T is created without an R, the system auto-creates a vacant head role. Vacant roles satisfy the constraint but cannot execute.
 
 ### 4.3 Positional Addressing
 
@@ -519,7 +526,7 @@ Tomasev et al. (2026) identify 16 attack vectors for AI delegation systems. I ha
 
 (2) **Compromised agent within envelope**: A prompt-injected or jailbroken agent operating within its envelope is invisible to PACT. PACT governs boundaries, not behavior. Runtime behavioral monitoring is a complementary requirement that PACT does not provide.
 
-(3) **Bridge collusion**: Two role holders establish a bridge that creates a combined capability neither was intended to have, bypassing information barriers. Bridge creation should require approval from a common ancestor or designated compliance role; the current specification requires only bilateral agreement.
+(3) **Bridge collusion**: Two role holders establish a bridge that creates a combined capability neither was intended to have, bypassing information barriers. Section 4.4 therefore requires approval from the lowest common ancestor or a designated compliance role. Approval makes the crossing attributable; it does not show that the combination is wise.
 
 (4) **Posture gaming**: The supervisor who benefits from higher agent autonomy also controls posture advancement, creating a conflict of interest. Posture advancement should involve an independent assessor.
 
@@ -711,6 +718,7 @@ Williamson, O. E. (1985). _The Economic Institutions of Capitalism_. Free Press.
 | 0.1-WA  | 2026-03-21 | Repackaged as Working Architecture. Added provenance disclosure, Foundation independence statement, PACT reference implementation stats (133 modules, 41K LOC, 4,191 tests). Added Section 16 (promotion criteria). Shadow Agent Planning (analysis spec Part 6) earmarked for CO methodology.                                                                                                                                                                          |
 | 1.0     | 2026-06-21 | Promoted from Working Architecture to a ratified Terrene Foundation standard, peer to CARE/EATP/CO, by founder determination that accumulated maturity evidence (production commercial deployment + open reference implementations + adversarial validation) is sufficient. Title "A Working Architecture" → "A Core Thesis"; citation key Hong (2026f) retained. Section 16 reframed as the promotion record. Supersedes ADR-003 Decision 1; see terrene journal 0034. |
 | 1.0.1   | 2026-12-23 | Erratum E1: Section 5.3 states the rule for required waits, rate limits and different currencies, where min() is wrong or undefined. Monotonic tightening is unchanged. |
+| 1.0.2   | 2026-12-23 | Errata E1 and E2: the Section 4.2 grammar admits roles that report directly to the board, and Section 12.9 agrees with Section 4.4 on bridge approval. |
 
 ---
 
