@@ -2,13 +2,13 @@
 
 **What must be true of the layer beneath a board's decision**
 
-_Twenty-seven principles for the machine layer of governance_
+_Twenty-eight principles for the machine layer of governance_
 
 **Author**: Dr. Jack Hong, Terrene Foundation
 
 **Status**: In force. This corpus has standing over every Terrene Foundation specification. A specification answers to it; it describes no specification.
 
-**Version**: 1.0.1 | December 2026
+**Version**: 1.1 | December 2026
 
 **License**: CC BY 4.0
 
@@ -31,7 +31,8 @@ and never the other way round. Four things a board must attend to are deliberate
 they are named in § *What this document does not claim*.
 
 **Provenance.** The Foundation holds this corpus as an anchor document, established 26 August 2026,
-with the present set of principles established on 27 August 2026. Each principle's statement, body and
+with principles 1 to 25 established on 27 August 2026, 26 and 27 on 30 August, and 28 on 23 December.
+Each principle's statement, body and
 failure line here is the anchor's text, character for character; where the two ever differ, the anchor
 governs. Two passages reproducing text from an unpublished third-party document have been removed for
 publication and one passage discussing that document shortened; where an idea from it remains, the
@@ -94,11 +95,12 @@ A framework that can absorb every outcome as confirmation is a belief, not a gov
 this document states what would show it wrong (§ *What would falsify this*), states its limits where
 it has them, and **cites the prior art it rests on rather than claiming it**.
 
-Seven of the principles below rest on settled practice in other fields — authority attenuation from
+Eight of the principles below rest on settled practice in other fields — authority attenuation from
 capability-based security, least privilege from operating-system design, the limits of rule-following
 from safety science, tamper-evident attributable evidence from digital time-stamping and remote
 attestation, requirements traceability from safety-critical avionics, auditability of an authority
-against its own will from Certificate Transparency, and purpose limitation from data-protection law.
+against its own will from Certificate Transparency, purpose limitation from
+data-protection law, and conformance by identical result from access-control standards.
 Each says so where it stands. A board-facing document gains authority by
 showing that what it asks for is already the settled practice of aviation, operating systems and
 evidence law, not a novel demand.
@@ -156,7 +158,7 @@ change. Nothing was approved, and the constraint moved from Enforced to Instruct
 
 # The principles
 
-Twenty-seven, in six groups. Each states what must be **true** — not how to build it. The mechanism is
+Twenty-eight, in six groups. Each states what must be **true** — not how to build it. The mechanism is
 a specification's job, and specifications are written from these, not the reverse.
 
 Each carries the test that makes it an authority rather than an essay: **what a specification does
@@ -553,6 +555,24 @@ is no third category, and nothing may quietly close the gap without one of the t
 
 > **A specification fails this when** a difference may be closed without either a recorded variation or a recorded exception.
 
+**28. One approved limit gives one answer, whichever system applies it.**
+A board approves one limit. It is applied by whatever each part of the organisation has bought or built.
+If two of these read it differently, the board has approved two limits and seen one. Each can pass its own
+tests while this is true, because nothing compares their answers. The comparison is made by putting the
+same worked cases to each, and it counts only if someone other than the supplier can repeat it.
+
+*Distinct from principle 20.* That governs a part that departs from the approved position. This governs
+parts that each believe they are following it.
+
+*Prior art, and we claim none.* For its functional requirements, OASIS XACML 3.0 (2013) says *"an
+implementation is conformant as long as it produces the same result as is specified here"*, however it
+works internally.
+
+*What is missing is the link to the limit the board approved.* XACML begins once a rule is in machine form.
+A board's limit begins as a sentence, and two faithful translations can differ.
+
+> **A specification fails this when** two implementations may both claim conformance and decide differently on the same approved limit, action and facts; or a limit its published form cannot carry may be dropped, approximated or read differently without that being reported to whoever approved it; or conformance may be claimed without published worked cases whose results someone other than the claimant can repeat.
+
 ## VI. Evidence
 
 **21. A record must be built to be disbelieved, and must state what it does not prove.**
@@ -752,6 +772,9 @@ competence and is less authoritative for having tried.
   if the work not done under a too-tight grant produces incident reports, escalations or exception
   requests at a rate comparable to the work refused under a too-wide one, then nothing has to be built
   to detect it, and the principle asks for an instrument the organisation did not need.
+- **On one answer.** Principle 28 claims that systems which each follow an approved limit still decide
+  differently unless someone compares them. If independent implementations given the same limits and the
+  same worked cases reliably agree without comparison, the principle adds cost and no protection.
 - **On repurposing.** Principle 27 claims that a record read against the people in it stops describing
   what happened. It is falsified if the content of governance records is indistinguishable between
   organisations that use them in appraisal and organisations that do not — and the sharpest single
@@ -768,8 +791,9 @@ evidence, when it arrives, settles the question rather than being read to fit.
 
 | Version | Date           | Changes                                                                                                                                                                                             |
 | ------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | September 2026 | First publication of the corpus. Carries the twenty-seven principles as established in the Foundation's anchor on 27 August 2026, with two passages of unpublished third-party text removed and their attribution retained. |
+| 1.0     | September 2026 | First publication of the corpus. Carries the twenty-seven principles established in the Foundation's anchor between 27 and 30 August 2026, with two passages of unpublished third-party text removed and their attribution retained. |
 | 1.0.1   | December 2026  | Principle 12: the disclosure that two Foundation standards permitted approval by timeout is moved to the past tense, because both were changed on 23 December 2026. No principle changes. |
+| 1.1     | December 2026  | Principle 28 added: one approved limit gives one answer, whichever system applies it. No existing principle changes. |
 
 ---
 
@@ -779,7 +803,7 @@ services against those standards are delivered by independent commercial entitie
 Foundation._
 
 _Cite as: Hong, J. (2026g). The Expert Corpus: From Decision to Control. White Paper Series,
-Version 1.0.1. Terrene Foundation._
+Version 1.1. Terrene Foundation._
 
 _See also: Hong, J. (2026a). CARE: A Core Thesis, for governance philosophy. Hong, J. (2026b). EATP:
 A Core Thesis, for trust verification. Hong, J. (2026c). CO: A Core Thesis, for methodology.
