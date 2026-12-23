@@ -6,13 +6,13 @@ Open publications from the [Terrene Foundation](https://terrene.foundation) — 
 
 | Paper                        | Version | PDF                                        | Source                                         |
 | ---------------------------- | ------- | ------------------------------------------ | ---------------------------------------------- |
-| CARE: A Core Thesis          | v2.2.1  | [PDF](CARE-Core-Thesis.pdf)                | [Markdown](CARE-Core-Thesis.md)                |
-| EATP: A Core Thesis          | v2.3.1  | [PDF](EATP-Core-Thesis.pdf)                | [Markdown](EATP-Core-Thesis.md)                |
+| CARE: A Core Thesis          | v2.2.2  | [PDF](CARE-Core-Thesis.pdf)                | [Markdown](CARE-Core-Thesis.md)                |
+| EATP: A Core Thesis          | v2.3.2  | [PDF](EATP-Core-Thesis.pdf)                | [Markdown](EATP-Core-Thesis.md)                |
 | CO: A Core Thesis            | v1.2.1  | [PDF](CO-Core-Thesis.pdf)                  | [Markdown](CO-Core-Thesis.md)                  |
 | COC: A Core Thesis           | v1.1    | [PDF](COC-Core-Thesis.pdf)                 | [Markdown](COC-Core-Thesis.md)                 |
 | The Constrained Organization | v1.1.1  | [PDF](Constrained-Organization-Thesis.pdf) | [Markdown](Constrained-Organization-Thesis.md) |
-| PACT: A Core Thesis          | v1.0    | [PDF](PACT-Core-Thesis.pdf)                | [Markdown](PACT-Core-Thesis.md)                |
-| The Expert Corpus            | v1.0    | [PDF](Expert-Corpus.pdf)                   | [Markdown](Expert-Corpus.md)                   |
+| PACT: A Core Thesis          | v1.0.1  | [PDF](PACT-Core-Thesis.pdf)                | [Markdown](PACT-Core-Thesis.md)                |
+| The Expert Corpus            | v1.0.1  | [PDF](Expert-Corpus.pdf)                   | [Markdown](Expert-Corpus.md)                   |
 
 **CARE** — Collaborative Autonomous Reflective Enterprise. Governance philosophy for enterprise AI. Dual Plane Model, Mirror Thesis, Human-on-the-Loop, Constrained Organization.
 
