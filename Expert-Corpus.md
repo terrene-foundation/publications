@@ -8,7 +8,7 @@ _Twenty-seven principles for the machine layer of governance_
 
 **Status**: In force. This corpus has standing over every Terrene Foundation specification. A specification answers to it; it describes no specification.
 
-**Version**: 1.0 | September 2026
+**Version**: 1.0.1 | December 2026
 
 **License**: CC BY 4.0
 
@@ -464,10 +464,10 @@ not a decision-maker.
 *This condition is Elizabeth Fong and Von Leong's, and it is adopted here as they state it. The
 formulation is theirs.*
 
-Two of the Foundation's published standards currently permit the opposite [disclosure]: `eatp/03-operations.md`
-allows auto-approve on timeout provided a flagged record is written, and
-`care/01-philosophy/01-first-principles.md` allows it as an organisational policy choice. **Both
-change. The principle governs, not the specifications.**
+Two of the Foundation's published standards permitted the opposite until December 2026 [disclosure]: `eatp/03-operations.md`
+allowed auto-approve on timeout provided a flagged record was written, and
+`care/01-philosophy/01-first-principles.md` allowed it as an organisational policy choice. **Both
+were changed. The principle governs, not the specifications.**
 
 *What is missing is that no binding instrument requires it.* IMDA's agentic framework comes closest and
 states it for one case — *"Denying action by default when approval infrastructures fail (e.g. when human
@@ -769,6 +769,7 @@ evidence, when it arrives, settles the question rather than being read to fit.
 | Version | Date           | Changes                                                                                                                                                                                             |
 | ------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1.0     | September 2026 | First publication of the corpus. Carries the twenty-seven principles as established in the Foundation's anchor on 27 August 2026, with two passages of unpublished third-party text removed and their attribution retained. |
+| 1.0.1   | December 2026  | Principle 12: the disclosure that two Foundation standards permitted approval by timeout is moved to the past tense, because both were changed on 23 December 2026. No principle changes. |
 
 ---
 
@@ -778,7 +779,7 @@ services against those standards are delivered by independent commercial entitie
 Foundation._
 
 _Cite as: Hong, J. (2026g). The Expert Corpus: From Decision to Control. White Paper Series,
-Version 1.0. Terrene Foundation._
+Version 1.0.1. Terrene Foundation._
 
 _See also: Hong, J. (2026a). CARE: A Core Thesis, for governance philosophy. Hong, J. (2026b). EATP:
 A Core Thesis, for trust verification. Hong, J. (2026c). CO: A Core Thesis, for methodology.
