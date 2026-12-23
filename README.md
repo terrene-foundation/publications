@@ -12,7 +12,7 @@ Open publications from the [Terrene Foundation](https://terrene.foundation) — 
 | COC: A Core Thesis           | v1.1    | [PDF](COC-Core-Thesis.pdf)                 | [Markdown](COC-Core-Thesis.md)                 |
 | The Constrained Organization | v1.1.1  | [PDF](Constrained-Organization-Thesis.pdf) | [Markdown](Constrained-Organization-Thesis.md) |
 | PACT: A Core Thesis          | v1.0.2  | [PDF](PACT-Core-Thesis.pdf)                | [Markdown](PACT-Core-Thesis.md)                |
-| The Expert Corpus            | v1.0.1  | [PDF](Expert-Corpus.pdf)                   | [Markdown](Expert-Corpus.md)                   |
+| The Expert Corpus            | v1.1    | [PDF](Expert-Corpus.pdf)                   | [Markdown](Expert-Corpus.md)                   |
 
 **CARE** — Collaborative Autonomous Reflective Enterprise. Governance philosophy for enterprise AI. Dual Plane Model, Mirror Thesis, Human-on-the-Loop, Constrained Organization.
 
@@ -26,7 +26,7 @@ Open publications from the [Terrene Foundation](https://terrene.foundation) — 
 
 **PACT** — Principled Architecture for Constrained Trust. Organizational grammar for accountability at institutional scale. D/T/R addressing, operating envelope delegation, knowledge clearance, verification gradient. Ratified Terrene Foundation standard (v1.0, promoted 2026-06-21; promotion record in Section 16).
 
-**The Expert Corpus** — *From Decision to Control*. The Foundation's own body of expert principles on machine-enforceable governance: twenty-seven statements of what must be true of the layer beneath a board's decision, each carrying the test that a specification can fail. It sits one level above the ratified standards, which are written from it rather than described by it. In force as a Foundation anchor since 27 August 2026.
+**The Expert Corpus** — *From Decision to Control*. The Foundation's own body of expert principles on machine-enforceable governance: twenty-eight statements of what must be true of the layer beneath a board's decision, each carrying the test that a specification can fail. It sits one level above the ratified standards, which are written from it rather than described by it. In force as a Foundation anchor since 27 August 2026.
 
 ## The Four Ratified Standards
 
