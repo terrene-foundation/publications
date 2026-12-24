@@ -1,0 +1,884 @@
+# EATP Interoperability
+
+**Status**: Working Draft
+**Version**: 0.6
+**Date**: 2026-12-24
+**Supersedes**: v0.5 (2026-12-23), v0.4 (2026-12-23), v0.3 (2026-08-25), v0.2 (2026-08-25), v0.1 (2026-08-22)
+**License**: CC BY 4.0
+**Editor**: Terrene Foundation Standards Working Group
+
+---
+
+## 0. Conventions
+
+The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in BCP 14 [RFC 2119] [RFC 8174] when, and only when, they appear in all capitals, as shown here.
+
+### 0.1 Version history
+
+This document was first given a version identifier on 2026-08-22. No version number was
+published before that date, so no citation can be bound to an earlier state. The table
+records the substantive amendments.
+
+The minor number counts them. It does not imply that every number below the first one
+listed was ever published.
+
+| Substantive amendment | Date |
+| --- | --- |
+| **v0.1** — the first numbered version. Its text dates from 2026-03-15. | 2026-08-22 |
+| **v0.2** — VerificationBundle reconciled with the tiered audit dispatcher: the bundle now partitions its Audit Anchors by dispatcher tier and carries the global-anchor sequence, so it can satisfy `eatp/09-tiered-audit-dispatcher.md` N9-X-03 as it stood at v1.1.1. The same amendment opens the schema and pins the signed pre-image, because the tier fields need both. **This is a breaking change**: a bundle produced under v0.1 does not validate under v0.2 — see § VerificationBundle → Migration from v0.1. | 2026-08-25 |
+| **v0.3** — follow-on from `eatp/09-tiered-audit-dispatcher.md` v1.2, **not a defect in v0.2**. That erratum (E5) amended N9-X-03 itself, adding **clause 6**: an export whose range carries an implicit-v1 (D2a) or pre-registry explicit-form (D2d) anchor must also carry the signed `eatp/08` §4.3.1 witnessed adoption marker, and it is REQUIRED at **Conformant**, not Complete. v0.2 satisfied N9-X-03 as it stood at `@v1.1.1`; the clause moved underneath it. This version adds `legacy_form_anchors_present` and `witnessed_adoption_markers` (N6-VB-08) and re-pins every `eatp/09` citation to `@v1.2`. | 2026-08-25 |
+| **v0.4** — follow-on from `eatp/02-trust-lineage-chain.md` v0.4 B-0b and `eatp/09-tiered-audit-dispatcher.md` v1.3 N9-X-03 clauses 7 to 9. A bundle now carries the marker by which each emitter adopted the new Audit Anchor layout, the records that link its earlier anchors to that adoption, and the receipt that proves the position of each anchor in substrate framing. `witnessed_adoption_markers` becomes REQUIRED on every bundle, and `adoption_walk` and `dispatch_receipts` are added (N6-VB-01, 03, 06 and 08). `anchors` also holds the runs of anchors with no attested time that clause 7 requires. **This is a breaking change**: see § VerificationBundle → Migration from v0.3. | 2026-12-23 |
+| **v0.5** — follow-on from `eatp/09-tiered-audit-dispatcher.md` v1.4 and `eatp/02-trust-lineage-chain.md` v0.5. A bundle now carries the key of every signer (`verification_keys`, new), the proof of each tier head that a Merkle root commits (`tier_head_proofs`, new), every adoption marker, the purge receipts for gaps, and the anchors up to a committed head (N6-VB-01, 03, 06 and 08). **This is a breaking change**: see § VerificationBundle → Migration from v0.4. | 2026-12-23 |
+| **v0.6** — follow-on from `eatp/09-tiered-audit-dispatcher.md` v1.5. A bundle now carries the block of each compacted run (`compacted_blocks`, new), the receipt of each compaction and termination, and the evidence that a replaced dispatcher key needs (N6-VB-01, 03, 05 and 06). N6-VB-05 says what follows where no witness proof exists. **This is a breaking change**: see § VerificationBundle → Migration from v0.5. | 2026-12-24 |
+
+### 0.2 Pin register
+
+Cross-spec citations in this document whose pinned version diverges from the cited spec's current version, with the review that put each one there. Required by `eatp/00-suite-conformance.md@v1.2` §3.4. A pin equal to its target's current version needs no row. **`Reviewed against` is the version actually read when reaching the verdict** — a hold expires when the cited spec moves past it, so a hold is re-earned at each amendment, never inherited.
+
+| Cited spec | Pinned | Reviewed against | Verdict | Date |
+| --- | --- | --- | --- | --- |
+| `eatp/02-trust-lineage-chain.md` | `@v0.3` | v0.6 | **held**, at one site: N6-VB-08, "a legacy-form Audit Anchor carries no principal field". That is a statement about Element 5 as it stood at v0.3. From v0.4 the anchor carries `principal_ref` (B-1), and v0.5 and v0.6 leave B-1 unchanged, so a re-pin would make the sentence false. Every other citation of `eatp/02` here is at v0.6 | 2026-12-24 |
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.2` → `@v1.3` on 2026-12-23. **Reviewed against** v1.3, which adds the kept `DispatchReceipt` and the signed-tier check (§3.2), `prior_anchor_hash` on a purge (§4.3), profiles (§4.4), the Merkle construction (§5.2) and clauses 7 to 9 of N9-X-03. **Basis:** N9-X-03 is **affected in substance**, and N6-VB-01, N6-VB-03 and N6-VB-06 are the re-validation: `dispatch_receipts` carries clause 9, and the markers and the walk carry clause 8. N9-D-01, N9-G-02, N9-G-03, §3.4, the tier names of §4.1 and the genesis rule of §5.1 are unchanged. §7.1 still defines no filtered export (N9-X-01 to N9-X-03 only)._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.3` → `@v0.4` on 2026-12-23. **Reviewed against** v0.4, which fixes the signed layout of an Audit Anchor in Element 5 (B-0 to B-7) and closes its signed members to unlisted ones. **Basis:** the canonical form of a reasoning trace (Section 6) is unchanged; its shortcut to JCS is withdrawn only for Audit Anchors. The two sentences N6-VB-07 quotes are still there word for word. Each now has an exception for the signed members of an anchor, which N6-VB-07 states._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.1.1` → `@v1.2` on 2026-12-23. **Reviewed against** v1.2, which amends D1 (§3.4: an anchor carrying `record_format` is hashed as `eatp/02` B-7(b-bis) states) and exempts anchors already in a chain from re-signing (§7.3). **Basis:** this spec cites D2a, D2d and the marker shape of §4.3.1, none of which v1.2 changes._
+
+_`eatp/12-trust-vault-key-binding.md` re-pinned `@v1.1.1` → `@v1.2` on 2026-12-23. **Reviewed against** v1.2, which adds the B-9 members and three subtypes to the vault anchors (§4.5.1) and defines `principal_set_root`. **Basis:** N6-VB-06 cites N12-AU-03 as the precedent for signing a named list of fields. v1.2 adds three subtypes to that clause and keeps the named list._
+
+_`eatp/00-suite-conformance.md` re-pinned `@v1.0.2` → `@v1.1` on 2026-12-23. **Reviewed against** v1.1, which restates D1 and D7 as amended (§2.2, §2.7) and notes where `alg_id` sits in substrate framing (§2.1). **Basis:** this spec cites N-suite-5 (§2.4), which is unchanged._
+
+_`eatp/07-conformance.md` re-pinned `@v0.6` → `@v0.7` on 2026-12-23. **Reviewed against** v0.7, which excludes an Audit Anchor already in a chain from automatic re-signing and names all nine clauses of N9-X-03. **Basis:** this spec cites Level 3 by its heading, which is unchanged._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.4` → `@v0.5` on 2026-12-23. **Reviewed against** v0.5, which bars an old-form anchor from a tier that has ever accepted its emitter's adoption anchor, says whose an earlier anchor is, has every adoption marker exported, and says which positions a verifier reports as `position-unproven` (B-0b). **Basis:** B-0b is **affected**, and N6-VB-06 and the marker rule of N6-VB-08 are the re-validation: a bundle now carries every marker. The canonical form of a reasoning trace (Section 6) and the two sentences N6-VB-07 quotes are unchanged._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-23. **Reviewed against** v1.4, which fixes the signed form of a `DispatchReceipt` (N9-D-06), refuses a second dispatch of the same signed anchor where it carries `record_format` (N9-D-07), allows a `null` range on `tier_compacted` and `tier_purged` (§4.4), and extends N9-X-01 and N9-X-03 (keys, markers, purge receipts, head proofs, evidence lines and the end of an export). **Basis:** N9-X-03 is **affected in substance**, and v0.5 of this spec is the re-validation: `verification_keys` carries clause 5, the markers carry clauses 6 and 8, and the anchors up to the committed head, `tier_head_proofs` and the purge receipts in `adoption_walk` carry clause 3. N9-D-01, N9-G-02, N9-G-03, the tier names of §4.1 and the genesis rule of §5.1 are unchanged._
+
+_`eatp/00-suite-conformance.md` re-pinned `@v1.1` → `@v1.1.1` on 2026-12-23. **Reviewed against** v1.1.1, which rewords one sentence of §2.7. **Basis:** this spec cites N-suite-5 (§2.4) and the pin-register rule (§3.4), which are unchanged._
+
+_`eatp/07-conformance.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-23. **Reviewed against** v0.8, which extends the Level-2 and Level-3 export bullets to match N9-X-03. **Basis:** this spec cites Level 3 by its heading, which is unchanged._
+
+_`eatp/12-trust-vault-key-binding.md` re-pinned `@v1.2` → `@v1.3` on 2026-12-24. **Reviewed against** v1.3, which adds six denial subtypes (N12-AU-03), says what a denial names (§4.5.1), keeps the first refusal of each kind beside `vault_denial_summary` (N12-AU-01), and lets a bound of that summary's window be `null` (N12-AU-04). **Basis:** N6-VB-06 cites N12-AU-03 as the precedent for signing a named list of fields. v1.3 adds six subtypes to that clause and keeps the named list._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.5` → `@v0.6` on 2026-12-24. **Reviewed against** v0.6, which lists `pact/03`, `pact/06`, `pact/07` and the new versions of `eatp/09` and `pact/04` in the table after B-0, points to the new profiles, lets type `c` commit to another value where a profile says so, and amends B-0b for compacted runs and for emitters whose anchors one dispatcher key signs. **Basis:** which markers and records B-0b requires in an export is unchanged, except that a walk may cross a compacted run, for which `compacted_blocks` carries the block. The canonical form of a reasoning trace (Section 6) and the two sentences N6-VB-07 quotes are unchanged._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-24. **Reviewed against** v1.5, which names under `delegation` in §4.1 the access decisions that `pact/03` N3P-B-07 sends there, and excepts them from `verify`. v1.5 also fixes the compacted block (N9-R-03), says what a replaced dispatcher key still proves (N9-G-05), and extends clauses 3 to 5 of N9-X-03. **Basis:** N9-X-01 and N9-X-03 are **affected in substance**, and v0.6 of this spec is the re-validation: `compacted_blocks`, `adoption_walk` and `global_anchors` carry what clause 3 adds, and N6-VB-05 follows clause 4. N9-D-01, N9-G-02, N9-G-03, the tier names of §4.1 and the genesis rule of §5.1 are unchanged._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.2` → `@v1.3` on 2026-12-24. **Reviewed against** v1.3, which accepts an implicit-v1 record at the start of a chain that has since moved to `alg_id` (D2a, §4.1 condition 3), and says how "previously" is judged in D2b and D2d. **Basis:** this spec cites D2a and D2d for which records count as legacy forms, the marker of §4.3.1 and the detection rule of §4.3.2. The forms, the marker and the rule are unchanged. The order of records that condition 3 now needs is shown by the chain that a `tiers` entry carries, or, for a tier that ended before the upgrade, by the records in `adoption_walk` and `global_anchors`._
+
+_`eatp/00-suite-conformance.md` re-pinned `@v1.1.1` → `@v1.2` on 2026-12-24. **Reviewed against** v1.2, which restates N-suite-3 (§2.3) after D2a changed. **Basis:** this spec cites N-suite-5 (§2.4) and the pin-register rule (§3.4), which are unchanged._
+
+_`eatp/07-conformance.md` re-pinned `@v0.8` → `@v0.9` on 2026-12-24. **Reviewed against** v0.9, which extends the Level-2 and Level-3 export bullets to match N9-X-03. **Basis:** this spec cites Level 3 by its heading, which is unchanged._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-24. **Reviewed against** v1.4, which does not count a witness run by the Foundation for an adoption or first-v2 marker (D2c, §4.3). **Basis:** the marker shape of §4.3.1 and the detection rule of §4.3.2 are unchanged, and the bundle gains no member. A marker that rests only on a Foundation witness now counts as missing, so a receiver reports `implicit-v1-witness-failure` for it, as N6-VB-08 already has it do for a missing marker._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.5` → `@v1.6` on 2026-12-24. **Reviewed against** v1.6, which does not count a witness run by the Foundation as the external witness, and has a Complete dispatcher say who runs each witness (N9-G-06). **Basis:** every clause of N9-X-03, which N6-VB-03 applies in full, and N9-D-01, N9-G-02, N9-G-05 and N9-R-03 are unchanged. N9-G-03 is **changed** by reference to N9-G-06: a bundle offered at Complete carries the same proofs (N6-VB-05), and one from a Foundation witness no longer counts. The statement of who runs a witness goes with an export and is not a member of it, so the schema stands._
+
+---
+
+## Overview
+
+EATP trust chains can be exported to and imported from industry-standard credential and token formats. This enables interoperability with existing identity, authorization, and compliance infrastructure without requiring counterparties to adopt EATP natively.
+
+The code examples use the Python reference implementation, installed with `pip install "kailash[trust]"`. Its modules for the credential and token formats live under `kailash.trust.interop` and use Ed25519 primitives from `kailash.trust.signing.crypto` (PyNaCl).
+
+**Reasoning trace hashing**: When reasoning traces are present, the `reasoning_trace_hash` is computed over the JCS (JSON Canonicalization Scheme, RFC 8785) canonical serialization as specified in [02-trust-lineage-chain.md@v0.6, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces). Interoperability implementations must use the same canonical form when recomputing hashes for verification.
+
+## Format Matrix
+
+| Format                          | Module                 | Direction        | Use Case                          |
+| ------------------------------- | ---------------------- | ---------------- | --------------------------------- |
+| JWT (RFC 7519)                  | `kailash.trust.interop.jwt`     | Export/Import    | API authentication, bearer tokens |
+| W3C Verifiable Credentials      | `kailash.trust.interop.w3c_vc`  | Export/Import    | Cross-organization trust          |
+| DID (Decentralized Identifiers) | `kailash.trust.interop.did`     | Generate/Resolve | Agent identity                    |
+| UCAN v0.10.0                    | `kailash.trust.interop.ucan`    | Export/Import    | Decentralized delegation          |
+| SD-JWT                          | `kailash.trust.interop.sd_jwt`  | Export/Verify    | Selective disclosure              |
+| Biscuit                         | `kailash.trust.interop.biscuit` | Export/Import    | Attenuation tokens                |
+| VerificationBundle              | the format is defined below | Export/Import    | Offline audit, compliance, archival |
+
+## JWT (RFC 7519)
+
+### What It Is
+
+JSON Web Tokens are the standard bearer token format for web APIs. EATP uses JWTs to serialize trust chains, capability attestations, and delegation records into signed, portable tokens that existing API infrastructure can process.
+
+### How EATP Maps to JWT
+
+EATP uses standard IETF claims plus custom `eatp_*` claims:
+
+| JWT Claim                                    | Source                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| `iss` (issuer)                               | `authority_id` from genesis record                                       |
+| `sub` (subject)                              | `agent_id` from genesis record                                           |
+| `iat` (issued at)                            | Current UTC timestamp                                                    |
+| `exp` (expiration)                           | Earliest expiry across chain components                                  |
+| `jti` (JWT ID)                               | UUID4 unique token identifier                                            |
+| `eatp_version`                               | EATP protocol version (`0.1.0`)                                          |
+| `eatp_type`                                  | Token type (`trust_chain`, `capability_attestation`, `delegation`)       |
+| `eatp_chain`                                 | Serialized trust lineage chain data                                      |
+| `eatp_chain.delegations[].reasoning_trace`   | Reasoning trace on delegation (if present and within disclosure scope)   |
+| `eatp_chain.audit_anchors[].reasoning_trace` | Reasoning trace on audit anchor (if present and within disclosure scope) |
+
+Reasoning traces with confidentiality `public` or `restricted` are included in the `eatp_chain` claim. Reasoning traces classified `confidential` or above are omitted from the JWT; only `reasoning_trace_hash` is included.
+
+Signing algorithm: EdDSA (Ed25519).
+
+### Code Example
+
+```python
+from kailash.trust.interop.jwt import export_chain_as_jwt, import_chain_from_jwt
+
+# Export a trust chain as a signed JWT
+token = export_chain_as_jwt(chain, signing_key, algorithm="EdDSA")
+
+# Import and verify a JWT, recovering the trust chain
+restored_chain = import_chain_from_jwt(token, verify_key, algorithm="EdDSA")
+
+# Export individual records
+from kailash.trust.interop.jwt import export_capability_as_jwt, export_delegation_as_jwt
+
+cap_token = export_capability_as_jwt(attestation, signing_key)
+del_token = export_delegation_as_jwt(delegation, signing_key)
+```
+
+### Functions
+
+| Function                                                        | Description                         |
+| --------------------------------------------------------------- | ----------------------------------- |
+| `export_chain_as_jwt(chain, signing_key, algorithm)`            | Export full chain as signed JWT     |
+| `import_chain_from_jwt(token, verify_key, algorithm)`           | Import and verify JWT, return chain |
+| `export_capability_as_jwt(attestation, signing_key, algorithm)` | Export single capability as JWT     |
+| `export_delegation_as_jwt(delegation, signing_key, algorithm)`  | Export single delegation as JWT     |
+
+Requires PyJWT, which `kailash[trust]` installs.
+
+## W3C Verifiable Credentials
+
+### What It Is
+
+The W3C Verifiable Credentials Data Model 2.0 is the standard for cryptographically verifiable claims. EATP trust chains and capability attestations can be expressed as VCs for cross-organization trust exchange through standards-compliant verifiable credential systems.
+
+### How EATP Maps to W3C VC
+
+| VC Field            | EATP Mapping                                                                                                                                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@context`          | `["https://www.w3.org/ns/credentials/v2", "https://eatp.dev/ns/credentials/v1"]`                                                                                                                                                  |
+| `type`              | `["VerifiableCredential", "EATPTrustChain"]` or `["VerifiableCredential", "EATPCapabilityAttestation"]`                                                                                                                           |
+| `issuer`            | DID of the authority (`did:eatp:<authority_id>`)                                                                                                                                                                                  |
+| `validFrom`         | Genesis record `created_at`                                                                                                                                                                                                       |
+| `validUntil`        | Earliest expiry across chain components                                                                                                                                                                                           |
+| `credentialSubject` | Serialized chain elements (genesis, capabilities, delegations, constraint envelope, chain hash). Delegation and audit anchor subjects include `reasoningTrace` (if present and within disclosure scope) and `reasoningTraceHash`. |
+| `proof`             | Ed25519Signature2020 proof                                                                                                                                                                                                        |
+
+**The second `@context` address is a name, not a place to download from.** The Foundation does not run a site at `eatp.dev`, and no context document is published there. Do not fetch it when you check a credential. A later version of this draft will give an address that the Foundation controls.
+
+Credential subject fields use camelCase per W3C convention (e.g., `agentId`, `authorityType`, `attesterId`).
+
+### Code Example
+
+```python
+from kailash.trust.interop.w3c_vc import (
+    export_as_verifiable_credential,
+    export_capability_as_vc,
+    verify_credential,
+    import_from_verifiable_credential,
+)
+
+# Export chain as W3C VC
+vc = export_as_verifiable_credential(
+    chain,
+    issuer_did="did:eatp:org-acme",
+    signing_key=private_key_b64,
+)
+
+# Verify the credential
+is_valid = verify_credential(vc, public_key_b64)
+
+# Import back to EATP chain (without re-verifying proof)
+restored = import_from_verifiable_credential(vc)
+
+# Export single capability
+cap_vc = export_capability_as_vc(attestation, "did:eatp:org-acme", private_key_b64)
+```
+
+### Functions
+
+| Function                                                          | Description                                       |
+| ----------------------------------------------------------------- | ------------------------------------------------- |
+| `export_as_verifiable_credential(chain, issuer_did, signing_key)` | Export chain as W3C VC with Ed25519 proof         |
+| `export_capability_as_vc(attestation, issuer_did, signing_key)`   | Export single capability as W3C VC                |
+| `verify_credential(credential, public_key)`                       | Verify Ed25519Signature2020 proof                 |
+| `import_from_verifiable_credential(credential)`                   | Reconstruct chain from VC (no proof verification) |
+
+No additional dependencies beyond PyNaCl (always available).
+
+## DID (Decentralized Identifiers)
+
+### What It Is
+
+Decentralized Identifiers (DIDs) are a W3C standard for self-sovereign identity. EATP defines the `did:eatp` method for agent and authority identity, and supports `did:key` for cross-system compatibility.
+
+### How EATP Maps to DID
+
+EATP supports two DID methods:
+
+**`did:eatp`**: EATP-native identity, derived directly from agent or authority identifiers.
+
+```
+did:eatp:<agent_id>     e.g., did:eatp:agent-001
+did:eatp:<authority_id> e.g., did:eatp:org-acme
+```
+
+**`did:key`**: Standards-compliant key-based identity using Ed25519 multicodec (0xed01) + multibase (base58btc / z-prefix) encoding per the did:key specification.
+
+```
+did:key:z6Mk...         (derived from Ed25519 public key)
+```
+
+DID documents follow W3C DID Core and use `Ed25519VerificationKey2020` for verification methods.
+
+### Code Example
+
+```python
+from kailash.trust.interop.did import (
+    generate_did,
+    generate_did_key,
+    create_did_document,
+    did_from_authority,
+    did_document_to_dict,
+)
+from kailash.trust.signing.crypto import generate_keypair
+
+# Generate EATP-native DID
+did = generate_did("agent-001")
+# -> "did:eatp:agent-001"
+
+# Generate did:key from public key
+_, pub_key = generate_keypair()
+did_key = generate_did_key(pub_key)
+# -> "did:key:z6Mk..."
+
+# Create full DID document
+doc = create_did_document("agent-001", pub_key, authority_id="org-acme")
+doc_dict = did_document_to_dict(doc)
+# {
+#   "@context": ["https://www.w3.org/ns/did/v1", "https://w3id.org/security/suites/ed25519-2020/v1"],
+#   "id": "did:eatp:agent-001",
+#   "controller": "did:eatp:org-acme",
+#   "verificationMethod": [{"id": "did:eatp:agent-001#key-1", ...}],
+#   ...
+# }
+
+# Generate DID from authority
+did = did_from_authority(authority)
+# -> "did:eatp:org-acme"
+```
+
+### Functions
+
+| Function                                                  | Description                                        |
+| --------------------------------------------------------- | -------------------------------------------------- |
+| `generate_did(agent_id)`                                  | Generate `did:eatp:<agent_id>`                     |
+| `generate_did_key(public_key)`                            | Generate `did:key:z6Mk...` from Ed25519 public key |
+| `create_did_document(agent_id, public_key, authority_id)` | Create W3C DID Core document                       |
+| `did_from_authority(authority)`                           | Generate DID from `OrganizationalAuthority`        |
+| `resolve_did(did, registry)`                              | Resolve DID to document via registry lookup        |
+| `did_document_to_dict(doc)`                               | Serialize DID document to JSON-LD dict             |
+| `did_document_from_dict(data)`                            | Deserialize dict to DID document                   |
+
+No additional dependencies.
+
+## UCAN v0.10.0
+
+### What It Is
+
+UCAN (User Controlled Authorization Networks) is a decentralized authorization protocol that enables delegation without a central authority. EATP delegation records can be expressed as UCAN tokens for interoperability with decentralized systems.
+
+### How EATP Maps to UCAN
+
+| UCAN Claim           | EATP Mapping                                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `iss` (issuer)       | `did:eatp:<delegator_id>`                                                                                              |
+| `aud` (audience)     | `did:eatp:<delegatee_id>`                                                                                              |
+| `att` (attenuations) | Capabilities as `{with: "eatp:task:<task_id>", can: "eatp/<capability>"}`                                              |
+| `exp` (expiration)   | Delegation `expires_at` as POSIX timestamp                                                                             |
+| `nnc` (nonce)        | Cryptographic nonce for replay protection                                                                              |
+| `prf` (proofs)       | Empty (root UCAN -- no parent proofs)                                                                                  |
+| `fct` (facts)        | EATP metadata: delegation ID, task, constraints, chain info, reasoning trace (if present and `public` or `restricted`) |
+
+Token format: `base64url(header).base64url(payload).base64url(signature)` with EdDSA signing.
+
+### Code Example
+
+```python
+from kailash.trust.interop.ucan import to_ucan, from_ucan
+from kailash.trust.signing.crypto import generate_keypair
+
+private_key, public_key = generate_keypair()
+
+# Export delegation as UCAN token
+token = to_ucan(delegation, private_key)
+
+# Import and verify UCAN token (full verification: structure, signature, expiry)
+restored_delegation = from_ucan(token, public_key)
+
+# With explicit DIDs
+token = to_ucan(
+    delegation,
+    private_key,
+    delegator_did="did:key:z6Mk...",
+    delegatee_did="did:key:z6Mk...",
+)
+```
+
+### Functions
+
+| Function                                                         | Description                                      |
+| ---------------------------------------------------------------- | ------------------------------------------------ |
+| `to_ucan(delegation, signing_key, delegator_did, delegatee_did)` | Export delegation as UCAN v0.10.0 token          |
+| `from_ucan(token, public_key)`                                   | Import and verify UCAN, return delegation record |
+
+UCAN import performs five verification steps: structure validation, header validation, Ed25519 signature verification, expiration checking, and EATP fact extraction.
+
+Requires PyNaCl.
+
+## SD-JWT (Selective Disclosure)
+
+### What It Is
+
+SD-JWT (Selective Disclosure for JWTs, IETF draft-ietf-oauth-selective-disclosure-jwt) allows holders to present only a subset of claims to verifiers while maintaining cryptographic integrity. An agent can prove it has a certain capability without revealing all other chain details.
+
+### How EATP Maps to SD-JWT
+
+The SD-JWT contains:
+
+- **JWT payload**: An `_sd` array of SHA-256 hashes (one per selectively disclosable claim) plus any always-visible claims.
+- **Disclosures**: Base64url-encoded JSON arrays `[salt, claim_name, claim_value]` appended to the JWT with tilde separators.
+- **Combined format**: `<JWT>~<disc1>~<disc2>~...~`
+
+For trust chains, top-level keys (`genesis`, `capabilities`, `delegations`, `constraint_envelope`, `chain_hash`) are selectively disclosable. For capability attestations, individual fields (`capability`, `scope`, `constraints`, etc.) are selectively disclosable.
+
+**Reasoning trace disclosure**: When a reasoning trace is present on a delegation or audit anchor, the confidentiality level drives SD-JWT disclosure behavior:
+
+| Confidentiality | SD-JWT Behavior                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `public`        | Reasoning trace included as always-disclosed claim                                         |
+| `restricted`    | Reasoning trace included as selectively disclosable claim; disclosed to chain participants |
+| `confidential`  | Reasoning trace hashed only (`_sd` array); disclosure withheld by default                  |
+| `secret`        | Only `reasoning_trace_hash` included; content never serialized in SD-JWT                   |
+| `top_secret`    | Only `reasoning_trace_hash` included; content never leaves issuer                          |
+
+The `reasoning_trace_hash` is always included as an always-visible claim regardless of confidentiality level, providing proof that reasoning was captured without revealing content.
+
+### Code Example
+
+```python
+from kailash.trust.interop.sd_jwt import (
+    create_sd_jwt,
+    verify_sd_jwt,
+    export_chain_as_sd_jwt,
+    export_capability_as_sd_jwt,
+)
+
+# Generic SD-JWT with selective disclosure
+token = create_sd_jwt(
+    claims={"name": "agent-001", "role": "analyst", "clearance": "secret"},
+    signing_key=private_key,
+    disclosed_claims=["name", "role"],  # Included in token
+    always_visible=["name"],            # Always in JWT payload
+)
+# "clearance" is hashed but its disclosure is not included -- verifier cannot see it
+
+# Verify and extract disclosed claims
+result = verify_sd_jwt(token, public_key)
+# {"name": "agent-001", "role": "analyst"}
+
+# Export trust chain with selective disclosure
+chain_token = export_chain_as_sd_jwt(
+    chain,
+    signing_key=private_key,
+    disclosed_claims=["genesis", "capabilities"],
+)
+
+# Export capability with selective disclosure
+cap_token = export_capability_as_sd_jwt(
+    attestation,
+    signing_key=private_key,
+    disclosed_claims=["capability", "scope"],
+)
+```
+
+### Functions
+
+| Function                                                                  | Description                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------- |
+| `create_sd_jwt(claims, signing_key, disclosed_claims, always_visible)`    | Create SD-JWT from arbitrary claims         |
+| `verify_sd_jwt(token, public_key)`                                        | Verify SD-JWT and return disclosed claims   |
+| `export_chain_as_sd_jwt(chain, signing_key, disclosed_claims)`            | Export chain with selective disclosure      |
+| `export_capability_as_sd_jwt(attestation, signing_key, disclosed_claims)` | Export capability with selective disclosure |
+
+Requires PyNaCl.
+
+## Biscuit / Macaroon Tokens
+
+### What It Is
+
+Biscuit is an authorization token format that supports _attenuation_: anyone holding a token can add restrictions without needing the original signing key. EATP implements a Biscuit-inspired binary token format for constraint envelopes, enabling delegation-style constraint tightening at the token level.
+
+### How EATP Maps to Biscuit
+
+The EATP Biscuit format uses a binary layout:
+
+| Segment            | Contents                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Authority block    | Constraint envelope facts (envelope ID, agent ID, constraint hash, active constraints, reasoning trace summary as string fact if present and `public`) |
+| Attenuation blocks | Additional constraints added by downstream holders                                                                                                     |
+| Signature chain    | Ed25519 signatures -- authority signs the block, each attenuator signs `previous_signature + new_block`                                                |
+
+This signature chaining means any tampering with the authority block or any attenuation block invalidates all downstream signatures.
+
+### Code Example
+
+```python
+from kailash.trust.interop.biscuit import to_biscuit, from_biscuit, attenuate, verify_biscuit
+from kailash.trust.signing.crypto import generate_keypair
+
+authority_key, authority_pub = generate_keypair()
+
+# Export constraint envelope as Biscuit token
+token = to_biscuit(envelope, authority_key)
+
+# Add restrictions without the authority key
+attenuator_key, _ = generate_keypair()
+restricted_token = attenuate(token, ["read_only", "no_pii_access"], attenuator_key)
+
+# Verify full signature chain
+is_valid = verify_biscuit(restricted_token, authority_pub)
+
+# Import back to ConstraintEnvelope
+restored_envelope = from_biscuit(restricted_token, authority_pub)
+```
+
+### Functions
+
+| Function                                                   | Description                                |
+| ---------------------------------------------------------- | ------------------------------------------ |
+| `to_biscuit(envelope, signing_key)`                        | Export constraint envelope as binary token |
+| `from_biscuit(token, public_key)`                          | Import and verify token, return envelope   |
+| `attenuate(token, additional_constraints, attenuator_key)` | Add restrictions to token                  |
+| `verify_biscuit(token, public_key)`                        | Verify integrity of token signature chain  |
+
+Requires PyNaCl.
+
+## Regulatory Framework Mapping
+
+### EU AI Act
+
+The EU AI Act (Regulation 2024/1689) establishes requirements for high-risk AI systems. EATP maps to these requirements as follows:
+
+| EU AI Act Requirement             | EATP Mechanism                                                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Art. 9: Risk management           | Trust scoring (5-factor, 0--100) with grade-based thresholds                                                       |
+| Art. 11: Technical documentation  | Trust lineage chain provides complete provenance record; reasoning traces document "description of logic involved" |
+| Art. 12: Record-keeping           | AUDIT operation produces immutable, hash-linked audit trail                                                        |
+| Art. 13: Transparency             | Chain verification: every action traceable to human authority                                                      |
+| Art. 14: Human oversight          | Trust postures enforce graduated human-in-the-loop levels                                                          |
+| Art. 15: Accuracy and robustness  | Constraint envelopes bound agent behavior; cryptographic integrity                                                 |
+| Art. 26: Obligations of deployers | ESTABLISH operation records who authorized each agent                                                              |
+
+### NIST AI Risk Management Framework
+
+| NIST AI RMF Function | EATP Mechanism                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| Govern (GV)          | Genesis records establish organizational authority; postures define oversight levels     |
+| Map (MP)             | Capability attestations declare agent scope; constraint dimensions bound behavior        |
+| Measure (MS)         | Trust scoring provides quantitative risk assessment; shadow enforcement collects metrics |
+| Manage (MG)          | StrictEnforcer blocks unauthorized actions; AUDIT provides compliance evidence           |
+
+### OWASP Agentic Top 10
+
+| OWASP Agentic Risk         | EATP Coverage                                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Excessive agency           | Constraint envelopes (5 dimensions) bound what agents can do                                                                 |
+| Privilege escalation       | Monotonic constraint tightening -- delegations can only narrow, never widen                                                  |
+| Uncontrolled delegation    | Delegation chain tracking with depth limits and chain hash verification                                                      |
+| Lack of accountability     | Full audit trail: every action hashed and linked to trust chain                                                              |
+| Insufficient authorization | VERIFY operation checks capabilities, constraints, and posture before every action                                           |
+| Opaque decision-making     | Trust lineage chain provides cryptographic provenance from authority to action; reasoning traces document decision rationale |
+
+## VerificationBundle
+
+### What It Is
+
+A VerificationBundle is a self-contained export format that packages everything needed to independently verify an EATP trust chain — and the audit chains that record its use — without access to the original trust store. While JWT, W3C VC, UCAN, and other formats serialize individual chain elements or the chain as a whole, a VerificationBundle includes the trust chain, its Audit Anchors partitioned by dispatcher tier, the global anchors committing those tiers, and verification metadata in a single portable document.
+
+**"Self-contained" has a defined meaning here and is not a statement of intent.** For the audit material it is `eatp/09-tiered-audit-dispatcher.md@v1.6` **N9-X-03** (export self-containment), which this format satisfies through N6-VB-03 below. For the trust chain it is the ability to verify every signature and hash link from the Genesis Record forward without contacting the issuer.
+
+VerificationBundles are complementary to the individual credential formats above. They do not replace JWT or W3C VC exports --- they serve a different purpose: enabling offline or cross-system verification where the verifier has no access to the issuer's trust store.
+
+### Use Cases
+
+- **Cross-organizational audit**: Organization A exports a VerificationBundle for Organization B's compliance team to verify without connecting to A's infrastructure.
+- **Regulatory submission**: Submitting a self-contained evidence package to a regulator that demonstrates an agent's trust chain and action history.
+- **Offline verification**: Verifying trust chains in air-gapped environments.
+- **Archival**: Creating a time-stamped, self-contained record of a trust chain's state at a specific point.
+
+### Structure
+
+> **N6-VB-01 (bundle contents)**: A VerificationBundle MUST contain:
+
+| Field                   | Type                  | Description                                                                                                                                                                                                              |
+| ----------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bundle_format`         | string                | Format discriminator. MUST be `"eatp-verification-bundle/0.6"` for a bundle built to this version of this document.                                                                                                      |
+| `bundle_id`             | string (UUID)         | Unique identifier for this bundle                                                                                                                                                                                        |
+| `created_at`            | datetime (ISO 8601)   | When the bundle was created                                                                                                                                                                                              |
+| `eatp_version`          | string                | EATP protocol version (e.g., `"2.2"`)                                                                                                                                                                                    |
+| `chain`                 | TrustLineageChain     | The complete trust chain (Genesis Record through Capability Attestation)                                                                                                                                                 |
+| `audit_model`           | string                | `"tiered"` or `"single-chain"`. See N6-VB-02.                                                                                                                                                                            |
+| `tiers`                 | TierEvidence[]        | Audit evidence, partitioned by dispatcher tier — one entry per tier represented in the bundle's period. See N6-VB-03.                                                                                                     |
+| `global_anchors`        | GlobalAnchor[]        | The signed global anchors `G_k` that N9-X-03 clause 3 requires for the bundle's period, in `index` ascending order. Also each `G_k` that covers a receipt in `adoption_walk` or commits an anchor in it, and the changeover anchor of each replaced dispatcher key, with those that lead back from it where N9-G-05 and clause 3 require them. REQUIRED when `audit_model` is `"tiered"`.                                                                                     |
+| `tier_head_proofs` | TierHeadProof[] | For each global anchor in this bundle that carries `tier_heads_root`, its `tier_head_proof` (`eatp/09-tiered-audit-dispatcher.md@v1.6` §5.2 and N9-X-03 clause 3) for each tier whose anchors or receipts in this bundle it is needed to check, sorted by their JCS bytes. Empty, never absent, where no global anchor carries a root. Also the proofs of the neighbouring entries that the end check of `eatp/09` §7.1 needs for a terminated tier. None is owed where clause 3 says that no proof exists. |
+| `compacted_blocks` | CompactedBlock[] | The block (`eatp/09-tiered-audit-dispatcher.md@v1.6` N9-R-03) of each compacted run that N9-X-03 clause 3 requires for any `tiers` entry, sorted by their JCS bytes. Empty, never absent, where there is none. |
+| `dispatcher_public_key` | string (base64)       | The dispatcher's public verification key when the bundle was made, for `G_k` signature verification. Keys it replaced are in `verification_keys`. Distinct from `signer_public_key` per `eatp/09-tiered-audit-dispatcher.md@v1.6` N9-G-02. REQUIRED when `audit_model` is `"tiered"`.        |
+| `verification_keys` | VerificationKey[] | The keys of N9-X-03 clause 5, in the form it gives, sorted by their JCS bytes: every key of the dispatcher, of each signer of an anchor or receipt in the bundle, and of each marker's signer. A key here does not show whose it is; the receiver checks it as clause 5 states. Empty only where nothing in the bundle needs one. |
+| `legacy_form_anchors_present` | boolean         | Whether any anchor in this bundle — in a `tiers` entry, or a `preceding_anchor_hash`'s referent — is an implicit-v1 (D2a) or pre-registry explicit-form (D2d) record. Declared, never inferred. See N6-VB-08.            |
+| `witnessed_adoption_markers` | WitnessedMarker[] | The signed `{principal, first_seen, marker_sig}` adoption markers of `eatp/08-algorithm-identifier.md@v1.4` §4.3.1, every one held for each principal-chain represented among the legacy-form anchors. Also every marker of `eatp/02-trust-lineage-chain.md@v0.6` B-0b for every emitter whose anchors in this bundle carry `record_format`, and for every emitter that has adopted and has an earlier anchor in it. REQUIRED. Empty only where the bundle needs neither kind. See N6-VB-08. |
+| `adoption_walk` | AuditAnchor[] | Every anchor, rotation receipt, purge receipt and termination receipt that the walk of `eatp/02` B-0b crosses, and every other receipt or anchor of `delegation` that N9-X-03 clause 3 requires for a `tiers` entry (a purge, compaction or termination receipt, or a `dispatcher_key_rotated` anchor), and every record that clause 6 requires, where no `tiers` entry holds it, sorted by hash. Empty, never absent, where there is none. |
+| `dispatch_receipts` | DispatchReceipt[] | The signed `DispatchReceipt` (`eatp/09-tiered-audit-dispatcher.md@v1.6` §3.2 and N9-X-03 clause 9) of every Audit Anchor in `tiers`, `global_anchors` or `adoption_walk` that carries `record_format` and is in substrate framing, sorted by the anchor's hash. Empty, never absent, where there is none. |
+| `verification`          | VerificationMetadata  | Verification state at bundle creation time                                                                                                                                                                               |
+| `bundle_signature`      | string                | Ed25519 signature over `bundle_signing_bytes` (N6-VB-06). This is **not** a signature over the whole bundle.                                                                                                              |
+| `signer_public_key`     | string (base64)       | Public key of the bundle signer, for `bundle_signature` verification                                                                                                                                                     |
+
+The `verification` field MUST contain:
+
+| Field              | Type           | Description                                                     |
+| ------------------ | -------------- | --------------------------------------------------------------- |
+| `verified_at`      | datetime       | When verification was last performed                            |
+| `verification_level` | string       | Level used: `QUICK`, `STANDARD`, or `FULL`                     |
+| `result`           | string         | Verification outcome: `valid`, `valid_with_warnings`, `invalid` |
+| `trust_score`      | object         | Trust score at verification time (grade, numeric score, factors) |
+| `warnings`         | string[]       | Any warnings produced during verification                       |
+| `lineage_chain_hash` | string       | Hash of the `chain` field (the Trust Lineage Chain) at verification time. **Renamed from `chain_hash` at v0.2**: this suite uses "chain" for both the Trust Lineage Chain and a per-tier audit hash chain, and the unqualified name did not say which. Audit-chain commitments are carried by `tiers[].head_hash` and `global_anchors`, never here. The `chain_hash` key of the SD-JWT trust-chain serialization (§ SD-JWT (Selective Disclosure)) is a **different** field on a different structure and is deliberately not renamed; it is a sibling of `genesis` / `capabilities` / `delegations` / `constraint_envelope` and was never ambiguous. |
+
+> **N6-VB-02 (audit model declared, never inferred)**: `audit_model` MUST state which audit architecture produced the anchors in this bundle. `"tiered"` means the anchors were enrolled through an `AuditDispatcher` per `eatp/09-tiered-audit-dispatcher.md@v1.6` N9-D-01, which is mandatory at EATP Conformant and above (`eatp/00-suite-conformance.md@v1.2` §2.4, N-suite-5). `"single-chain"` is available ONLY to an implementation operating below EATP Conformant, and a bundle declaring it MUST NOT be presented as evidence of EATP Conformant or EATP Complete conformance. A consumer MUST NOT infer the audit model from the shape of `tiers`.
+
+> **N6-VB-03 (tier evidence satisfies N9-X-03)**: `tiers` MUST contain exactly one entry per dispatcher tier represented in the bundle's period. Where `audit_model` is `"single-chain"`, `tiers` MUST contain exactly one entry whose `tier` is `null`. Each entry MUST contain:
+>
+> | Field | Type | Description |
+> | --- | --- | --- |
+> | `tier` | string \| null | The dispatcher tier name — one of the five reference tiers of `eatp/09-tiered-audit-dispatcher.md@v1.6` §4.1, or a tier the deployment has explicitly provisioned. `null` if and only if `audit_model` is `"single-chain"`. |
+> | `covered_from` / `covered_to` | datetime (ISO 8601) | The period this entry's material actually covers. |
+> | `retention_window` | string (ISO 8601 duration) | The tier's configured retention at bundle creation, so a reader can distinguish an absence caused by retention from an absence caused by withholding or by tampering. |
+> | `preceding_anchor_hash` | string \| null | The hash of the anchor immediately before the first one in `anchors` (N9-X-03 clauses 2 and 7), or before the first block of this tier in `compacted_blocks` where that block comes first. `null` if and only if that first anchor, or the first anchor of that block, is the tier genesis (`previous_anchor_hash = NULL`, `eatp/09-tiered-audit-dispatcher.md@v1.6` §5.1). |
+> | `anchors` | AuditAnchor[] | Every Audit Anchor held in this tier whose timestamp falls within the covered period (N9-X-03 clause 1; the compacted ones are in `compacted_blocks`) and every anchor in each unbroken run of anchors whose `timestamp` is `unverified` that clause 7 requires, for example where either end of the run adjoins an anchor in the covered period, and every anchor after the period up to the head that clause 3 names, ordered by tier-internal index ascending. |
+> | `head_hash` | string | `H(A_T[last])` for the last anchor in `anchors`, or the last hash of this tier's last block where that comes later, as committed in the covering `G_k.tier_heads[T]`, or by its `tier_heads_root` with the entry in `tier_head_proofs`, or by `final_head_hash` of the receipt of a terminated tier. Where no global anchor in the bundle commits this hash, a receiver reports the anchors after the last committed head as `uncommitted`, and `tail-open` where no global anchor was issued at or after `covered_to` (N9-X-03). |
+> | `sealed` | boolean | Whether the tier was under seal at bundle creation (`eatp/09-tiered-audit-dispatcher.md@v1.6` §3.4). |
+> | `sealed_until` | datetime \| null | The seal's `until`, or `null` where the seal is indefinite or `sealed` is `false`. |
+>
+> Taken together with the bundle-level `global_anchors`, `tier_head_proofs`, `compacted_blocks`, `dispatcher_public_key`, `verification_keys`, `witnessed_adoption_markers`, `adoption_walk` and `dispatch_receipts`, each entry MUST satisfy `eatp/09-tiered-audit-dispatcher.md@v1.6` **N9-X-03** in full for its tier — every clause of it. The global anchors, the proofs of their heads, the compacted blocks, the keys, the adoption markers, the adoption walk and the dispatch receipts are each carried **once at bundle level** rather than duplicated into each entry: a `G_k` is dispatched into the `delegation` tier but is required evidence for all of them, and an adoption marker is keyed by principal-chain, whose anchors may land in several tiers at once. Carrying any of them per entry would recreate the question of which entry "owns" it, and with it the rule forbidding "omit it here because another entry carries it"; at bundle level the question does not arise. A bundle MUST NOT present a partially covered period as complete, and MUST NOT silently narrow a requested period to what survives.
+
+> **N6-VB-04 (no anchor filtering)**: The confidentiality filtering described in § Confidentiality reaches reasoning traces ONLY. An implementation MUST NOT omit an Audit Anchor from a `tiers` entry on confidentiality grounds. Omitting an anchor breaks that tier's `previous_anchor_hash` continuity, violates N9-X-03 clause 1, and is indistinguishable at the receiving end from tampering. An implementation that cannot disclose a tier's anchors MUST omit the entire tier entry and state the omission in `verification.warnings`; it MUST NOT emit a partial entry.
+
+> **N6-VB-05 (Complete-level global-anchor witness proofs)**: Where a bundle is offered as evidence of **EATP Complete** conformance (`eatp/07-conformance.md@v0.9` § "Conformance Level 3: EATP Complete"), each entry in `global_anchors` MUST additionally carry the witness inclusion proof for that `G_k` (N9-X-03 clause 4; `eatp/09-tiered-audit-dispatcher.md@v1.6` N9-G-03). Clause 4 names the global anchors for which no proof exists. A bundle MAY carry them without one, MUST then name each in `verification.warnings`, and is not evidence of EATP Complete for what rests on them. A bundle lacking the other proofs MAY still be a valid EATP Conformant bundle; it MUST NOT be presented as EATP Complete evidence.
+>
+> **Two different witnesses are in play in this format, and they sit at different conformance levels.** This clause governs the **D4 global-anchor witness**, which is a **Complete**-level requirement. The **D2a/D2d adoption-marker witness** of N6-VB-08 is a **Conformant**-level requirement whenever the bundle carries a legacy-form anchor. `eatp/09-tiered-audit-dispatcher.md@v1.6` §7.1 makes the same separation in its own words; a bundle satisfying only this clause is not thereby excused from N6-VB-08, and neither substitutes for the other.
+
+> **N6-VB-06 (signed pre-image is an explicit field list)**: `bundle_signature` MUST be the Ed25519 signature over `bundle_signing_bytes`, defined as the RFC 8785 (JCS) canonical serialization of exactly the following fields, in this order:
+>
+> `bundle_format`, `bundle_id`, `created_at`, `eatp_version`, `chain`, `audit_model`, `tiers`, `global_anchors`, `tier_head_proofs`, `compacted_blocks`, `dispatcher_public_key`, `verification_keys`, `legacy_form_anchors_present`, `witnessed_adoption_markers`, `adoption_walk`, `dispatch_receipts`, `verification`, `reasoning_traces`, `delegations`, `constraint_snapshot`, `signer_public_key`
+>
+> `bundle_signature` is excluded **by construction** — it is not in the list. A field absent from the bundle is omitted from the pre-image rather than serialized as `null`. `metadata` is likewise excluded, which is why it MUST NOT carry anything a verifier consults (§ Relationship to Other Formats). This follows the precedent of `eatp/12-trust-vault-key-binding.md@v1.3` N12-AU-03, where an explicit named field list — not "the record minus the signature" — is what makes the exclusion sound.
+
+> **N6-VB-07 (schema open)**: The `EATPVerificationBundle` schema MUST set `"additionalProperties": true`, consistent with the suite-wide convention stated at `eatp/02-trust-lineage-chain.md@v0.6` § Section 6: Reasoning Traces → Backward Compatibility (*"Old SDKs encountering new fields: schemas use `additionalProperties: true`, so unknown fields are accepted without validation errors"*) and restated in its § Design Implications (*"Schema extensibility (`additionalProperties: true`) ensures forward compatibility for future protocol extensions"*). Before v0.2 this document carried the suite's only `"additionalProperties": false`, which made the tier fields of N6-VB-01 not merely absent but prohibited. A field that a verifier is expected to consult MUST be a named member of the schema AND MUST appear in the N6-VB-06 signed field list; it MUST NOT be smuggled through `additionalProperties` or through `metadata`, because neither is covered by `bundle_signature`. This openness is that of the bundle and its entries. It does not reach the signed members of an Audit Anchor that carries `record_format`, where an unlisted member MUST be rejected (`eatp/02-trust-lineage-chain.md@v0.6` B-7(c) and (f)).
+
+> **N6-VB-08 (legacy-form anchors carry their witnessed adoption markers)**: `legacy_form_anchors_present` MUST be declared on every bundle. It is `true` when any anchor the bundle relies on — an anchor inside any `tiers` entry, or the out-of-range predecessor a `preceding_anchor_hash` refers to — is an implicit-v1 record (`eatp/08-algorithm-identifier.md@v1.4` D2a, no `alg_id` field) or a pre-registry explicit form (D2d).
+>
+> Where it is `true`, `witnessed_adoption_markers` MUST contain, for **every principal-chain represented among those legacy-form anchors**, the signed marker in the `{principal, first_seen, marker_sig}` shape pinned at `eatp/08-algorithm-identifier.md@v1.4` §4.3.1, together with any additional field of that marker which the marker's own signature covers AND a verifier relies on for a D2 decision. This is N9-X-03 clause 6, and per `eatp/09-tiered-audit-dispatcher.md@v1.6` §7.1 it binds at **Conformant** level — it is not a Complete-level extra. Without the marker the offline receiver cannot discharge the `eatp/08` §4.3.2 detection rule and MUST report `implicit-v1-witness-failure` for the affected anchor rather than accept it, which means the bundle fails the offline-verifiability guarantee it exists to provide.
+>
+> **The declaration is required as well as the array, and that choice is deliberate.** If neither were required, a producer holding legacy-form anchors and no markers would leave them out and the bundle would still validate — the cheapest path would be the non-conformant one. With the declaration mandatory, an empty array while declaring `true` fails schema validation, and declaring `false` while carrying a legacy-form anchor is a false statement inside `bundle_signing_bytes` (N6-VB-06), signed by the bundle signer and therefore attributable. The departure is routed and counted rather than excused.
+>
+> **Where a legacy-form anchor's principal-chain cannot be determined from the bundle's own contents, the bundle MUST NOT be emitted as EATP Conformant or EATP Complete evidence.** A legacy-form Audit Anchor carries no principal field (`eatp/02-trust-lineage-chain.md@v0.3` § Element 5: Audit Anchor), so attribution runs through `lineage_hash` against the bundle's `chain`. That is determinate for a bundle covering a single Trust Lineage Chain and is not guaranteed to be determinate otherwise. An implementation MUST fail closed here — refuse to emit — rather than emit a bundle whose clause-6 coverage it cannot establish.
+>
+> The array MUST also contain every marker of `eatp/02-trust-lineage-chain.md@v0.6` B-0b for every emitter whose anchors in the bundle carry `record_format`, and for every emitter that has adopted and has an earlier anchor in it, whatever the value of `legacy_form_anchors_present`. B-0b says which emitter an earlier anchor belongs to, and counts emitters that share a signing key as one. Such a marker carries `record_format` and `adoption_anchors`. It is separate from the marker for D2a or D2d and does not replace it.
+
+A VerificationBundle MAY contain:
+
+| Field                | Type              | Description                                                                |
+| -------------------- | ----------------- | -------------------------------------------------------------------------- |
+| `reasoning_traces`   | ReasoningTrace[]  | Reasoning traces (included per their confidentiality level)                |
+| `delegations`        | DelegationRecord[]| Full delegation chain for traceability                                     |
+| `constraint_snapshot`| ConstraintEnvelope| The active Constraint Envelope at bundle creation time                     |
+| `metadata`           | object            | Arbitrary key-value metadata (e.g., export purpose, recipient identifier)  |
+
+### Migration from v0.5
+
+A v0.5 bundle does not validate under v0.6, because `compacted_blocks` is newly REQUIRED.
+
+- Where no tier in the bundle has a compacted run in or beside its period, none has been terminated, and no dispatcher key that signed anything in the bundle has been replaced, the producer adds `compacted_blocks: []`, sets `bundle_format` to `"eatp-verification-bundle/0.6"` and re-signs over the N6-VB-06 field list.
+- Otherwise the blocks, receipts and global anchors that N9-X-03 clause 3 requires MUST be gathered at the source and the bundle re-exported. For evidence of EATP Complete, so MUST the witness proof of every global anchor.
+
+A v0.5 bundle already delivered is not retroactively invalid. A receiver of one MUST report as unproven what the bundle does not show.
+
+### Migration from v0.4
+
+A v0.4 bundle does not validate under v0.5, because `verification_keys` and `tier_head_proofs` are newly REQUIRED.
+
+- Where each `tiers` entry already ends at the head that N9-X-03 clause 3 names, every marker and every purge receipt for a gap is present, and each dispatch receipt has the form of N9-D-06, the producer adds `verification_keys` and `tier_head_proofs` from its own records, sets `bundle_format` to `"eatp-verification-bundle/0.5"` and re-signs over the N6-VB-06 field list.
+- Otherwise the missing material MUST be gathered at the source and the bundle re-exported.
+
+A v0.4 bundle already delivered is not retroactively invalid. A receiver of one MUST obtain the missing keys elsewhere, and MUST report as unproven what the bundle does not show.
+
+### Migration from v0.3
+
+A v0.3 bundle does not validate under v0.4, because `witnessed_adoption_markers`, `adoption_walk` and `dispatch_receipts` are newly REQUIRED on every bundle.
+
+- A bundle in which no anchor carries `record_format`, and none of whose emitters has adopted it, upgrades **mechanically**: set `bundle_format` to `"eatp-verification-bundle/0.4"`, add `adoption_walk: []` and `dispatch_receipts: []`, add `witnessed_adoption_markers: []` if the field is absent, and re-sign over the N6-VB-06 field list.
+- A bundle in which any anchor carries `record_format`, or any of whose emitters has adopted it, **cannot** be upgraded from the artefact alone. The B-0b markers, the anchors and receipts of the walk, and the dispatch receipts MUST be gathered at the source and the bundle re-exported.
+
+A v0.3 bundle already delivered is not retroactively invalid. Its `bundle_format` says which version it was built to.
+
+### Migration from v0.2
+
+**v0.3 adds one required field and one conditionally required field, and it is a follow-on from an upstream amendment rather than a correction of v0.2.** `eatp/09-tiered-audit-dispatcher.md` v1.2 (erratum E5) amended **N9-X-03 itself**, adding clause 6 and stating that the D2a/D2d adoption-marker witness binds at **Conformant** level. A v0.2 bundle satisfied N9-X-03 as that clause stood at `@v1.1.1`; the clause moved underneath it.
+
+A v0.2 bundle does not validate under v0.3, because `legacy_form_anchors_present` is newly REQUIRED. **Whether it can be upgraded depends on what it carries**, and the distinction is worth stating rather than leaving to be discovered:
+
+- A bundle carrying **no** legacy-form anchor upgrades **mechanically**: set `bundle_format` to `"eatp-verification-bundle/0.3"`, add `legacy_form_anchors_present: false`, and re-sign over the N6-VB-06 field list. No material is needed that the bundle does not already hold.
+- A bundle carrying **any** legacy-form anchor **cannot** be upgraded from the artefact alone. The `{principal, first_seen, marker_sig}` markers live in the verifier's or witness's store, never in the bundle, so the markers must be gathered at the source and the bundle re-exported.
+
+A v0.2 bundle already delivered to a counterparty is not retroactively invalid; it is evidence against N9-X-03 as it stood at `eatp/09@v1.1.1`, and `bundle_format` says so on its face. Where its range carries a legacy-form anchor, the receiver has no way to discharge the `eatp/08` §4.3.2 detection rule offline and MUST treat that anchor as `implicit-v1-witness-failure` rather than accept it — which is precisely the gap clause 6 was added to close.
+
+### Migration from v0.1
+
+A VerificationBundle produced under **v0.1 does not validate under v0.2**, and MUST NOT be presented as evidence of EATP Complete conformance once v0.2 is in force. **This is a breaking change, and it is stated rather than smoothed over.** It is permitted because this document is a **Working Draft**, in which significant changes are to be expected. The Foundation's stability guarantees — breaking changes only in major versions, deprecation warnings in the previous version, migration guidance — attach to a **Published Standard** and do not attach here. Permission to break is not permission to break silently, which is what this subsection exists to prevent.
+
+Three specific breaks:
+
+1. **`anchors` is removed.** Its contents move into `tiers[].anchors`, partitioned by dispatcher tier. A v0.1 bundle's flat `anchors` array is retained by a v0.2 reader only as an unrecognized property under `additionalProperties: true`; it carries no normative meaning and MUST NOT be read as satisfying N6-VB-03.
+2. **`verification.chain_hash` is renamed** to `verification.lineage_chain_hash`. The field is renamed, not redefined: it meant the hash of the Trust Lineage Chain before and means exactly that now. Nothing in v0.2 repurposes it to denote an audit-chain or global-anchor hash.
+3. **`bundle_format`, `audit_model` and `tiers` are newly REQUIRED**, with `global_anchors` and `dispatcher_public_key` REQUIRED when `audit_model` is `"tiered"`. `bundle_signature` additionally changes meaning: it now signs the N6-VB-06 field list rather than "the canonical serialization of the bundle", a construction that was unimplementable because `bundle_signature` is itself a required member of the bundle.
+
+**A v0.1 bundle cannot be mechanically upgraded.** The material v0.2 requires — the tier partition, each tier's predecessor hash outside the range, the covering global anchors, and the dispatcher's verification key — was never in a v0.1 bundle and cannot be recovered from one. Upgrading means **re-exporting from the dispatcher**, not transforming the artefact. A v0.1 bundle already delivered to a counterparty remains exactly what it always was: self-contained for the Trust Lineage Chain, and **not** self-contained for the audit chains in the sense `eatp/09-tiered-audit-dispatcher.md@v1.6` N9-X-03 defines.
+
+`bundle_format` exists so that a consumer can tell the two apart directly, rather than inferring the version from which fields happen to be present.
+
+### JSON Schema Sketch
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EATPVerificationBundle",
+  "type": "object",
+  "required": [
+    "bundle_format",
+    "bundle_id",
+    "created_at",
+    "eatp_version",
+    "chain",
+    "audit_model",
+    "tiers",
+    "tier_head_proofs",
+    "compacted_blocks",
+    "verification_keys",
+    "legacy_form_anchors_present",
+    "witnessed_adoption_markers",
+    "adoption_walk",
+    "dispatch_receipts",
+    "verification",
+    "bundle_signature",
+    "signer_public_key"
+  ],
+  "allOf": [
+    {
+      "if": { "properties": { "audit_model": { "const": "tiered" } } },
+      "then": { "required": ["global_anchors", "dispatcher_public_key"] }
+    },
+    {
+      "if": { "properties": { "legacy_form_anchors_present": { "const": true } } },
+      "then": { "properties": { "witnessed_adoption_markers": { "minItems": 1 } } }
+    }
+  ],
+  "properties": {
+    "bundle_format": {
+      "type": "string",
+      "const": "eatp-verification-bundle/0.6"
+    },
+    "bundle_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eatp_version": {
+      "type": "string"
+    },
+    "chain": {
+      "type": "object",
+      "description": "Serialized TrustLineageChain"
+    },
+    "audit_model": {
+      "type": "string",
+      "enum": ["tiered", "single-chain"]
+    },
+    "tiers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "tier",
+          "covered_from",
+          "covered_to",
+          "retention_window",
+          "preceding_anchor_hash",
+          "anchors",
+          "head_hash",
+          "sealed"
+        ],
+        "properties": {
+          "tier": { "type": ["string", "null"] },
+          "covered_from": { "type": "string", "format": "date-time" },
+          "covered_to": { "type": "string", "format": "date-time" },
+          "retention_window": { "type": "string" },
+          "preceding_anchor_hash": { "type": ["string", "null"] },
+          "anchors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Serialized AuditAnchor"
+            }
+          },
+          "head_hash": { "type": "string" },
+          "sealed": { "type": "boolean" },
+          "sealed_until": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "global_anchors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "Serialized global anchor G_k per eatp/09-tiered-audit-dispatcher.md@v1.6 section 5.2, carrying its witness inclusion proof where the bundle is offered as EATP Complete evidence (N6-VB-05)"
+      }
+    },
+    "tier_head_proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["global_anchor_hash", "tier", "hash", "leaf_index", "tree_size", "audit_path"],
+        "properties": {
+          "global_anchor_hash": { "type": "string" },
+          "tier": { "type": "string" },
+          "hash": { "type": "string" },
+          "leaf_index": { "type": "integer", "minimum": 0 },
+          "tree_size": { "type": "integer", "minimum": 1 },
+          "audit_path": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "compacted_blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tier", "prior_anchor_hash", "anchor_hashes"],
+        "properties": {
+          "tier": { "type": "string" },
+          "prior_anchor_hash": { "type": ["string", "null"] },
+          "anchor_hashes": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "dispatcher_public_key": { "type": "string" },
+    "verification_keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["use", "holder", "alg_id", "public_key"],
+        "properties": {
+          "use": { "type": "string", "enum": ["dispatcher", "signer", "marker"] },
+          "holder": { "type": ["string", "null"] },
+          "alg_id": { "type": "string" },
+          "public_key": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "legacy_form_anchors_present": { "type": "boolean" },
+    "witnessed_adoption_markers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["principal", "first_seen", "marker_sig"],
+        "properties": {
+          "principal": { "type": "string" },
+          "first_seen": { "type": "string", "format": "date-time" },
+          "marker_sig": { "type": "string" }
+        },
+        "additionalProperties": true,
+        "description": "Witnessed adoption marker per eatp/08-algorithm-identifier.md@v1.4 section 4.3.1. additionalProperties is true because a marker MAY carry further signed fields (for example first_v2_seen or witness_id); any such field a verifier relies on for a D2 decision must be inside the marker's own signed bytes (N6-VB-08)"
+      }
+    },
+    "adoption_walk": { "type": "array", "items": { "type": "object" } },
+    "dispatch_receipts": { "type": "array", "items": { "type": "object" } },
+    "verification": {
+      "type": "object",
+      "required": ["verified_at", "verification_level", "result", "lineage_chain_hash"],
+      "properties": {
+        "verified_at": { "type": "string", "format": "date-time" },
+        "verification_level": { "type": "string", "enum": ["QUICK", "STANDARD", "FULL"] },
+        "result": { "type": "string", "enum": ["valid", "valid_with_warnings", "invalid"] },
+        "trust_score": { "type": "object" },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "lineage_chain_hash": { "type": "string" }
+      }
+    },
+    "bundle_signature": { "type": "string" },
+    "signer_public_key": { "type": "string" },
+    "reasoning_traces": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "delegations": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "constraint_snapshot": { "type": "object" },
+    "metadata": { "type": "object" }
+  },
+  "additionalProperties": true
+}
+```
+
+### Relationship to Other Formats
+
+VerificationBundles are not a replacement for JWT, W3C VC, UCAN, SD-JWT, or Biscuit exports. Those formats serve runtime authorization use cases (bearer tokens, credential presentation, delegated authorization). VerificationBundles serve audit, compliance, and offline verification use cases. An implementation MAY include JWT or W3C VC exports of chain elements within the bundle's `metadata` field for convenience.
+
+**`metadata` is a convenience field and is not verifier-consulted.** It is excluded from `bundle_signing_bytes` (N6-VB-06), so anything carried there is unsigned and an intermediary can alter it without breaking `bundle_signature`. A verifier MUST NOT rely on `metadata` for any determination about the bundle's coverage, validity, or conformance level, and a future amendment MUST NOT introduce such a field there rather than as a named, signed member of the schema (N6-VB-07).
+
+### Confidentiality
+
+Reasoning traces within a VerificationBundle follow the same confidentiality rules as all other EATP serialization formats. Traces classified `confidential` or above are excluded from the bundle; only `reasoning_trace_hash` is included. The bundle creator is responsible for applying confidentiality filtering before export.
+
+**Confidentiality filtering reaches reasoning traces only.** Per N6-VB-04, an Audit Anchor MUST NOT be withheld from a `tiers` entry on confidentiality grounds. Excluding a trace does not break the chain, because the anchor retains its `reasoning_trace_hash`; excluding an anchor does, and the resulting gap is indistinguishable at the receiving end from tampering. Where a tier's anchors cannot be disclosed, the whole tier entry is omitted and the omission is stated in `verification.warnings`.
+
+**Per-principal or subtree-filtered export — disclosing part of a tier — is not specified at this version.** It requires a filtered-export mechanism the ratified suite does not yet contain (`eatp/09-tiered-audit-dispatcher.md@v1.6` §7.1 defines N9-X-01, N9-X-02 and N9-X-03, and nothing further), and it interacts with the `G_k.tier_heads` encoding choice, which is fixed inside the global anchor's signature at emission time and cannot be revisited afterwards. An implementation MUST NOT approximate it by omitting anchors, which N6-VB-04 forbids.
+
+## Design Principles
+
+### Round-Trip Fidelity
+
+All export/import pairs preserve EATP semantics. A chain exported to JWT and imported back produces an equivalent `TrustLineageChain`. UCAN exports preserve delegation metadata in the `fct` claim for full reconstruction. Reasoning traces are included or excluded based on their confidentiality level — round-trip fidelity applies within the disclosed scope.
+
+### No External Dependencies
+
+The DID, W3C VC, UCAN, SD-JWT, and Biscuit modules are implemented directly using standard library primitives and PyNaCl. No external interop libraries are required.
+
+### Cryptographic Consistency
+
+All interop formats use Ed25519 signing from `kailash.trust.signing.crypto`, ensuring the same key material works across all export formats. A single authority keypair can sign JWTs, VCs, UCANs, and Biscuit tokens.
