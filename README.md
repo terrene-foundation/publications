@@ -75,7 +75,7 @@ Because every thesis shares the same author and year, a per-thesis alphabetical 
 | `Hong, 2026f` | PACT: A Core Thesis                                   | [PACT-Core-Thesis.md](PACT-Core-Thesis.md)                               |
 | `Hong, 2026g` | The Expert Corpus: From Decision to Control           | [Expert-Corpus.md](Expert-Corpus.md)                                     |
 
-New theses take the next free letter (`h`, `i`, …), allocated at publication. The normative authority for this table — including the order rule, stability guarantee, and allocation policy — is [`CITATION-AUTHORITY.md`](https://github.com/terrene-foundation/foundation/blob/main/docs/02-standards/publications/CITATION-AUTHORITY.md) in the foundation repository.
+New theses take the next free letter (`h`, `i`, …), allocated at publication. The normative authority for this table — including the order rule, stability guarantee, and allocation policy — is the Foundation's citation register (`CITATION-AUTHORITY.md`), which is not public. To ask about an entry, open an issue in this repository.
 
 ## Related Repositories
 
