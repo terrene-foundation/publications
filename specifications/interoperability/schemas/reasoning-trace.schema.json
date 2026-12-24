@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://terrene.foundation/schemas/reasoning-trace/v1.0",
+  "title": "EATP Reasoning Trace",
+  "description": "Structured rationale for a trust decision. Attachable to Delegation Records and Audit Anchors. Defined in the EATP Trust Lineage Chain specification, Section 6. Published under CC BY 4.0 by the Terrene Foundation.",
+  "type": "object",
+  "required": ["decision", "rationale", "confidentiality", "timestamp"],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "description": "What was decided — a concise statement of the decision or action"
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Why this decision was made — human-readable justification"
+    },
+    "confidentiality": {
+      "type": "string",
+      "default": "restricted",
+      "description": "Disclosure classification. Five standard levels: public, restricted, confidential, secret, top_secret. PUBLIC through CONFIDENTIAL are policy-enforced. SECRET and TOP_SECRET require encryption. Included in signature computation to prevent downgrade attacks. Enterprises may extend with custom levels.",
+      "examples": [
+        "public",
+        "restricted",
+        "confidential",
+        "secret",
+        "top_secret"
+      ]
+    },
+    "alternatives_considered": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Other options that were evaluated and rejected, with brief reasons"
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence_ref" },
+      "description": "References to supporting evidence (performance reports, policies, assessments)"
+    },
+    "methodology": {
+      "type": "string",
+      "description": "How the decision was reached (e.g., 'track record review + policy alignment')"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Decision confidence score (0.0 = no confidence, 1.0 = full confidence). MUST be in range [0.0, 1.0] inclusive; values outside this range MUST be rejected at construction time."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this reasoning was recorded (ISO 8601)"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "evidence_ref": {
+      "type": "object",
+      "description": "Reference to a piece of supporting evidence",
+      "required": ["type", "ref"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Category of evidence (e.g., 'performance_report', 'policy', 'assessment', 'audit_result')"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Reference to the evidence source (e.g., 'agent-001:2025-Q4', 'FIN-2025-003:v2'). Resolution is a deployment responsibility."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

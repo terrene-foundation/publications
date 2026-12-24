@@ -28,6 +28,10 @@ Open publications from the [Terrene Foundation](https://terrene.foundation) — 
 
 **The Expert Corpus** — *From Decision to Control*. The Foundation's own body of expert principles on machine-enforceable governance: twenty-eight statements of what must be true of the layer beneath a board's decision, each carrying the test that a specification can fail. It sits one level above the ratified standards, which are written from it rather than described by it. In force as a Foundation anchor since 27 August 2026.
 
+## Specifications
+
+The numbered EATP, PACT and interoperability specifications, which say what an implementation has to do, are in [`specifications/`](specifications/README.md).
+
 ## Drafts for comment
 
 These are working drafts. They are not Foundation standards and must not be cited as standards. They carry no citation key.
