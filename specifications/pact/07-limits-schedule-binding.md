@@ -5,7 +5,7 @@
 **Date**: 2026-12-24
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
-**Inherits**: envelope fields, tokens and the five dimensions from `pact/05-envelope-schema.md@v1.7`; the intersection of envelopes and the test "no wider than" from `pact/02-operating-envelope.md@v1.2`; the verdict zones and the deadlines of a hold from `pact/04-mcp-governance-enforcer.md@v1.10`; the signed layout of an Audit Anchor from `eatp/02-trust-lineage-chain.md@v0.8` Element 5
+**Inherits**: envelope fields, tokens and the five dimensions from `pact/05-envelope-schema.md@v1.7`; the intersection of envelopes and the test "no wider than" from `pact/02-operating-envelope.md@v1.2`; the verdict zones and the deadlines of a hold from `pact/04-mcp-governance-enforcer.md@v1.11`; the signed layout of an Audit Anchor from `eatp/02-trust-lineage-chain.md@v0.9` Element 5
 **Composes with**: `eatp/09-tiered-audit-dispatcher.md@v1.7` (tiers and retention), `eatp/12-trust-vault-key-binding.md@v1.3` §4.5 (audit-anchor subtypes), `pact/01-accountability-grammar.md@v1.2` (stable identifiers, and how `BOD` acts)
 
 ---
@@ -36,10 +36,10 @@ Each row names the version that was read.
 | --- | --- | --- | --- |
 | `pact/01-accountability-grammar.md` | v1.2 (2026-12-24) | Published | N1-A-05, N1-G-07a, N1-R-02 and N1-V-05: an address with its stable identifier, the record of an act of `BOD`, and vacancy |
 | `pact/02-operating-envelope.md` | v1.2 (2026-12-24) | Published | N2-DM-02 to N2-DM-12, N2-EE-01, N2-EE-01a, N2-EB-01, N2-EB-01c, N2-MT-06: intersection, "no wider than", the Effective Envelope and the two widening primitives |
-| `pact/04-mcp-governance-enforcer.md` | v1.10 (2026-12-25) | Published | The four zones and two modes (§3.3), N4-10, N4-13a, N4-30, N4-34, N4-35, and N4-43, which puts the codes of §9 on a verdict |
+| `pact/04-mcp-governance-enforcer.md` | v1.11 (2026-12-25) | Published | The four zones and two modes (§3.3), N4-10, N4-13a, N4-30, N4-34, N4-35, and N4-43, which puts the codes of §9 on a verdict |
 | `pact/05-envelope-schema.md` | v1.7 (2026-12-25) | Published | Field names (§3.6), classification tokens (§4), N7-C-01, N7-O-01, N7-S-04, N7-Y-03, N7-FI-01, N7-FI-02 |
 | `eatp/00-suite-conformance.md` | v1.2 (2026-12-24) | Published | Citation versioning (§3) and the pin register (§3.4) |
-| `eatp/02-trust-lineage-chain.md` | v0.8 (2026-12-25) | Published (Working Draft) | Delegation lineage; the layout, carriage and profile conventions of an Audit Anchor (Element 5) |
+| `eatp/02-trust-lineage-chain.md` | v0.9 (2026-12-25) | Published (Working Draft) | Delegation lineage; the layout, carriage and profile conventions of an Audit Anchor (Element 5) |
 | `eatp/07-conformance.md` | v0.11 (2026-12-25) | Published | Names of the conformance levels |
 | `eatp/08-algorithm-identifier.md` | v1.5 (2026-12-25) | Published | D3, the canonical form |
 | `eatp/09-tiered-audit-dispatcher.md` | v1.7 (2026-12-25) | Published | Retention and sealing of the `safety` and `delegation` tiers (§4) |
@@ -55,6 +55,8 @@ _Four pins moved on 2026-12-25: `eatp/02` to v0.7, `eatp/07` to v0.10, `eatp/08`
 _Two pins moved on 2026-12-25: `pact/04` to v1.10 and `pact/05` to v1.7. **Reviewed against** those versions. **Basis:** this specification is **affected in substance** by N7-S-04 of `pact/05` v1.7, which binds its compiler as a tool that compiles envelopes. The fields of the mapping table (§4.2) are names that the schema defines, and its one extension has a prefix, so none of them is refused. A row member that §3.1 does not name never reaches a compiled envelope, and is still reported under N7A-T-06. An envelope of the ancestor chain that was issued earlier can hold a misspelt limit. Where the compiled envelope would carry it, the compilation is refused with `envelope-member-unrecognized`. The clauses of `pact/05` that were in the table before are unchanged. `pact/04` v1.10 names the events of N4-19 and changes none; the zones, the modes and the N4 clauses in the table are unchanged._
 
 _Two pins moved on 2026-12-25: `eatp/02` to v0.8 and `eatp/07` to v0.11. **Reviewed against** those versions. **Basis:** `eatp/02` v0.8 leaves the delegation lineage, the layout and the profile conventions of Element 5 unchanged. It fixes the form of a possession proof (KP-1 to KP-6) and says who may issue a Capability Attestation (LR-7). The attestations of this specification are signatures of an approver over a schedule or a report, and neither possession proofs nor Capability Attestations. The names of the levels in `eatp/07` are unchanged._
+
+_Two pins moved on 2026-12-25: `eatp/02` to v0.9 and `pact/04` to v1.11. **Reviewed against** those versions. **Basis:** `eatp/02` v0.9 leaves the delegation lineage, the layout and the profile conventions of Element 5 unchanged, and lists one new profile. In `pact/04` v1.11 the zones, the modes, N4-13a, N4-30, N4-34, N4-35 and N4-43 are unchanged. N4-10 has an approval recorded only after the transport has answered. A refusal under N4-43 comes before that, so a schedule that ended during a hold is still what the record names. Until an approval is recorded the hold stays open, and the default disposition of N7A-S-03 applies at its deadline. The later check of a kept result (N4-14) is no verdict, so N7A-C-08 does not reach it._
 
 ---
 
@@ -86,7 +88,7 @@ A board approves limits as text or a table. A machine enforces an envelope. This
 - **Whether the approved limits are wise.** A schedule can be exact, compiled without loss, free of drift, and far too permissive. Nothing here detects that, and this specification MUST NOT be presented as though it did.
 - **Layout for a board pack.** A typeset page is derived from the canonical form. The hashes cover the canonical form.
 - **How the inventory of principals is built.** §7.5 needs one.
-- **Enforcement at the tool call**, which `pact/04-mcp-governance-enforcer.md@v1.10` owns.
+- **Enforcement at the tool call**, which `pact/04-mcp-governance-enforcer.md@v1.11` owns.
 
 ---
 
@@ -142,13 +144,13 @@ A **Limits Schedule** is a header and a set of **grant rows**. Each row states t
 
 ### 3.3 The boundary
 
-> **N7A-S-03 (disposition and route)**: `boundary_disposition` MUST be `Held` or `Blocked`, as `pact/04-mcp-governance-enforcer.md@v1.10` §3.3 defines them. `Flagged` and `AutoApproved` MUST be rejected, because both let the action proceed beyond the approved limit.
+> **N7A-S-03 (disposition and route)**: `boundary_disposition` MUST be `Held` or `Blocked`, as `pact/04-mcp-governance-enforcer.md@v1.11` §3.3 defines them. `Flagged` and `AutoApproved` MUST be rejected, because both let the action proceed beyond the approved limit.
 >
 > Where the disposition is `Held`, `escalation_route` MUST name a **role** that can decide, by address and stable identifier; a **deadline** between 900 and 259,200 seconds; and a **default on timeout** of `Held` or `Blocked`. A dashboard, a mailbox or a person's name is not a role. A route that fails any of these is `escalation-route-invalid`, and the schedule MUST be rejected.
 >
-> The deadline is the `hold_deadline` of `pact/04-mcp-governance-enforcer.md@v1.10` N4-34. A default of `Blocked` is the expiry behaviour **refuse** of N4-35. A default of `Held` is **continue the hold** or **escalate**, and still ends in refusal at `hold_final_deadline`.
+> The deadline is the `hold_deadline` of `pact/04-mcp-governance-enforcer.md@v1.11` N4-34. A default of `Blocked` is the expiry behaviour **refuse** of N4-35. A default of `Held` is **continue the hold** or **escalate**, and still ends in refusal at `hold_final_deadline`.
 
-> **Release.** The disposition applies to an action that is beyond the class envelope and within the role's own standing Effective Envelope. An action beyond that standing envelope MUST be `Blocked`, whatever the row says; only the two primitives of `pact/02-operating-envelope.md@v1.2` N2-MT-06 go further. Only the role of the route, a role to which N4-35 escalates the hold, or `BOD` may release it. A role MUST NOT release a held action that is beyond **its own** standing Effective Envelope. Where the acting role has moved, or either envelope has changed since the hold, both tests use the envelopes in force at the release. Where a newer schedule version has taken effect since the hold, its row, disposition and route govern the release. Where the action is beyond its class envelope and its disposition is `Blocked`, the release MUST be refused. Where a different row of that action class governs the releasing role, the action MUST also be within that role's own class envelope. All of these envelopes are computed without a bypass or a `force_install`. The tests are added to those of `pact/04-mcp-governance-enforcer.md@v1.10` N4-10 and replace none of them. A release that fails is refused, and the hold stays open. A released action counts toward every limit of N7A-T-02.
+> **Release.** The disposition applies to an action that is beyond the class envelope and within the role's own standing Effective Envelope. An action beyond that standing envelope MUST be `Blocked`, whatever the row says; only the two primitives of `pact/02-operating-envelope.md@v1.2` N2-MT-06 go further. Only the role of the route, a role to which N4-35 escalates the hold, or `BOD` may release it. A role MUST NOT release a held action that is beyond **its own** standing Effective Envelope. Where the acting role has moved, or either envelope has changed since the hold, both tests use the envelopes in force at the release. Where a newer schedule version has taken effect since the hold, its row, disposition and route govern the release. Where the action is beyond its class envelope and its disposition is `Blocked`, the release MUST be refused. Where a different row of that action class governs the releasing role, the action MUST also be within that role's own class envelope. All of these envelopes are computed without a bypass or a `force_install`. The tests are added to those of `pact/04-mcp-governance-enforcer.md@v1.11` N4-10 and replace none of them. A release that fails is refused, and the hold stays open. A released action counts toward every limit of N7A-T-02.
 >
 > Every release beyond a limit of the schedule MUST be counted and reported (N7A-R-01).
 
@@ -518,17 +520,17 @@ Fixture change report:
 
 *Why*: a hash shows that two things differ. It cannot show which field differs. Recompiling needs the ancestor chain as it was.
 
-> **N7A-C-08 (a verdict leads to its record)**: The engine MUST use the class envelope as the `EffectiveEnvelope` of a verdict on a scheduled action class, and `role_envelope` for any other action of a bound role. `envelope_hash` on the verdict anchor (`pact/04-mcp-governance-enforcer.md@v1.10` N4-30) MUST be the hash of the JCS form of those `dimensions`. It then equals an `envelope_hash`, or the `role_envelope_hash`, of the record. The record of a verdict is the latest one before it with the same role by stable identifier and that hash. An implementation MUST be able to find the record from a verdict, and every verdict from a record. Where a bypass or a `force_install` changes the envelope, the verdict is joined through the hash of that grant to the record in force. A verdict of a bound role with no record is **unjoined**, and MUST be counted in the report.
+> **N7A-C-08 (a verdict leads to its record)**: The engine MUST use the class envelope as the `EffectiveEnvelope` of a verdict on a scheduled action class, and `role_envelope` for any other action of a bound role. `envelope_hash` on the verdict anchor (`pact/04-mcp-governance-enforcer.md@v1.11` N4-30) MUST be the hash of the JCS form of those `dimensions`. It then equals an `envelope_hash`, or the `role_envelope_hash`, of the record. The record of a verdict is the latest one before it with the same role by stable identifier and that hash. An implementation MUST be able to find the record from a verdict, and every verdict from a record. Where a bypass or a `force_install` changes the envelope, the verdict is joined through the hash of that grant to the record in force. A verdict of a bound role with no record is **unjoined**, and MUST be counted in the report.
 
 *Why*: GP-23. The chain has to run both ways: from an action to its approval, and from an approval to what was done under it.
 
 ### 6.2 Carriage
 
-> **N7A-C-02 (carriage)**: The record MUST be an Audit Anchor of subtype `pact_authority_correspondence` in the **`safety`** tier of `eatp/09-tiered-audit-dispatcher.md@v1.7`, in either framing of `eatp/02-trust-lineage-chain.md@v0.8` B-7. In substrate framing its event type is **`EXTERNAL_SIDE_EFFECT`**, because the list of event types is closed (B-3(a); `eatp/12-trust-vault-key-binding.md@v1.3` N12-AU-03). The binding MUST check the subtype against a closed list before it emits (B-3(b)). The payload is the profile of §9.1, and any other member MUST be rejected (B-7(c)).
+> **N7A-C-02 (carriage)**: The record MUST be an Audit Anchor of subtype `pact_authority_correspondence` in the **`safety`** tier of `eatp/09-tiered-audit-dispatcher.md@v1.7`, in either framing of `eatp/02-trust-lineage-chain.md@v0.9` B-7. In substrate framing its event type is **`EXTERNAL_SIDE_EFFECT`**, because the list of event types is closed (B-3(a); `eatp/12-trust-vault-key-binding.md@v1.3` N12-AU-03). The binding MUST check the subtype against a closed list before it emits (B-3(b)). The payload is the profile of §9.1, and any other member MUST be rejected (B-7(c)).
 
 ### 6.3 Who approved
 
-> **N7A-C-05 (all of it is signed)**: Every member of the record MUST be inside the signed bytes (`eatp/02-trust-lineage-chain.md@v0.8` B-7(c)), and a verifier MUST NOT rely on anything outside them (B-7(d)).
+> **N7A-C-05 (all of it is signed)**: Every member of the record MUST be inside the signed bytes (`eatp/02-trust-lineage-chain.md@v0.9` B-7(c)), and a verifier MUST NOT rely on anything outside them (B-7(d)).
 
 > **N7A-C-06 (the approving authority is a position)**: The record MUST name the approving authority by the address and stable identifier of its position (`pact/01-accountability-grammar.md@v1.2` N1-A-05). The common member `principal_ref` MUST be the lineage address of that authority and MUST NOT be `null`. It is not `signer_delegate_id`, which names the compiler. Where the position is `BOD`, the record carries the reference and date of its resolution, and a commitment to the name of the person who recorded it (N1-G-07a, N1-R-02). That person MUST be reported as having recorded the resolution and MUST NOT be reported as having approved it.
 
@@ -639,7 +641,7 @@ A schedule is **current** from its `valid_from` until the earlier of its `valid_
 > | Approval | `schedule_id`, version, hash, approval date, `valid_until`, approving authority, whether a delegate recorded the approval for `BOD`, mapping-table version, and whether every attestation verifies |
 > | Exposure | For each row, the number of roles it binds and, where it states a value and a rate, the product for one role and for all of them |
 > | Coverage | Every figure and name of N7A-D-05 |
-> | Enforcement | The number of compared principals that enforce and the number that do not, with the second group named. A principal enforces only where every verdict it received in the cycle has `mode` `Strict` (`pact/04-mcp-governance-enforcer.md@v1.10` N4-30). Any `Shadow` verdict counts as not enforcing. So does a principal with no verdict, with that as its reason |
+> | Enforcement | The number of compared principals that enforce and the number that do not, with the second group named. A principal enforces only where every verdict it received in the cycle has `mode` `Strict` (`pact/04-mcp-governance-enforcer.md@v1.11` N4-30). Any `Shadow` verdict counts as not enforcing. So does a principal with no verdict, with that as its reason |
 > | Drift | Widened and narrowed, counted apart; for each case the principal, action classes, fields, first and last time, and what was blocked |
 > | Releases | The number of held actions released beyond a limit of the schedule in the cycle; for each role, action class and releasing role, the number and the total amount |
 > | Residue | The number of entries in force of each direction, and every `widening` entry with its acknowledgement |
@@ -993,13 +995,13 @@ An implementation MUST emit the code when the condition occurs.
 | `drift-result-uncovered` | A drift count without its coverage (N7A-D-05) |
 | `correspondence-report-missing` | A cycle ended without a report (N7A-R-02) |
 
-These are not reason codes of `pact/04-mcp-governance-enforcer.md@v1.10` N4-21, which lists causes of unavailability. Where this specification requires `Blocked`, `reason.code` on the verdict anchor MUST be the code of this section, with empty `bounds` and with `gradient_owner` and `gradient_owner_stable_id` `null`. `envelope_hash` follows N7A-C-08. An action that is beyond the role's own envelope is not such a case: it is `Blocked` by a dimension, and the anchor names that dimension.
+These are not reason codes of `pact/04-mcp-governance-enforcer.md@v1.11` N4-21, which lists causes of unavailability. Where this specification requires `Blocked`, `reason.code` on the verdict anchor MUST be the code of this section, with empty `bounds` and with `gradient_owner` and `gradient_owner_stable_id` `null`. `envelope_hash` follows N7A-C-08. An action that is beyond the role's own envelope is not such a case: it is `Blocked` by a dimension, and the anchor names that dimension.
 
 ### 9.1 Audit Anchor profiles
 
 Each Audit Anchor that this specification requires has the profile below. The clause in the Owner column fixes what must be recorded; the profile fixes how it is written.
 
-**How to read a profile.** The layout, the common members and the conventions are those of `eatp/02-trust-lineage-chain.md@v0.8` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `h` a hash, `t` a time in whole seconds, `c` a commitment, `obj` an object and `[x]` an array of `x`. A type followed by `?` may be `null`, only in the case stated. **ROLE** is an `obj` with `address` `s` and `stable_id` `s`; `BOD` is its stable identifier and the empty address. `outcome` has exactly the members `status` and `result`, both `s`. A severity shown as null is JSON `null`. A *conditional* member is present exactly when its condition holds, and any other member is rejected.
+**How to read a profile.** The layout, the common members and the conventions are those of `eatp/02-trust-lineage-chain.md@v0.9` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `h` a hash, `t` a time in whole seconds, `c` a commitment, `obj` an object and `[x]` an array of `x`. A type followed by `?` may be `null`, only in the case stated. **ROLE** is an `obj` with `address` `s` and `stable_id` `s`; `BOD` is its stable identifier and the empty address. `outcome` has exactly the members `status` and `result`, both `s`. A severity shown as null is JSON `null`. A *conditional* member is present exactly when its condition holds, and any other member is rejected.
 
 **Group AUTH** is `authorised_by` **ROLE** and, where `BOD` acted, `resolution` `obj`: `reference` `s`, a reference in the form of `eatp/02` *Reasons for an override*, never prose; `date` `t`; `recorded_by_sd` `c`, a commitment to the name of the person who recorded the resolution.
 
@@ -1322,10 +1324,10 @@ A conformant implementation MUST pass every vector at the **Conformant** level, 
 
 - `pact/01-accountability-grammar.md@v1.2`: N1-A-05, N1-G-07a, N1-R-02, N1-V-05 to N1-V-10a.
 - `pact/02-operating-envelope.md@v1.2`: §3.2, §3.3, N2-DM-01 to N2-DM-12, N2-EE-01, N2-EE-01a, N2-EE-02, N2-EB-01, N2-EB-01c, N2-MT-06.
-- `pact/04-mcp-governance-enforcer.md@v1.10`: §3.3, N4-10, N4-13a, N4-21, N4-30, N4-34, N4-35, N4-43.
+- `pact/04-mcp-governance-enforcer.md@v1.11`: §3.3, N4-10, N4-13a, N4-21, N4-30, N4-34, N4-35, N4-43.
 - `pact/05-envelope-schema.md@v1.7`: §3.6, §4.2, N7-C-01, N7-O-01, N7-Y-03, N7-FI-01, N7-FI-02.
 - `eatp/00-suite-conformance.md@v1.2`: §3, §3.4.
-- `eatp/02-trust-lineage-chain.md@v0.8`: Element 5, B-0 to B-7 and *Profile conventions*.
+- `eatp/02-trust-lineage-chain.md@v0.9`: Element 5, B-0 to B-7 and *Profile conventions*.
 - `eatp/07-conformance.md@v0.11`, `eatp/08-algorithm-identifier.md@v1.5` (D3), `eatp/09-tiered-audit-dispatcher.md@v1.7` §4, `eatp/12-trust-vault-key-binding.md@v1.3` §4.5.
 - PACT Core Thesis (Hong, 2026f): §4.3, §5.4, §6.2.
 - [Expert-Corpus.md](https://github.com/terrene-foundation/publications/blob/main/Expert-Corpus.md): the principles cited as `GP-NN`, where NN is the principle's number there.
