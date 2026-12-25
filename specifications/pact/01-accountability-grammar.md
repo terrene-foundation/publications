@@ -116,6 +116,8 @@ _`eatp/02-trust-lineage-chain.md` re-pinned `@v0.8` → `@v0.9` on 2026-12-25. *
 
 _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.10` → `@v1.11` on 2026-12-25. **Reviewed against** v1.11, which has the client's answers and the messages of a server on stdio evaluated (N4-3, §4.2), adds the value `input_required` of `result_status` (N4-11), has a kept result checked each time it is given (N4-14), and has an approval recorded only after the transport has answered (N4-10). **Basis:** the zones and N4-30 are unchanged. N1-V-09 stands: the escalation target still decides the held action. Where the transport cannot confirm that the call may run, the approval is not recorded and the hold stays open for the same person._
 
+_`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.11` → `@v1.12` on 2026-12-25. **Reviewed against** v1.12, which lets a deployment limit the open holds of each agent (N4-44, `hold_limit_reached`) and recommends that the person who decides is told when another call of the same agent is equal (§10.3). **Basis:** N1-V-09 and N1-B-02 are **affected in substance** where a deployment sets the limit. An action that they would hold is `Blocked` once the agent has as many open holds as the limit allows (N4-44). The limit causes that, and not the suspension alone. Nothing is approved that these clauses hold, and who decides a held action is unchanged. Without a limit nothing changes._
+
 ### 0.3 Terms used in reporting requirements
 
 - **Governance surface**: the report or display through which a deployment shows the state of its structure to the people who govern it, `BOD` included.
@@ -187,7 +189,7 @@ This specification defines:
 
 - **The constraint dimensions and their intersection semantics.** Financial, Operational, Temporal, Data Access and Communication, and the per-dimension intersection that computes an Effective Envelope, are the envelope specification's concern (thesis §5.2–§5.3; schema at `pact/05-envelope-schema.md@v1.7`). This spec cites the Effective Envelope as an input and never computes it.
 - **The knowledge clearance framework.** The five classification levels C0–C4 and posture-gated effective clearance (thesis §6) are specified elsewhere. This spec uses the classification ordinal only as a bridge scope ceiling (§5.4) and defers the ordinal-to-wire reconciliation entirely to `pact/05-envelope-schema.md@v1.7` §4.2.
-- **The verification gradient thresholds.** Which action lands in `auto-approved` / `flagged` / `held` / `blocked` is per-supervisor configuration (thesis §5.6). This spec names the zones it resolves suspensions and rejections into, and pins their runtime meaning to `pact/04-mcp-governance-enforcer.md@v1.11`; it does not set thresholds.
+- **The verification gradient thresholds.** Which action lands in `auto-approved` / `flagged` / `held` / `blocked` is per-supervisor configuration (thesis §5.6). This spec names the zones it resolves suspensions and rejections into, and pins their runtime meaning to `pact/04-mcp-governance-enforcer.md@v1.12`; it does not set thresholds.
 - **Trust postures and posture advancement** (`eatp/11-posture-store.md@v1.5`). Posture gates what an occupant's agent may exercise; it does not change whether a Role is occupied, which is the only occupancy question this spec answers.
 - **Emergency bypass** (thesis §9). Bypass temporarily widens an envelope; it does not alter structure, occupancy, or addressing.
 - **Identity, HR and personnel systems.** This spec requires that an occupant be a **named natural person** and that the binding be resolvable; how a person is identified, authenticated, on-boarded or off-boarded is a deployment concern.
@@ -309,7 +311,7 @@ This section is the one the thesis leaves most open, and the one where an imprec
 
 **N1-V-08.** When the designation deadline expires with no acting designation, the vacant role MUST transition to `vacant-suspended`, and every Role in its containment subtree — every descendant, at every depth — MUST enter **suspension**.
 
-**N1-V-09.** Under suspension, every action originated by or on behalf of a suspended Role MUST resolve to the `Held` zone, with reason `vacancy-deadline-expired`. An action that would be `Blocked` without the suspension stays `Blocked`; suspension MUST NOT turn a refused action into one a reviewer can approve. Suspension alone MUST NOT resolve to `Blocked`. During suspension, authority to resolve a held action passes to the current escalation target of N1-V-10 and N1-V-10a, and to no other Role, except as N1-V-16 provides. While a Role is `vacant-within-deadline`, held actions it would decide pass to its designation authority (N1-V-06). A tightening write to an envelope, made by an executing Role in suspension, is not held. The runtime meaning of `Held` and `Blocked` is `pact/04-mcp-governance-enforcer.md@v1.11`'s, including the final deadline of its N4-35, after which an undecided action is refused.
+**N1-V-09.** Under suspension, every action originated by or on behalf of a suspended Role MUST resolve to the `Held` zone, with reason `vacancy-deadline-expired`. An action that would be `Blocked` without the suspension stays `Blocked`; suspension MUST NOT turn a refused action into one a reviewer can approve. Suspension alone MUST NOT resolve to `Blocked`. During suspension, authority to resolve a held action passes to the current escalation target of N1-V-10 and N1-V-10a, and to no other Role, except as N1-V-16 provides. While a Role is `vacant-within-deadline`, held actions it would decide pass to its designation authority (N1-V-06). A tightening write to an envelope, made by an executing Role in suspension, is not held. The runtime meaning of `Held` and `Blocked` is `pact/04-mcp-governance-enforcer.md@v1.12`'s, including the final deadline of its N4-35, after which an undecided action is refused.
 
 > **Why Held and not Blocked.** `Blocked` is a terminal denial that the gradient does not surface for human resolution; `Held` surfaces the action to a person and waits. A vacancy is exactly the case where a human needs to see the queue — the accumulated holds _are_ the evidence that the governance gap is costing something, which is what makes the 24-hour rule enforceable rather than decorative. Blocking would discard that evidence and would also make the vacancy silently destructive of in-flight work. The thesis §5.5 rule 3 says "all actions held"; this requirement states it in the gradient's own vocabulary and forbids the substitution. A long vacancy still ends in refusals, because a held action has a final deadline; the refusals stay on the record as evidence of what the vacancy cost, and the work must be requested again.
 >
@@ -603,7 +605,7 @@ A **principal** is an agent or person, identified by `agent_id`, acting under a 
 
 **N1-I-03.** Every Audit Anchor recording a change to an envelope in force MUST carry the address of the root of the affected subtree: that node and all it contains.
 
-> `pact/04-mcp-governance-enforcer.md@v1.11` N4-30 carries the `agent_id` and Role address this comparison needs.
+> `pact/04-mcp-governance-enforcer.md@v1.12` N4-30 carries the `agent_id` and Role address this comparison needs.
 
 ### 6.2 Audit Anchor profiles
 
@@ -1017,7 +1019,7 @@ Every `(occupied)` above is an **accepted** occupancy by a different person: eac
 ## 10. Cross-references
 
 - **PACT Core Thesis (Hong, 2026f)** — §4 accountability grammar, positional addressing, cross-containment bridges; §5.5 vacancy handling; §5.7 EATP record mapping; §12.3, §12.9 limitations this spec inherits and states in §7. The thesis is the source of the design; this document is its normative statement.
-- `pact/04-mcp-governance-enforcer.md@v1.11` — runtime enforcement; the `Held` / `Blocked` semantics N1-V-09 and the bridge suspension rules resolve to.
+- `pact/04-mcp-governance-enforcer.md@v1.12` — runtime enforcement; the `Held` / `Blocked` semantics N1-V-09 and the bridge suspension rules resolve to.
 - `pact/05-envelope-schema.md@v1.7` — constraint-envelope schema; §4.2 classification ordinal reconciliation used by N1-B-08.
 - `eatp/02-trust-lineage-chain.md@v0.9` — Genesis Record, Delegation Record, Capability Attestation, Audit Anchor (§6).
 - `eatp/03-operations.md@v0.6` — VERIFY and the verification gradient zones.

@@ -234,6 +234,8 @@ _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.10` → `@v1.11` on 2026-12
 
 _`pact/03-knowledge-clearance.md` re-pinned `@v1.0` → `@v1.1` on 2026-12-25. **Reviewed against** v1.1, which lets the approval of a held access count again when a kept result is given later (§6.5, KC-V21). **Basis:** §4.1 takes from N3P-B-07 which access decisions go to `delegation`, and that is unchanged. Each later giving of a held result adds one record there, because it is a release._
 
+_`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.11` → `@v1.12` on 2026-12-25. **Reviewed against** v1.12, which lets a deployment limit the open holds of each agent (N4-44, `hold_limit_reached`) and recommends that the person who decides is told when another call of the same agent is equal (§10.3). **Basis:** this spec cites it as a source of audit events, and depends on the tier of each. A refusal for the limit is `Blocked` and goes to `safety`, as N4-8a already has it. N4-8a and N4-11 are unchanged._
+
 ## 1. Scope
 
 EATP `02-trust-lineage-chain.md@v0.9` Element 5 specifies the **content** of an Audit Anchor (`transaction_id`, `lineage_hash`, `outcome`, `timestamp`, `log_ref`, `witnesses`), its signed layout (B-0 to B-7) and the chain property: each anchor hashes the previous anchor. EATP `03-operations.md@v0.6` AUDIT specifies the **lifecycle**: collect lineage, hash, create anchor, sign, submit to immutable log, verify acceptance. Neither specifies **how** anchors are dispatched into one or more chains, how chains are isolated by class of event, how retention varies by class, how sealed-rotation works, or how tier isolation is reconciled with the global tamper-evidence guarantee.
@@ -1053,7 +1055,7 @@ This vector tests N9-D-06, N9-X-01 and `eatp/02` B-7(i) and (j).
 - `eatp/05-standalone-sdk.md` — SDK surface (informative).
 - `eatp/10-shamir-recovery.md@v1.4` — recovery ritual events dispatched to the `recovery` tier (downstream consumer of D4); coupled v1.1 erratum (paired `wrong-tier` strike).
 - `eatp/11-posture-store.md@v1.5` — posture transitions dispatched to the `posture` tier (downstream consumer of D4).
-- `pact/04-mcp-governance-enforcer.md@v1.11` — decision audit anchors dispatched via this dispatcher (downstream consumer of D4 transitively).
+- `pact/04-mcp-governance-enforcer.md@v1.12` — decision audit anchors dispatched via this dispatcher (downstream consumer of D4 transitively).
 - `pact/05-envelope-schema.md@v1.7` — envelope evaluation outcomes dispatched as audit events.
 - RFC 2119, RFC 8174 — normative keyword conventions.
 - RFC 3339 — Date and Time on the Internet (timestamp format).
