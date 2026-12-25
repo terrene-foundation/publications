@@ -13,7 +13,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`: **Compatible**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11`: **Compatible**, **Conformant**, **Complete**.
 
 This specification cites the foundational algorithm-identifier rules from `eatp/08-algorithm-identifier.md@v1.5` (decision identifiers D1, D2a/b/c/d, D3). Any amendment to that spec triggers a re-validation of this spec per the cross-spec amendment rule in `eatp/00-suite-conformance.md` §3.2, recorded in the §0.2 Pin register per §3.4 of that document.
 
@@ -224,9 +224,13 @@ _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.9` → `@v1.10` on 2026-12-
 
 _`pact/05-envelope-schema.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which has a tool that issues or compiles an envelope refuse a limit name that the schema does not define (N7-S-04), limits N7-Y-01 to extension keys, and says whom a change to an ancestor's envelope reaches (§6.6.1). **Basis:** this spec cites it only as a source of audit events. v1.7 adds one code, `envelope-member-unrecognized`, to the body of `pact_skill_install_rejected`, which the dispatcher does not read. No subtype, tier or fixture changes._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. **Reviewed against** v0.8, which fixes the form in which a party proves that it holds a key (KP-1 to KP-6), has a delegator obtain that proof before it names a new key in a marked delegation (KP-5), lets `delegate_key` name the key of an agent that signs only such proofs, and says who may issue a Capability Attestation for an agent (LR-7, *Who may attest*). **Basis:** the content of an Audit Anchor, its layout (B-7), B-0b and the profile conventions are unchanged. A possession proof is not an anchor and is not dispatched. A check of `lineage_hash` now also reports `lineage-mismatch` where the lineage has an attestation that the agent, or a party below it, issued (LR-7). That report stands beside the results of this specification, as before._
+
+_`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
 ## 1. Scope
 
-EATP `02-trust-lineage-chain.md@v0.7` Element 5 specifies the **content** of an Audit Anchor (`transaction_id`, `lineage_hash`, `outcome`, `timestamp`, `log_ref`, `witnesses`), its signed layout (B-0 to B-7) and the chain property: each anchor hashes the previous anchor. EATP `03-operations.md@v0.6` AUDIT specifies the **lifecycle**: collect lineage, hash, create anchor, sign, submit to immutable log, verify acceptance. Neither specifies **how** anchors are dispatched into one or more chains, how chains are isolated by class of event, how retention varies by class, how sealed-rotation works, or how tier isolation is reconciled with the global tamper-evidence guarantee.
+EATP `02-trust-lineage-chain.md@v0.8` Element 5 specifies the **content** of an Audit Anchor (`transaction_id`, `lineage_hash`, `outcome`, `timestamp`, `log_ref`, `witnesses`), its signed layout (B-0 to B-7) and the chain property: each anchor hashes the previous anchor. EATP `03-operations.md@v0.6` AUDIT specifies the **lifecycle**: collect lineage, hash, create anchor, sign, submit to immutable log, verify acceptance. Neither specifies **how** anchors are dispatched into one or more chains, how chains are isolated by class of event, how retention varies by class, how sealed-rotation works, or how tier isolation is reconciled with the global tamper-evidence guarantee.
 
 This specification fills that gap. It defines:
 
@@ -257,7 +261,7 @@ Three independent failure modes motivate this specification.
 
 **Second, EATP without tiers supports one logical audit log per ecosystem.** A constraint violation, a delegation creation, a routine VERIFY outcome, and a Shamir recovery ritual all flow into the same chain, with the same retention, the same query surface, and the same export semantics. The retention required for safety-relevant events (years, often legally mandated) is wasted on routine VERIFY traffic that need only be retained for compliance windows of days to months. Operators who need scoped export (give the auditor only delegation events) cannot do so without disclosing the full chain.
 
-**Third, the cross-tier integrity question is unaddressed.** The chain property in `02-trust-lineage-chain.md@v0.7` says each anchor hashes the previous anchor. If we introduce tiers and isolate the per-tier chains, "the previous anchor" becomes ambiguous: previous within the tier, or previous globally? Tier isolation without a global commitment is a **weakening** of tamper-evidence: an attacker controlling one tier's storage can rewrite that tier without disturbing others. This spec resolves the question by defining a global anchor whose Merkle commitment over tier heads makes per-tier rewrites detectable from outside the tier.
+**Third, the cross-tier integrity question is unaddressed.** The chain property in `02-trust-lineage-chain.md@v0.8` says each anchor hashes the previous anchor. If we introduce tiers and isolate the per-tier chains, "the previous anchor" becomes ambiguous: previous within the tier, or previous globally? Tier isolation without a global commitment is a **weakening** of tamper-evidence: an attacker controlling one tier's storage can rewrite that tier without disturbing others. This spec resolves the question by defining a global anchor whose Merkle commitment over tier heads makes per-tier rewrites detectable from outside the tier.
 
 A deployment needs (a) tiered emission, (b) class-of-event retention, (c) sealed-rotation lifecycle, and (d) SIEM export. The rest of EATP does not specify these. This spec does.
 
@@ -293,7 +297,7 @@ Every D2a or D2d acceptance MUST be logged for migration tracking (EATP-08 §4.1
 
 `dispatch` enrols an `AuditAnchor` into the per-tier chain identified by `tier`. The dispatcher computes the parent's hash per D1 of `eatp/08-algorithm-identifier.md@v1.5`, sets the new anchor's `previous_anchor_hash` field, signs the resulting record (except in substrate framing, below), appends it to the tier's storage, and returns a `DispatchReceipt` containing the anchor's tier-internal index, its signed hash, and the hash of the prior anchor in the same tier.
 
-In substrate framing (`eatp/02-trust-lineage-chain.md@v0.7` B-7(b)) the anchor is signed before the dispatcher sets `previous_anchor_hash`, which the signature does not cover. The dispatcher MUST NOT re-sign the anchor. It MUST keep the signed `DispatchReceipt`, whose form is fixed by N9-D-06. It MUST keep that receipt for at least as long as it keeps the anchor, and every export of the anchor MUST include it (N9-X-03, clause 9). A purge removes both (§4.3). In either framing, `dispatch()` MUST refuse an anchor whose signed `tier` differs from its tier argument.
+In substrate framing (`eatp/02-trust-lineage-chain.md@v0.8` B-7(b)) the anchor is signed before the dispatcher sets `previous_anchor_hash`, which the signature does not cover. The dispatcher MUST NOT re-sign the anchor. It MUST keep the signed `DispatchReceipt`, whose form is fixed by N9-D-06. It MUST keep that receipt for at least as long as it keeps the anchor, and every export of the anchor MUST include it (N9-X-03, clause 9). A purge removes both (§4.3). In either framing, `dispatch()` MUST refuse an anchor whose signed `tier` differs from its tier argument.
 
 `dispatch()` MUST refuse an anchor without `record_format` from an emitter whose adoption anchor that tier has ever accepted (`eatp/02` B-0b). For this the dispatcher MUST keep, for each tier and for as long as the tier exists, a list of the emitters that have adopted in it, with every signing key each has used. The list is separate from the chain. A purge, a compaction or a rotation does not shorten it, and no anchor so removed is needed to read it. Where the list is lost or in doubt, the dispatcher MUST refuse every anchor without `record_format` in that tier until it has rebuilt the list, from the adoption markers and the anchors it still holds. Where neither markers nor adoption anchors survive for a tier, the list cannot be rebuilt, and the refusal is permanent. A rebuilt list can look complete and not be, because an emitter whose marker and adoption anchor are both lost looks like one that never adopted. The dispatcher MUST treat a rebuilt list as in doubt for every emitter that has had an anchor in the tier and that no marker or adoption anchor accounts for. Such an emitter ends the refusal for its later anchors by adopting. B-0b says whose anchor an earlier one is where a signing key is shared.
 
@@ -467,7 +471,7 @@ A tier MUST NOT be deleted entirely except via a `seal-with-purge` operation tha
 
 ### 4.4 Audit Anchor profiles
 
-These are the profiles (`eatp/02-trust-lineage-chain.md@v0.7` B-7(c)) of the anchors this specification requires, and of the anchors for the genesis and the delegations of §4.1. They use the notation of `eatp/02` § *Profile conventions*. Names of the form B-*n* are clauses of `eatp/02`, `pact/01` is cited at `01-accountability-grammar.md@v1.2` and `pact/02` at `02-operating-envelope.md@v1.2`.
+These are the profiles (`eatp/02-trust-lineage-chain.md@v0.8` B-7(c)) of the anchors this specification requires, and of the anchors for the genesis and the delegations of §4.1. They use the notation of `eatp/02` § *Profile conventions*. Names of the form B-*n* are clauses of `eatp/02`, `pact/01` is cited at `01-accountability-grammar.md@v1.2` and `pact/02` at `02-operating-envelope.md@v1.2`.
 
 | Subtype | Owner | Tier | Severity | `outcome` status / result |
 | --- | --- | --- | --- | --- |
@@ -1037,9 +1041,9 @@ This vector tests N9-D-06, N9-X-01 and `eatp/02` B-7(i) and (j).
 ## 9. Cross-references
 
 - `eatp/08-algorithm-identifier.md@v1.5` — bindings D1, D2a/b/c/d, D3 (algorithm identifier, parent's-algorithm-and-canonical-form rule, dated implicit-v1 backward compatibility, the D2d pre-registry explicit form of §4.5, field precedence) and SIG-1 to SIG-5 (what is signed, how it is checked and written).
-- `eatp/02-trust-lineage-chain.md@v0.7` — Audit Anchor record content and chain semantics; this spec extends Element 5 with the dispatcher trait and the global anchor.
+- `eatp/02-trust-lineage-chain.md@v0.8` — Audit Anchor record content and chain semantics; this spec extends Element 5 with the dispatcher trait and the global anchor.
 - `eatp/03-operations.md@v0.6` — AUDIT operation lifecycle; this spec specifies the dispatch step previously named "Submit to immutable log (witnesses)".
-- `eatp/07-conformance.md@v0.10` — conformance level taxonomy.
+- `eatp/07-conformance.md@v0.11` — conformance level taxonomy.
 - `eatp/05-standalone-sdk.md` — SDK surface (informative).
 - `eatp/10-shamir-recovery.md@v1.4` — recovery ritual events dispatched to the `recovery` tier (downstream consumer of D4); coupled v1.1 erratum (paired `wrong-tier` strike).
 - `eatp/11-posture-store.md@v1.5` — posture transitions dispatched to the `posture` tier (downstream consumer of D4).

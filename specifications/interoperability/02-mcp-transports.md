@@ -1,9 +1,9 @@
 # MCP-02: MCP Transport Surface (Foundation MCP Alignment Profile, Transports Section)
 
-**Status**: Published; v1.4 amendment (supersedes v1.3)
-**Version**: 1.4
+**Status**: Published; v1.5 amendment (supersedes v1.4)
+**Version**: 1.5
 **Date**: 2026-12-25
-**Supersedes**: v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0 (2026-04-26)
+**Supersedes**: v1.4 (2026-12-25), v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0 (2026-04-26)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -13,7 +13,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 This spec is the **transport-surface section** of the Foundation MCP Alignment Profile registered among the Foundation's standards categories ("Core Protocols → MCP Alignment Profile"; see `interoperability/01-mcp-alignment-profile.md` §2). It does not re-specify the upstream Model Context Protocol wire format; it specifies which upstream transports a Foundation-conformant MCP server MUST/SHOULD/MAY support, and the Foundation-side governance hook surface those transports MUST expose. Upstream MCP is cited at version-dated URL `modelcontextprotocol.io/specification/2025-06-18` (the latest stable revision at adoption time of this draft).
 
@@ -71,6 +71,20 @@ A MINOR amendment over v1.3. No conformance vector changes.
 **What an existing deployment must do.** A server on Streamable HTTP or legacy SSE requires an attestation when a connection opens, asks the caller for a fresh proof of possession made for that server, and ties every later request to that caller (N7). A client that cannot give both can no longer connect to it. Every server uses the member names and types of the hook contract.
 
 **Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation: `eatp/00-suite-conformance.md`, `eatp/08-algorithm-identifier.md`, `pact/02-operating-envelope.md`, `pact/04-mcp-governance-enforcer.md`, `pact/05-envelope-schema.md` and `interoperability/01-mcp-alignment-profile.md`. **D7** and N1 to N6 require what they did.
+
+### 0.1.4 Amendment summary (v1.5)
+
+A MINOR amendment over v1.4.
+
+| Change | Gap in v1.4 | Resolution in v1.5 |
+| --- | --- | --- |
+| **E8** (the form of the proof) | N7 asked for a proof of possession and did not fix its form, so no vector could test it. | The proof is that of `eatp/02` KP-1 to KP-6. N7 fixes the two headers, the name of the server, the refusals and their codes. New vectors V7 and V8. |
+| **E9** (later requests) | N7 had every later request tied to the caller, and did not say how. | Every request carries the attestation and a proof of its own. A session identifier proves nothing. N7 also says when an open stream ends, and what becomes of a call that is still running. |
+| **E10** (one name, two agents) | A delegate can name an agent as another path already does, with a key of its own. | The server accepts an `agent_id` only on the path, or from the issuer, for which it knows that agent. It does not accept an attestation that an agent issues for itself (`eatp/02` LR-7, *Who may attest*). |
+
+**What an existing deployment must do.** A client sends both headers with every request, and makes a new proof for each. The operator publishes the exact string that names the server. A server keeps a store of used proofs that all its machines share, keeps their clocks within a minute of each other, and records for each agent on which path or from which issuer it knows it. A client or server that used another form of proof changes both sides together.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation: `eatp/00-suite-conformance.md`, `eatp/02-trust-lineage-chain.md`, `eatp/08-algorithm-identifier.md`, `pact/02-operating-envelope.md`, `pact/04-mcp-governance-enforcer.md`, `pact/05-envelope-schema.md` and `interoperability/01-mcp-alignment-profile.md`. **D7**, N1 to N6, V1 to V6 and the hook contract are unchanged.
 
 ### 0.2 Pin register
 
@@ -162,6 +176,10 @@ _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.9` → `@v1.10` on 2026-12-
 
 _`pact/05-envelope-schema.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which has a tool that issues or compiles an envelope refuse a limit name that the schema does not define (N7-S-04), and says whom a change to an ancestor's envelope reaches (§6.6.1). **Basis:** the composition of `mcp:<server-name>` (N7-T-01) is unchanged._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. **Reviewed against** v0.8, which fixes the form of a possession proof (KP-1 to KP-6). **Basis:** N7 is **affected in substance**, and v1.5 is the re-validation. LR-7 now asks a delegator for its proof in the form of KP-5. In LR-2, `delegate_key` may now name the key of an agent that signs only such proofs. LR-7 now also says who may attest, and N7 applies that rule to every attestation. LR-3 to LR-6, § *Verification Process* and the layout that N4 follows are unchanged._
+
+_`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
 ## 1. Scope
 
 The registration of the Foundation MCP Alignment Profile (`interoperability/01-mcp-alignment-profile.md` §2) declares four Profile sections: capability mapping, EATP trust overlay for MCP, context portability via MCP, and governance integration. The Profile presupposes that MCP servers exist and speak MCP; it does not specify which transports a Foundation-conformant server must speak, and before this spec no published normative MCP content existed under `interoperability/`. This spec is the **first** normative section of the Profile, scoped strictly to transports.
@@ -199,7 +217,7 @@ This spec's scope is **transports only**. Capability mapping, trust overlay, and
 - Re-specification of upstream MCP wire formats (JSON-RPC 2.0 framing, message envelope, request/response/notification semantics, initialization handshake, capability negotiation, tool/resource/prompt method dispatch). All such mechanics remain delegated to upstream `modelcontextprotocol.io/specification/2025-06-18`.
 - A Foundation-specific transport that competes with upstream MCP. This spec selects from the upstream-defined transports; it does not invent new ones.
 - Transport-layer encryption details. TLS for HTTP-based transports is delegated to operator policy and IETF; stdio inherits OS-level isolation.
-- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation (N7); the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.7` (Element 4, Capability Attestation).
+- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation (N7); the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.8` (Element 4, Capability Attestation).
 - The governance middleware itself. Hook semantics, decision evaluation, envelope lookup, audit emission, and verdict dispatch are owned by PACT-04. This spec specifies only the transport-side handshake against which the middleware composes.
 - Deployment topology. A stdio server tunneled over SSH is a stdio server for conformance purposes; the deployment is invisible to the wire format.
 
@@ -263,7 +281,7 @@ This requirement is the cross-transport equivalence claim that V1 (§4 below) te
 
 #### N4 — Audit anchor transport-agnosticism
 
-The audit anchor recorded for a tool invocation **MUST NOT** depend on which transport carried the call. The EATP audit anchor schema (per `eatp/02-trust-lineage-chain.md@v0.7` Element 5 and the dispatch rules in `eatp/09-tiered-audit-dispatcher.md@v1.7`) is transport-agnostic; the transport identifier is a metadata field on the anchor, not a determinant of the anchor's content, hash, or signature.
+The audit anchor recorded for a tool invocation **MUST NOT** depend on which transport carried the call. The EATP audit anchor schema (per `eatp/02-trust-lineage-chain.md@v0.8` Element 5 and the dispatch rules in `eatp/09-tiered-audit-dispatcher.md@v1.7`) is transport-agnostic; the transport identifier is a metadata field on the anchor, not a determinant of the anchor's content, hash, or signature.
 
 Specifically:
 
@@ -271,7 +289,7 @@ Specifically:
 - The transport tag (`stdio` / `streamable-http` / `sse`) **MUST** appear as a transport-metadata field on the anchor and **MUST NOT** be incorporated into the canonical-form bytes that the chain hashes. It is carried in `transport_metadata`, an unsigned top-level member of the anchor.
 - The anchor's `alg_id` (per `eatp/08-algorithm-identifier.md@v1.5` §3.1 and D3) is a **top-level JSON string token drawn from that spec's §3.3 registry**, sitting at the head of the anchor's JCS canonical form — not nested inside a sub-object, not carried under a differently-named key, and not in transport headers (see N6 for algorithm-id transport-agnosticism). A nested-object carriage, or the algorithm in unsigned `algorithm` metadata, is a **non-conformant emission** at every conformance level; those two shapes are acceptance-side transitional forms only, under D2d (EATP-08 §4.5).
 
-**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.7` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.10` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
+**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.8` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.10` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
 
 This requirement is what V2 (§4) tests via two-transport replay.
 
@@ -301,11 +319,48 @@ This requirement is what V4 (§4) tests via simulated transport failure on each 
 
 #### N7 — Who is calling over Streamable HTTP or legacy SSE
 
-A server on Streamable HTTP or legacy SSE **MUST** require an EATP Capability Attestation when a connection opens. Its format is that of `eatp/02-trust-lineage-chain.md@v0.7` (Element 4 and, where it carries `record_format`, LR-2). The server **MUST** check its signature and its validity period, and its chain where the server has the records, as § *Verification Process* there states. Where it carries `record_format`, LR-4 and LR-5 there apply. LR-7 there applies where the server has the records. Where it does not have them, it **MUST** take the issuer's key from a source it already trusts, and **MUST NOT** take it from the caller.
+In this requirement, LR and KP clauses are those of `eatp/02-trust-lineage-chain.md@v0.8`.
 
-An attestation proves what its issuer stated about the agent it names. It does not prove who presents it, and it names no key for that agent. The server **MUST NOT** take it alone as proof of who is calling. It **MUST** also require the caller to show possession of a key that the server can tie to the agent named in the attestation. The proof **MUST** be fresh and made for this server, so that one recorded earlier or made for another server is refused. The server **MUST** tie every later request to the caller so proven. The `agent_id` it passes to the middleware **MUST** be the one in the attestation.
+**What a caller sends.** Every GET, POST and DELETE request of the transport **MUST** carry both of these headers, exactly once each. That includes the request that opens a connection, every later one and a reconnection. The server **MUST** require them. The `EventSource` of a web browser cannot set headers, so a client that is built on it is refused.
 
-The form of that proof, and how a key is tied to an agent, are not yet fixed. Until they are, two conformant servers may ask for different proofs, and no vector tests this requirement.
+| Header | Value |
+| --- | --- |
+| `EATP-Attestation` | An EATP Capability Attestation (Element 4 there and, where it carries `record_format`, LR-2) |
+| `EATP-Possession` | A possession proof (KP-1), new for each request, a repeated one included |
+
+A value is the UTF-8 JSON text of the record, with its `signature`, in the base64 of `eatp/08-algorithm-identifier.md@v1.5` SIG-3. The `Authorization` header is not used for this. Where a server also requires an OAuth token, it checks the token separately, and both have to pass. The `alg_id` in these records says nothing about the server's own anchors, so V6 stands.
+
+**The name of the server.** `audience` is a URL that the operator publishes as one exact string. For Streamable HTTP it is the URL of the MCP endpoint. For legacy SSE it is the URL of the SSE stream, on every request, those to the message endpoint included. It has a lower-case scheme, the host in its ASCII form and in lower case, and a path, which is `/` where it is empty. It has no user name, default port or fragment. The client has the string in its own configuration, never from an answer. It connects to that URL, and uses the string unchanged as `audience`. It **MUST NOT** send the two headers to any other URL, for example after a redirect. The one exception is the message endpoint of legacy SSE, where that has the same scheme, host and port. A server reached under several URLs publishes and holds each of them. The server holds the string as configuration too, and **MUST NOT** build it from the `Host` header or another part of the request.
+
+**What the server checks**, before it acts on the request or fires a hook:
+
+1. *The attestation.* The server **MUST** check its signature, and that it is in force and not revoked as far as the server can learn. Where the server has the records, it **MUST** check the chain as § *Verification Process* there states. LR-4, LR-5 and LR-7 apply where the attestation is marked. Where the server does not have the records, it **MUST** take the issuer's key from a source it already trusts, and **MUST NOT** take it from the caller. LR-7, *Who may attest*, applies to every attestation here, marked or not. One that breaks it is refused with `agent-not-recognized`.
+2. *The proof*, as KP-3 states, with the key of KP-4.
+3. *The agent.* An identifier alone is not unique: a delegate on another path can name an agent of the same name, with a key of its own. Where the server has the records, it **MUST** hold for each `agent_id` the path on which it knows that agent: the hash of the Genesis Record and the identifiers after it, in order, up to the record that `chain_ref` names. A record issued again between the same parties leaves the path the same. Only where it does not have the records does it hold the issuer instead, with the issuer's key. It **MUST** refuse the name on any other path or from any other issuer. An agent that it holds by path is not accepted by its issuer alone. The `agent_id` that it passes to the middleware **MUST** be the one in the attestation.
+
+Checks 1 and 3 come before check 7 of KP-3, so that only the proof of a known agent is stored.
+
+**Refusals.** The server answers with the status below. The body is a JSON-RPC error without `id`, with `code` `-31010`, which lies outside the range that JSON-RPC reserves. `data.eatp_error` holds the code of this table, of KP-3 or of the LR clauses. The server does not answer `401`, which would send a client to look for an OAuth token.
+
+With `possession-not-fresh`, `data.server_time` holds the server's time, written as B-7(h) there states. A client may correct the `created` of later proofs by the difference, but only for this server, and only where it is at most one hour.
+
+| Code | Status | Case |
+| --- | --- | --- |
+| `possession-header-invalid` | 403 | One of the two headers is missing, is there twice, or does not decode to a UTF-8 JSON object |
+| the codes of the LR clauses and of KP-3 | 403 | The attestation or the proof is refused |
+| `attestation-not-verified` | 403 | The server has no key for the issuer that it trusts, or cannot check the path |
+| `attestation-not-in-force` | 403 | The attestation, or a record on its path, has not begun, has ended or is revoked |
+| `agent-not-recognized` | 403 | The agent is not known on this path or from this issuer, or LR-7, *Who may attest*, refuses the attestation |
+| `session-caller-mismatch` | 403 | The session or stream belongs to another caller |
+| `possession-check-unavailable` | 503 | The store of used proofs, or the source for revocation, cannot be reached, or the store may have lost the entry for this proof (KP-3) |
+
+A client makes a new proof when it sends a request again. A proxy that sends the same request twice causes `possession-replayed`. The first copy may then have been carried out, so the refusal does not show that nothing happened.
+
+**Sessions.** A session identifier, stream identifier or event identifier **MUST NOT** serve as proof of who is calling. The server ties a session, and a stream, to the `agent_id` and the key that were proven when it was opened. It **MUST** refuse a request that names it and proves another agent or another key. That holds for a reconnection with `Last-Event-ID`, for the end of a session with DELETE, and for a message sent to the message endpoint of legacy SSE. Within a session the caller may present a newer attestation for the same agent and key. After a change of key it opens a new session. Upstream revision 2026-07-28 has no sessions, and each request then stands on its own proof.
+
+**Open streams.** The server **MUST** end a stream when the attestation with which it was opened, or a record on its path, ends. It **MUST** do the same when one is revoked, within the window that `eatp/03-operations.md@v0.6` § *Cascade Revocation* has the deployment document. The response stream of a call that is still running is included. Ending a stream does not cancel a call that was already approved. The call may finish, its anchor is issued as usual, and its result is not sent on that stream. A call not yet decided falls under N6. To avoid a gap, the client reconnects with a newer attestation before that.
+
+KP-6 says what a proof does not show. A server that has no source for revocation accepts an attestation until its `valid_until`, and a key that was replaced until the old delegation or the attestation under it ends.
 
 ### 3.3 Suite-level inheritance
 
@@ -318,7 +373,7 @@ In addition to N1–N7, this spec inherits the following suite-level decisions, 
 
 ## 4. Conformance vectors
 
-A Foundation-conformant MCP server MUST pass all six vectors at the **Conformant** level. Vector V4 is also required at **Complete** level with the additional witness-binding requirement on the audit anchor emitted for the failed call.
+A Foundation-conformant MCP server MUST pass vectors V1 to V6 at the **Conformant** level, and V7 and V8 where it supports Streamable HTTP or legacy SSE. Vector V4 is also required at **Complete** level with the additional witness-binding requirement on the audit anchor emitted for the failed call.
 
 The vectors are run against the same server under each supported transport. They are **vectors**, not test code; they specify what an implementation must demonstrate. Reference fixtures should live alongside the implementation.
 
@@ -439,6 +494,50 @@ This requirement aligns with `eatp/11-posture-store.md@v1.5` §6.1 N3-A-03 (post
 
 A server that surfaces algorithm identification at the transport layer (e.g., as an HTTP header, or as an stdio handshake field) is non-conforming. The transport MUST be agnostic.
 
+### V7 — the-caller-proves-its-key
+
+**Inputs**: The keys and records of `eatp/02-trust-lineage-chain.md@v0.8` § *Possession vectors*. Two machines of one server share a store and are reached at `https://mcp.example.com/mcp`. They have the records, trust the Genesis Record, and know `agent:payments-08` on the path of that Genesis Record, `role:board-08` and `agent:payments-08`. Their time is 2027-02-01T00:00:00Z. A request has these headers:
+
+```text
+EATP-Attestation: eyJhZ2VudF9pZCI6ImFnZW50OnBheW1lbnRzLTA4IiwiYWxnX2lkIjoiZWF0cC12MSIsImNhcGFiaWxpdGllcyI6WyJwYXltZW50cy50cmFuc2ZlciJdLCJjaGFpbl9yZWYiOiJzaGEyNTY6NmI4ZGUzNmE0MjE5ZTM2NWViNDczNDU1ZjhmMTJiOWU3NDliMTA0NzMzYjdjNzkxYmZiYzcyZGFhZGY1YmRmZSIsImNvbnN0cmFpbnRzIjp7ImZpbmFuY2lhbCI6eyJjdXJyZW5jeSI6IlNHRCIsIm1heF90cmFuc2FjdGlvbl9hbW91bnQiOjE1MDAwfX0sImlzc3VlciI6InJvbGU6Ym9hcmQtMDgiLCJyZWNvcmRfZm9ybWF0IjoiZWF0cC1saW5lYWdlLTEiLCJzaWduYXR1cmUiOiJZS3R5VStYTjNNdmlnUDB2UVpvbnIxb2RNMHdNTEI0bHRJWWMyOGd3a3JUaEVXcTdhSE40dDRObUNYY3lNSzFjaWtwdXdOMGFCbXE4Q1RhMXhZMEpDdz09IiwidHlwZSI6ImNhcGFiaWxpdHlfYXR0ZXN0YXRpb24iLCJ2YWxpZF9mcm9tIjoiMjAyNy0wMS0wNFQwMDowMDowMFoiLCJ2YWxpZF91bnRpbCI6IjIwMjctMDQtMDFUMDA6MDA6MDBaIn0=
+EATP-Possession: eyJhbGdfaWQiOiJlYXRwLXYxIiwiYXVkaWVuY2UiOiJodHRwczovL21jcC5leGFtcGxlLmNvbS9tY3AiLCJjcmVhdGVkIjoiMjAyNy0wMi0wMVQwMDowMDowMFoiLCJob2xkZXIiOiJhZ2VudDpwYXltZW50cy0wOCIsInByb29mX2lkIjoiMDAwMTAyMDMwNDA1MDYwNzA4MDkwYTBiMGMwZDBlMGYiLCJyZWNvcmRfZm9ybWF0IjoiZWF0cC1wb3NzZXNzaW9uLTEiLCJyZWNvcmRfaGFzaCI6InNoYTI1Njo2Njk5MGVlMzc1MWJhYzA3NmY5MDMwMTE0NjJkZGU4ZjYxMjU3MGZjNDQwNjIzNzI3YjAzY2YxMzFkZmNiMzFhIiwic2lnbmF0dXJlIjoidFJyelhReEo4aWFnZ2lTSmxJODVOWXlxcU4wbTR0QjNsckczNjZCUmtSemJhSFFiZjRsOXdTRjNWV2ZRckNpUlVWSWYyaU11VnBNV2E3cjF3UHgxQ3c9PSIsInR5cGUiOiJwb3NzZXNzaW9uX3Byb29mIn0=
+```
+
+**Expected**: The request is accepted, and the middleware receives `agent_id` `agent:payments-08`. It is also accepted where "board" has issued the second delegation again with `created` 2027-01-05T00:00:00Z, and the attestation under it with a new proof, although the old delegation is revoked. Each of these is refused, and no hook fires:
+
+| Case | Status | Code |
+| --- | --- | --- |
+| (a) The same request again, to either machine | 403 | `possession-replayed` |
+| (b) Either header is missing, is sent twice, is not base64, or is no JSON object | 403 | `possession-header-invalid` |
+| (c) Only an OAuth token in `Authorization`, or only a session identifier | 403 | `possession-header-invalid` |
+| (d) The server is reached at `https://other.example.com/mcp`, and the request has the `Host` `mcp.example.com` | 403 | `possession-audience-mismatch` |
+| (e) The proof is signed with the key "other" | 403 | `signature-invalid` |
+| (f) The time is 2027-02-01T00:01:01Z | 403 | `possession-not-fresh` |
+| (g) The attestation is revoked, or the second delegation is | 403 | `attestation-not-in-force` |
+| (h) "authority" delegates to `role:other-08` with the key "other". That role delegates to `agent:payments-08`, again with the key "other", and issues an attestation under it. "other" makes the proof. The same where `role:other-08` first delegates to `role:board-08`, with the key "other", and that party delegates and attests | 403 | `agent-not-recognized` |
+| (i) The store cannot be reached. Or the request was accepted, the store restarted empty, and the request comes again 30 seconds later | 503 | `possession-check-unavailable` |
+| (j) "agent" issues itself an attestation with `valid_until` 2037-01-01T00:00:00Z under the second delegation, and makes the proof | 403 | `agent-not-recognized` |
+| (k) The server does not have the records, and has no key for `role:board-08` that it trusts | 403 | `attestation-not-verified` |
+| (l) As (k), but it has that key and the agent's from another source. It knows the agent by its path | 403 | `agent-not-recognized` |
+
+### V8 — a-session-is-not-a-caller
+
+**Inputs**: As V7. The first request opened a session and a stream. A second proof of the same caller, made at 2027-02-01T00:00:05Z:
+
+```text
+EATP-Possession: eyJhbGdfaWQiOiJlYXRwLXYxIiwiYXVkaWVuY2UiOiJodHRwczovL21jcC5leGFtcGxlLmNvbS9tY3AiLCJjcmVhdGVkIjoiMjAyNy0wMi0wMVQwMDowMDowNVoiLCJob2xkZXIiOiJhZ2VudDpwYXltZW50cy0wOCIsInByb29mX2lkIjoiMjAyMTIyMjMyNDI1MjYyNzI4MjkyYTJiMmMyZDJlMmYiLCJyZWNvcmRfZm9ybWF0IjoiZWF0cC1wb3NzZXNzaW9uLTEiLCJyZWNvcmRfaGFzaCI6InNoYTI1Njo2Njk5MGVlMzc1MWJhYzA3NmY5MDMwMTE0NjJkZGU4ZjYxMjU3MGZjNDQwNjIzNzI3YjAzY2YxMzFkZmNiMzFhIiwic2lnbmF0dXJlIjoiOElwYTNJVmhlaUl2cWtqVW9RSGtkTXdvYW5LZTVJVjRJYk5iTWV1TnFMVG55WFBHaGo0VWRlQ0VrbHVSYUZ1QzhVb0dBOWZGWjhlWi9hSlp2blpuQVE9PSIsInR5cGUiOiJwb3NzZXNzaW9uX3Byb29mIn0=
+```
+
+**Expected**: At 2027-02-01T00:00:05Z a request with the session identifier, the attestation and the second proof is accepted. These are not:
+
+| Case | Status | Code |
+| --- | --- | --- |
+| (a) The session identifier alone, or with the first proof | 403 | `possession-header-invalid`, or `possession-replayed` |
+| (b) Another agent that the server knows sends the session identifier, or the `Last-Event-ID` of the stream, with a valid attestation and proof of its own | 403 | `session-caller-mismatch` |
+| (c) As (b), with DELETE | 403 | `session-caller-mismatch`. The session goes on |
+
+The stream ends no later than 2027-04-01T00:00:00Z, and within the documented window where the attestation or a record on its path is revoked.
+
 ## 5. Hook contract reference
 
 The transport-side hook surface is specified in `interoperability/shared-hook-contract.md@v1.1`, jointly owned by this spec and PACT-04. The artefact at v1.1 specifies:
@@ -462,7 +561,7 @@ Resolved. The transport spec is filed as `interoperability/02-mcp-transports.md`
 
 ### Q2 — Streamable HTTP and SSE authentication binding
 
-Resolved per **N7** (§3.2). The server requires a Capability Attestation when a connection opens, and fresh proof that the caller possesses a key tied to the agent it names. The form of that proof is not yet fixed.
+Resolved per **N7** (§3.2). Every request carries a Capability Attestation, and a fresh possession proof in the form of `eatp/02-trust-lineage-chain.md@v0.8` KP-1.
 
 ### Q3 — Stdio in remote-deployment scenarios
 
@@ -482,8 +581,10 @@ Resolved. This spec was filed first, because transports are the most audit-relev
 - **Transport-tag forgery**. The transport-tag metadata field on audit anchors (per N4) is informational; verifiers MUST NOT base trust decisions on the tag alone. An attacker forging a stdio tag on an HTTP-delivered call gains no privilege; the verdict and verification semantics are determined by the canonical-form payload, not the tag.
 - **SSE deprecation lag**. Deployments offering legacy SSE create a longer attack window for downgrade-style behaviour: a client requesting SSE explicitly may receive different verdicts than the same client requesting Streamable HTTP. N3 (posture parity) closes the verdict-level lag; operators SHOULD nonetheless monitor for SSE-vs-HTTP verdict-divergence rates as a downgrade signal, and SHOULD plan SSE retirement aligned with upstream.
 - **Stream-frame hook latency**. The `stream-frame` hook fires on every outbound frame; high-frequency streaming tools incur a per-frame middleware round-trip. Operators MUST configure middleware timeouts that fail closed within a bound that does not silently lose enforcement under load. The fail-closed default (N6, D7) means a middleware overload state results in HELD/BLOCKED outcomes, not in approved-with-no-enforcement.
+- **Used proofs**. The store of used proofs is on the path of every request. A server that cannot reach it refuses all callers (N7), so operators SHOULD run it with the availability of the server itself. After a loss of entries it refuses every proof made up to 120 seconds later (KP-3), so a store that keeps its entries is the better choice. Only the proof of a known agent is stored, so that a stranger cannot fill it.
+- **Header size**. The two headers take about 1.3 KB for the attestation of V7, and can pass 8 KB at about 200 capabilities. Many servers and proxies refuse a header above 8 KB.
 - **Witness availability for transport-failure anchors**. V4 at the Complete level requires witness binding on the audit anchor emitted for transport failures. Witness-service compromise weakens the Complete property without compromising the Conformant property; operators relying on Complete labels MUST monitor witness-service availability and SHOULD have a fallback dispatcher path that downgrades the conformance claim rather than silently accepting unwitnessed anchors.
-- **Cross-spec citation versioning**. Per `eatp/00-suite-conformance.md@v1.2` §3, downstream consumers such as PACT-04 cite this spec at `interoperability/02-mcp-transports.md@v1.4`. Amendments to N1–N7, to the cited hook contract, or to the conformance vectors MUST emit a follow-up amendment-issue listing every citing artefact for re-validation. The paired-spec rule with PACT-04 (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`) means an amendment that changes the shared hook contract forces a paired re-draft of the other.
+- **Cross-spec citation versioning**. Per `eatp/00-suite-conformance.md@v1.2` §3, downstream consumers such as PACT-04 cite this spec at `interoperability/02-mcp-transports.md@v1.5`. Amendments to N1–N7, to the cited hook contract, or to the conformance vectors MUST emit a follow-up amendment-issue listing every citing artefact for re-validation. The paired-spec rule with PACT-04 (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`) means an amendment that changes the shared hook contract forces a paired re-draft of the other.
 
 ## 8. Cross-references
 
@@ -503,10 +604,10 @@ Resolved. This spec was filed first, because transports are the most audit-relev
 
 ## 9. Appendix A — Cross-suite inheritance
 
-The following downstream spec MUST cite this spec at version v1.4:
+The following downstream spec MUST cite this spec at version v1.5:
 
 | Downstream spec               | Inherits                                                                                                 | Citation                                                                                                                                                       |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PACT-04 McpGovernanceEnforcer | N2 (hook surface), N3 (posture parity expected by middleware), N4 (audit anchor identity), D7 (co-owned) | `binding N2, N3, N4 from interoperability/02-mcp-transports.md@v1.4` plus `binding the shared hook contract from interoperability/shared-hook-contract.md@v1.1` |
+| PACT-04 McpGovernanceEnforcer | N2 (hook surface), N3 (posture parity expected by middleware), N4 (audit anchor identity), D7 (co-owned) | `binding N2, N3, N4 from interoperability/02-mcp-transports.md@v1.5` plus `binding the shared hook contract from interoperability/shared-hook-contract.md@v1.1` |
 
 Future Profile siblings (capability mapping, trust overlay, context portability) MAY also cite this spec when their content depends on transport-surface guarantees. Citation versioning per `eatp/00-suite-conformance.md@v1.2` §3 applies.

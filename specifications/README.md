@@ -16,7 +16,7 @@ The [papers](../README.md) explain why each standard exists. These files say wha
 - **These versions are new.** Many files changed in December 2026. The Foundation knows of no product that implements the December versions. Expect errors, and please report them.
 - **Cite a version.** A reference such as `eatp/08-algorithm-identifier.md@v1.5` names one version of one file. Each file says what changed and what an existing deployment has to do.
 - **Conformance is declared by the implementer** against the levels in [EATP conformance](eatp/07-conformance.md). The Foundation does not certify products.
-- **Known gaps.** The inner layout of the `chain` in a verification bundle is not fixed. Nor is the form in which a caller or a delegate proves that it holds its key, although a server must now ask for that proof (interoperability/02 v1.4, N7). A Capability Attestation does not prove who presents it.
+- **Known gaps.** The inner layout of the `chain` in a verification bundle is not fixed. A possession proof (EATP-02 v0.8, KP-1 to KP-6) does not cover the content of the request it comes with. A server need not yet record a caller that it refuses (interoperability/02 v1.5, N7).
 
 ## Comments and errors
 

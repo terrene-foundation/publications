@@ -34,7 +34,7 @@ Future Profile sections (capability mapping, EATP trust overlay, context portabi
 | Specification | Version | Date |
 | --- | --- | --- |
 | [01-mcp-alignment-profile.md](./01-mcp-alignment-profile.md) | v1.0 | 2026-06-15 |
-| [02-mcp-transports.md](./02-mcp-transports.md) | v1.4 | 2026-12-25 |
+| [02-mcp-transports.md](./02-mcp-transports.md) | v1.5 | 2026-12-25 |
 | [shared-hook-contract.md](./shared-hook-contract.md) | v1.1 | 2026-12-25 |
 
 ### Schemas

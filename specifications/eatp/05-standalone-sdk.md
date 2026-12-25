@@ -396,7 +396,7 @@ The `ConstraintType` enum has one member for each dimension above and two that a
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `FINANCIAL`, `OPERATIONAL`, `TEMPORAL`, `DATA_ACCESS`, `COMMUNICATION`  | A bound in the dimension of that name                                           |
 | `AUDIT_REQUIREMENT`                                                     | Mandates on what must be recorded                                               |
-| `REASONING_REQUIRED`                                                    | Mandates that a reasoning trace must be present on the constrained operation. Enforcement escalates with the verification gradient: advisory at STANDARD, mandatory at FULL. See [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#reasoning_required-constraint). |
+| `REASONING_REQUIRED`                                                    | Mandates that a reasoning trace must be present on the constrained operation. Enforcement escalates with the verification gradient: advisory at STANDARD, mandatory at FULL. See [02-trust-lineage-chain.md@v0.8, Section 6](./02-trust-lineage-chain.md#reasoning_required-constraint). |
 
 ### Built-in Templates
 
@@ -414,17 +414,17 @@ Available templates: `governance`, `finance`, `community`, `standards`, `audit`,
 
 ## Reasoning Traces
 
-The package supports optional structured reasoning traces. Their current definition is in [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces). Reasoning traces attach to Delegation Records and Audit Anchors, documenting WHY a trust decision was made.
+The package supports optional structured reasoning traces. Their current definition is in [02-trust-lineage-chain.md@v0.8, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces). Reasoning traces attach to Delegation Records and Audit Anchors, documenting WHY a trust decision was made.
 
 ### Key Features
 
 - **Structured fields**: `decision`, `rationale`, `confidentiality`, `alternatives_considered`, `evidence`, `methodology`, `confidence`, `timestamp`
 - **Dual-binding signing**: The `reasoning_trace_hash` (SHA-256 of JCS-canonicalized content) is always included in the parent record's signing payload (`null` when no reasoning trace is present). A separate `reasoning_signature` enables independent content verification.
 - **Confidentiality classification**: Five levels (PUBLIC, RESTRICTED, CONFIDENTIAL, SECRET, TOP_SECRET) govern disclosure, encryption, and retention. Confidentiality cannot be downgraded after signing.
-- **SD-JWT selective disclosure**: Reasoning traces are disclosed or withheld in SD-JWT exports based on their confidentiality level. See [06-interoperability.md@v0.8](./06-interoperability.md#sd-jwt-selective-disclosure) for details.
+- **SD-JWT selective disclosure**: Reasoning traces are disclosed or withheld in SD-JWT exports based on their confidentiality level. See [06-interoperability.md@v0.9](./06-interoperability.md#sd-jwt-selective-disclosure) for details.
 - **Input validation**: `confidence` MUST be in range [0.0, 1.0]. Free-text fields have SHOULD-level maximum lengths.
 
-For the full specification of reasoning trace structure, signing strategy, privacy model, verification interaction, and honest limitations, see [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces).
+For the full specification of reasoning trace structure, signing strategy, privacy model, verification interaction, and honest limitations, see [02-trust-lineage-chain.md@v0.8, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces).
 
 ## Package Structure
 
@@ -467,9 +467,9 @@ kailash/trust/
 
 ## Wire Format Mapping
 
-The Python SDK uses implementation-specific field names that map to the protocol's abstract element definitions in [02-trust-lineage-chain.md@v0.7](./02-trust-lineage-chain.md). External implementations building interoperable EATP clients must map accordingly.
+The Python SDK uses implementation-specific field names that map to the protocol's abstract element definitions in [02-trust-lineage-chain.md@v0.8](./02-trust-lineage-chain.md). External implementations building interoperable EATP clients must map accordingly.
 
-Rows marked with a dash (--) in the Spec Field column are SDK extensions not present in the abstract specification. The tables list only the fields for which the package has a name of its own. [02-trust-lineage-chain.md@v0.7](./02-trust-lineage-chain.md) holds the full list of fields.
+Rows marked with a dash (--) in the Spec Field column are SDK extensions not present in the abstract specification. The tables list only the fields for which the package has a name of its own. [02-trust-lineage-chain.md@v0.8](./02-trust-lineage-chain.md) holds the full list of fields.
 
 ### Genesis Record
 
@@ -540,7 +540,7 @@ Rows marked with a dash (--) in the Spec Field column are SDK extensions not pre
 | --                   | context              | SDK extension: arbitrary context dict                          |
 | --                   | human_origin         | CARE extension: stable identifier of the accountable human authority; never a name or contact; not a member of an `eatp-record-1` anchor; use `principal_ref` |
 
-This table describes an anchor without `record_format`. The signed layout of an anchor under `eatp-record-1`, and the closed list of its members, are in [02-trust-lineage-chain.md@v0.7, Element 5](./02-trust-lineage-chain.md#element-5-audit-anchor) (B-0 to B-7).
+This table describes an anchor without `record_format`. The signed layout of an anchor under `eatp-record-1`, and the closed list of its members, are in [02-trust-lineage-chain.md@v0.8, Element 5](./02-trust-lineage-chain.md#element-5-audit-anchor) (B-0 to B-7).
 
 ### Interoperability Notes
 

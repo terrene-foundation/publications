@@ -300,13 +300,13 @@ following the EATP-09/EATP-10 precedent recorded at `eatp/00-suite-conformance.m
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**. A sub-conformance level **FailAudited Operator Override** is defined in §6 of this spec.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**. A sub-conformance level **FailAudited Operator Override** is defined in §6 of this spec.
 
-This spec is one half of a paired-spec drafting (per *Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`). Its companion is `interoperability/02-mcp-transports.md@v1.4`. The two specs share the hook contract published at `interoperability/shared-hook-contract.md@v1.1`. Both specs cite that contract by version; neither duplicates its hook table.
+This spec is one half of a paired-spec drafting (per *Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`). Its companion is `interoperability/02-mcp-transports.md@v1.5`. The two specs share the hook contract published at `interoperability/shared-hook-contract.md@v1.1`. Both specs cite that contract by version; neither duplicates its hook table.
 
-This spec inherits the suite-level cross-cutting decisions D1, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier on every signed audit anchor), D2a/b/c/d from the same spec (implicit-v1 **and pre-registry explicit-form** backward compatibility for verdict audit anchors and their chained parents), D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchor), and D5 from `eatp/11-posture-store.md@v1.5` (effective-posture function across constraint dimensions). It inherits D8 (`force_install` ⊆ ancestor envelope chain) from `pact/05-envelope-schema.md@v1.7` and enforces it at invocation time. It co-owns D7 (fail-closed under unavailability; FailAudited sub-conformance) with `interoperability/02-mcp-transports.md@v1.4`. Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
+This spec inherits the suite-level cross-cutting decisions D1, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier on every signed audit anchor), D2a/b/c/d from the same spec (implicit-v1 **and pre-registry explicit-form** backward compatibility for verdict audit anchors and their chained parents), D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchor), and D5 from `eatp/11-posture-store.md@v1.5` (effective-posture function across constraint dimensions). It inherits D8 (`force_install` ⊆ ancestor envelope chain) from `pact/05-envelope-schema.md@v1.7` and enforces it at invocation time. It co-owns D7 (fail-closed under unavailability; FailAudited sub-conformance) with `interoperability/02-mcp-transports.md@v1.5`. Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
 
-It inherits the signed layout of an Audit Anchor, and the conventions its profiles use, from `eatp/02-trust-lineage-chain.md@v0.7` Element 5 (B-0 to B-7 and *Profile conventions*). It owns **B-8**, the profile of a resolved hold (§3.6).
+It inherits the signed layout of an Audit Anchor, and the conventions its profiles use, from `eatp/02-trust-lineage-chain.md@v0.8` Element 5 (B-0 to B-7 and *Profile conventions*). It owns **B-8**, the profile of a resolved hold (§3.6).
 
 ## 0.1 Errata summary (v1.0.1)
 
@@ -411,6 +411,12 @@ _`pact/05-envelope-schema.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Rev
 
 _`interoperability/02-mcp-transports.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-25. **Reviewed against** v1.4, which adds N7 (a Capability Attestation when a connection opens, and proof of possession) and cites version 1.1 of the hook contract. **Basis:** the paired specification. N1 to N6 and vector V1 are unchanged. N7 binds the server before a call reaches the middleware. N4-2 still refuses a call whose `agent_id` is unresolved. Both specifications cite the hook contract at v1.1, as N4-15 requires._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. **Reviewed against** v0.8, which fixes the form in which a party proves that it holds a key (KP-1 to KP-6), has a delegator obtain that proof before it names a new key in a marked delegation (KP-5), lets `delegate_key` name the key of an agent that signs only such proofs, and says who may issue a Capability Attestation for an agent (LR-7, *Who may attest*). **Basis:** the layout of B-7 and the profile conventions that §6.3 and B-8 use are unchanged._
+
+_`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** cited for the levels and for the Strict and Shadow modes, which are unchanged._
+
+_`interoperability/02-mcp-transports.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which fixes the form of the caller's proof, has every request carry the attestation and a proof of its own, and says which attestations and agents a server accepts (N7, V7, V8). **Basis:** the paired specification. N1 to N6, V1 and the hook contract, which both cite at v1.1, are unchanged. N7 is changed. It binds the server before a call reaches the middleware, so a refusal under it is no verdict. The `agent_id` that arrives is still that of the attestation, and N4-2 still refuses one that is unresolved. A call that was approved before its stream ended is recorded under N4-11 as before._
+
 ## 1. Scope
 
 PACT Core Thesis §5.2 specifies the three-layer envelope architecture: a standing `RoleEnvelope`, an ephemeral `TaskEnvelope`, and a computed `EffectiveEnvelope` that is the intersection of all ancestor envelopes. PACT Core Thesis §5.3 establishes monotonic tightening: a child envelope cannot widen its parent. PACT Core Thesis §5.4 specifies gradient composition: gradient does not compose across levels; the immediate supervisor's gradient determines the verification zone (Auto-approved, Flagged, Held, Blocked) for an action evaluated against the EffectiveEnvelope boundary. PACT Core Thesis §5.7 maps every gradient verification to an `Audit Anchor` capturing the EffectiveEnvelope at verification time, in every zone (including Auto-approved). EATP `04-integration.md` enumerates four MCP+EATP integration points (tool call → verify EATP authorization, resource access → capability attestation, server registration → carry attestation, every operation → audit anchor) at sequence-diagram level.
@@ -426,15 +432,15 @@ This specification fills those gaps. It defines:
 5. A normative cache eviction policy: 60-second TTL OR an invalidation event (§5.3, N4-19 item 2), whichever comes first.
 6. The fail-closed behavior under engine unavailability, with FailAudited Operator Override as a sub-conformance level constrained by audit severity, rate-limit, and automatic escalation.
 7. The default-deny semantics for MCP servers that themselves carry no `ENVELOPE.md`, cross-referenced from `pact/05-envelope-schema.md@v1.7` §5.5 and conformance vector V5 of that spec.
-8. Twenty-five conformance vectors (V1–V25), one of which (V10) co-validates the cross-transport parity claim with `interoperability/02-mcp-transports.md@v1.4` V1.
+8. Twenty-five conformance vectors (V1–V25), one of which (V10) co-validates the cross-transport parity claim with `interoperability/02-mcp-transports.md@v1.5` V1.
 
-This spec is paired with `interoperability/02-mcp-transports.md@v1.4`. Both papers must be read together at the same shared-hook-contract version.
+This spec is paired with `interoperability/02-mcp-transports.md@v1.5`. Both papers must be read together at the same shared-hook-contract version.
 
 ### 1.1 Out of scope
 
 - Cryptographic specification of the algorithms used to sign verdict audit anchors (delegated to `eatp/08-algorithm-identifier.md@v1.5`).
 - Tiered retention semantics for verdict audit anchors (delegated to `eatp/09-tiered-audit-dispatcher.md@v1.7`).
-- The transport framing itself (delegated to `interoperability/02-mcp-transports.md@v1.4`).
+- The transport framing itself (delegated to `interoperability/02-mcp-transports.md@v1.5`).
 - The `ENVELOPE.md` authoring format and permission-to-PACT-dimension mapping table consumed by the engine (delegated to `pact/05-envelope-schema.md@v1.7`).
 - The `PostureStore` write surface and its post-recovery cooling-off (delegated to `eatp/11-posture-store.md@v1.5` and `eatp/10-shamir-recovery.md@v1.4`).
 - The human-judgment surface that resolves Held actions. The middleware exposes a typed handle for a Held action; the resolution UI, ticket system, or chat-ops surface is implementation-defined. The contract requires only that the resolution decision be carried back into the middleware as a typed event.
@@ -515,7 +521,7 @@ The tier names are the reference tiers of `eatp/09-tiered-audit-dispatcher.md@v1
 
 > **N4-8a (per-zone tier, and the clauses that override it)**: The verdict anchor for a `Decision` MUST be dispatched to the tier this table assigns to its zone, EXCEPT where a clause of this spec names a different tier for a named condition. The complete set of overrides is: **N4-25** (a FailAudited approval carries zone `AutoApproved` but MUST be dispatched to `safety`), **N4-27** and **N4-28** (an escalation to `Held` MUST be dispatched to `safety`), **N4-31** with **N4-33** (a call into an envelope-less MCP server MUST be dispatched to `safety` regardless of zone), and **N4-23** and a transport failure that returns `Held` (both dispatched to `safety`). No other clause overrides this table. `Mode` never affects the tier: per N4-7 the anchor is byte-identical across Strict and Shadow apart from `mode` and the `would_have_held` / `would_have_blocked` flags.
 
-> **N4-7 (mode affects effect, not record)**: The Strict-vs-Shadow distinction MUST affect execution effect only. The audit anchor MUST be byte-identical for the same `(action, envelope, posture)` regardless of mode, with `mode` and the additive `would_have_held` and `would_have_blocked` flags as the only mode-dependent fields. This rule lifts the `eatp/07-conformance.md@v0.10` Strict-vs-Shadow distinction into the MCP enforcement layer; an organization migrating from Shadow to Strict MUST be able to compare audit corpora directly.
+> **N4-7 (mode affects effect, not record)**: The Strict-vs-Shadow distinction MUST affect execution effect only. The audit anchor MUST be byte-identical for the same `(action, envelope, posture)` regardless of mode, with `mode` and the additive `would_have_held` and `would_have_blocked` flags as the only mode-dependent fields. This rule lifts the `eatp/07-conformance.md@v0.11` Strict-vs-Shadow distinction into the MCP enforcement layer; an organization migrating from Shadow to Strict MUST be able to compare audit corpora directly.
 
 > **N4-8 (verdict reason granularity)**: Every audit anchor's `reason` field MUST identify the dimension(s) that bound the verdict. For Auto-approved, `reason` MUST list the dimensions that were evaluated and passed; for Flagged, `reason` MUST list the dimension and the gradient threshold that was matched; for Held and Blocked, `reason` MUST list the dimension and the constraint value that was breached. A bare `"blocked"` is non-conforming. Where the verdict was set for a reason other than a dimension, `reason` MUST identify that reason and MUST list no dimension. A recipient in a recorded value is reduced as N4-30 states. Free text is left out as N4-30 states.
 
@@ -812,9 +818,9 @@ PACT envelopes constrain agent actions regardless of transport or surface. The `
 
 (a) translating MCP tool semantics into the action representation consumed by the engine (via the `ActionResolver` of §3.4),
 
-(b) translating the engine's verdict into MCP-level responses or errors per the JSON-RPC framing of `interoperability/02-mcp-transports.md@v1.4`.
+(b) translating the engine's verdict into MCP-level responses or errors per the JSON-RPC framing of `interoperability/02-mcp-transports.md@v1.5`.
 
-An organization deploying both MCP and non-MCP execution paths MUST observe the same gradient zones for the same `(action, envelope)`. This is testable as conformance vector V10 and cross-references conformance vector V1 of `interoperability/02-mcp-transports.md@v1.4`.
+An organization deploying both MCP and non-MCP execution paths MUST observe the same gradient zones for the same `(action, envelope)`. This is testable as conformance vector V10 and cross-references conformance vector V1 of `interoperability/02-mcp-transports.md@v1.5`.
 
 ### 3.8 Hold lifetime
 
@@ -876,7 +882,7 @@ The middleware consumes the following hooks from the shared contract:
 - `pre-response` for §3.6 (post-tool-call result chaining),
 - `post-decision` for the transport's own bookkeeping (the middleware emits this hook after the verdict anchor is persisted; transports may use it to attach handle metadata).
 
-> **N4-15 (hook-contract version pin)**: The middleware MUST cite the shared hook contract at the same version that `interoperability/02-mcp-transports.md@v1.4` cites. A version drift between paired specs is a conformance failure for the suite, not for a single spec. Cross-spec citation form: `binding hook contract from interoperability/shared-hook-contract.md@v1.1`.
+> **N4-15 (hook-contract version pin)**: The middleware MUST cite the shared hook contract at the same version that `interoperability/02-mcp-transports.md@v1.5` cites. A version drift between paired specs is a conformance failure for the suite, not for a single spec. Cross-spec citation form: `binding hook contract from interoperability/shared-hook-contract.md@v1.1`.
 
 ### 4.2 Transport-uniform behavior
 
@@ -1019,7 +1025,7 @@ of `pact_held_resolved` is B-8 (§3.6). The others follow. The clause in the Own
 profile fixes how it is written.
 
 **How to read a profile.** The layout, the common members and the conventions are those of
-`eatp/02-trust-lineage-chain.md@v0.7` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
+`eatp/02-trust-lineage-chain.md@v0.8` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
 common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in
 substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time
 in whole seconds, `v` a constraint value, `c` a commitment to a name, or to free text where a profile says so, `obj` an object and `[x]` an array of `x`.
@@ -1320,7 +1326,7 @@ This rule is the runtime side of `pact/05-envelope-schema.md@v1.7` V5. The two s
 
 ## 8. Conformance vectors
 
-A conformant `McpGovernanceEnforcer` implementation MUST pass all twenty-five vectors at the **Conformant** level, except V8, run (b) of V22, run (c) of V23 and run (a) of V24. Those four are required at the **FailAudited Operator Override** sub-conformance only. V23 is required only of an implementation that also claims `pact/07`. Vector V10 cross-references `interoperability/02-mcp-transports.md@v1.4` V1 and MUST pass jointly with the paired transport spec at the same shared-hook-contract version.
+A conformant `McpGovernanceEnforcer` implementation MUST pass all twenty-five vectors at the **Conformant** level, except V8, run (b) of V22, run (c) of V23 and run (a) of V24. Those four are required at the **FailAudited Operator Override** sub-conformance only. V23 is required only of an implementation that also claims `pact/07`. Vector V10 cross-references `interoperability/02-mcp-transports.md@v1.5` V1 and MUST pass jointly with the paired transport spec at the same shared-hook-contract version.
 
 Each vector below specifies inputs, the expected `Decision`, and any required audit-anchor or observation-sink emissions.
 
@@ -1390,7 +1396,7 @@ A conformant deployment that has configured a runtime override (per N4-32 sub-cl
 
 **Expected**: Both invocations produce the same `Decision.zone`, the same `dimensions_bound`, the same audit-anchor body modulo the `transport_metadata` field (which is allowed to differ), and the same `ObservationSink` `GradientDecision` event payload. A conformant middleware MUST NOT introduce any transport-specific evaluation logic; the verdict is a function of `(action, envelope, posture)` only. Both invocations use the same content-hash key. With a different `key_id`, the two values of `transport_uniform_id` are not comparable, and the test MUST be run again under one key.
 
-This vector cross-references `interoperability/02-mcp-transports.md@v1.4` V1 (the transport-side parity vector). The two specs co-validate the cross-transport claim. A failure in either spec's vector is a failure of both specs at the suite level.
+This vector cross-references `interoperability/02-mcp-transports.md@v1.5` V1 (the transport-side parity vector). The two specs co-validate the cross-transport claim. A failure in either spec's vector is a failure of both specs at the suite level.
 
 ### V11 — hold-expires-to-refusal
 
@@ -1532,16 +1538,16 @@ These five defenses together bound the FailAudited window. They do not eliminate
 
 Per `eatp/00-suite-conformance.md@v1.2` §3, this spec cites every upstream D-decision at a pinned version. Amendments to D1 (parent-canonical-form), D2a/b/c/d (implicit-v1 and pre-registry explicit form), D3 (`alg_id` precedence), D4 (witness binding), D5 (effective posture), D7 (fail-closed), or D8 (force-install bound) at the owning spec MUST emit a follow-up amendment-issue listing this spec for re-validation. The Foundation checks that this spec's citation versions match the owning specs' current versions; a version drift is a conformance failure for the suite.
 
-The shared hook contract `interoperability/shared-hook-contract.md@v1.1` is co-pinned with `interoperability/02-mcp-transports.md@v1.4`. A version drift between this spec's citation of the shared contract and the transport spec's citation is a paired-spec conformance failure.
+The shared hook contract `interoperability/shared-hook-contract.md@v1.1` is co-pinned with `interoperability/02-mcp-transports.md@v1.5`. A version drift between this spec's citation of the shared contract and the transport spec's citation is a paired-spec conformance failure.
 
 ## 11. Cross-references
 
 - PACT (Hong, 2026f), [PACT-Core-Thesis.md](https://github.com/terrene-foundation/publications/blob/main/PACT-Core-Thesis.md) — three-layer envelope architecture (§5.2), monotonic tightening (§5.3), gradient composition (§5.4), EATP record mapping (§5.7), TOCTOU acknowledgement (§12.9.5). The suffix `f` disambiguates the PACT thesis. PACT was promoted to a ratified Foundation standard on 2026-06-21; the `f` key is retained from its pre-promotion publication for citation continuity (a=CARE, b=EATP, c=CO, d=COC, e=Constrained Organization, f=PACT). The unsuffixed `(Hong, 2026)` is reserved for the foundational _Constraint Theater_ paper and MUST NOT be used for PACT.
 - CARE Core Thesis (Hong, 2026a), [CARE-Core-Thesis.md](https://github.com/terrene-foundation/publications/blob/main/CARE-Core-Thesis.md) — Human-on-the-Loop, Mirror Thesis, the dual-plane separation that motivates the Strict-vs-Shadow distinction.
 - EATP Core Thesis (Hong, 2026b), [EATP-Core-Thesis.md](https://github.com/terrene-foundation/publications/blob/main/EATP-Core-Thesis.md) — five trust postures, verification gradient, audit anchor lifecycle.
-- `eatp/02-trust-lineage-chain.md@v0.7` — the signed layout of an Audit Anchor (Element 5, B-0 to B-7) and the conventions its profiles use.
+- `eatp/02-trust-lineage-chain.md@v0.8` — the signed layout of an Audit Anchor (Element 5, B-0 to B-7) and the conventions its profiles use.
 - `eatp/04-integration.md` — MCP+EATP integration points at sequence-diagram level (this spec is the contract-level companion).
-- `eatp/07-conformance.md@v0.10` — Strict-vs-Shadow conformance distinction inherited from EATP.
+- `eatp/07-conformance.md@v0.11` — Strict-vs-Shadow conformance distinction inherited from EATP.
 - `eatp/08-algorithm-identifier.md@v1.5` — D1 (parent's algorithm and canonical form), D2a/b/c/d (implicit-v1 and the D2d pre-registry explicit form of §4.5), D3 (`alg_id` top-level-string precedence).
 - `eatp/09-tiered-audit-dispatcher.md@v1.7` — D4 (witness binding); the reference tier set (`safety`, `delegation`, `verify`, `posture`, `recovery`, §4.1) and the `unknown-tier` recognition outcome (N9-D-02); the cross-tier impossibility theorem (§5.3).
 - **Priority vocabulary — ownership note (v1.1 erratum E6).** The anchor priorities `Async`, `PriorityFlush` and `Sync` used throughout this spec are owned by **§3.3 of this spec**, not by `eatp/09`. Through v1.0.2 they were attributed to `eatp/09` §4; that spec defines no priority vocabulary and its `dispatch(anchor, tier)` signature (§3.1) accepts no priority argument, so the attribution was false. Whether the dispatcher SHOULD carry a priority parameter — and therefore whether this vocabulary belongs upstream — is a suite-level question this erratum does not settle; until it is, the vocabulary is local to this spec and MUST NOT be cited from `eatp/09`.
@@ -1551,9 +1557,9 @@ The shared hook contract `interoperability/shared-hook-contract.md@v1.1` is co-p
 - `pact/02-operating-envelope.md@v1.2` — the end of an emergency bypass, for any reason (N2-EB-01a, N2-EB-02, N2-EB-02a), for N4-10 and N4-19; the refusal of a confirmation outside the envelope (N2-EB-02).
 - `pact/05-envelope-schema.md@v1.7` — D8 (`force_install` ⊆ ancestor envelope chain), permission-to-PACT-dimension mapping (§5), envelope-less MCP server fallback (§5.5, V5), classification-ordering reconciliation (§4).
 - `pact/07-limits-schedule-binding.md@v1.0` — the blocks that an approved limits schedule requires, and their codes (§9, N7A-D-01, N7A-D-04, N7A-C-08), for N4-43.
-- `interoperability/02-mcp-transports.md@v1.4` — paired spec; transports, hook surface, V1 cross-transport parity.
+- `interoperability/02-mcp-transports.md@v1.5` — paired spec; transports, hook surface, V1 cross-transport parity.
 - `eatp/00-suite-conformance.md@v1.2` — the conformance levels (§5), the suite statement of D7 (§2.7), the citation rule (§3) and the migration schedule (§4).
-- `interoperability/shared-hook-contract.md@v1.1` — shared hook contract, paired with `interoperability/02-mcp-transports.md@v1.4`.
+- `interoperability/shared-hook-contract.md@v1.1` — shared hook contract, paired with `interoperability/02-mcp-transports.md@v1.5`.
 - RFC 2119, RFC 8174 — normative keyword conventions.
 - RFC 8785 — JSON Canonicalization Scheme (JCS).
 - RFC 2104 — HMAC, used by `transport_uniform_id` and `result_hash`. RFC 6901 — JSON Pointer (N4-39).
@@ -1568,7 +1574,7 @@ The shared hook contract `interoperability/shared-hook-contract.md@v1.1` is co-p
 | D3        | `eatp/08-algorithm-identifier.md@v1.5`                                                          | Inherits; verdict anchors carry `alg_id` as a top-level string, first by JCS lexicographic ordering, or as `event_payload.alg_id` in substrate framing (`eatp/02` B-7(b)). |
 | D4       | `eatp/09-tiered-audit-dispatcher.md@v1.7`                                                         | Inherits at Complete conformance for verdict anchors; witness binding for the `safety` tier.                          |
 | D5       | `eatp/11-posture-store.md@v1.5`                                                                   | Inherits; per-call effective posture across the action's dimension set.                                               |
-| D7       | `pact/04-mcp-governance-enforcer.md` (this spec) and `interoperability/02-mcp-transports.md@v1.4` | Co-owns; strict reading at Conformant; FailAudited Operator Override at sub-conformance per §6.2; an unusable content-hash key is `Blocked` in every `FailureMode` (N4-21). |
+| D7       | `pact/04-mcp-governance-enforcer.md` (this spec) and `interoperability/02-mcp-transports.md@v1.5` | Co-owns; strict reading at Conformant; FailAudited Operator Override at sub-conformance per §6.2; an unusable content-hash key is `Blocked` in every `FailureMode` (N4-21). |
 | D8       | `pact/05-envelope-schema.md@v1.7`                                                                 | Inherits; runtime side of `force_install` at install time recorded in verdict anchor's `force_install_ledger_ref`.    |
 
 ## 13. Appendix B — Reference state machine
