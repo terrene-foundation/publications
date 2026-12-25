@@ -1,13 +1,13 @@
 # PACT-06: Governance Telemetry — the figures a board uses to see whether oversight is working
 
-**Status**: Published; v1.1 amendment (supersedes v1.0)
-**Version**: 1.1
-**Date**: 2026-12-24
-**Supersedes**: v1.0 (2026-12-24)
+**Status**: Published; v1.2 amendment (supersedes v1.1)
+**Version**: 1.2
+**Date**: 2026-12-25
+**Supersedes**: v1.1 (2026-12-24), v1.0 (2026-12-24)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 **Inherits**: `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier and JCS canonical form on every signed snapshot record); `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7` (dispatcher-mediated emission, tier model, retention); the signed layout of an Audit Anchor and the profile conventions of `eatp/02-trust-lineage-chain.md@v0.9` Element 5 (B-0 to B-7)
-**Composes with**: `pact/04-mcp-governance-enforcer.md@v1.11` (the `pact_verdict` and `pact_held_resolved` anchors this spec counts), `pact/02-operating-envelope.md@v1.2` (the bypass anchors and limits, and the pass-through determination), `pact/05-envelope-schema.md@v1.7` (the envelope dimensions and the `pact_force_install` anchor), `pact/01-accountability-grammar.md@v1.2` (addresses and stable identifiers)
+**Composes with**: `pact/04-mcp-governance-enforcer.md@v1.12` (the `pact_verdict` and `pact_held_resolved` anchors this spec counts), `pact/02-operating-envelope.md@v1.2` (the bypass anchors and limits, and the pass-through determination), `pact/05-envelope-schema.md@v1.7` (the envelope dimensions and the `pact_force_install` anchor), `pact/01-accountability-grammar.md@v1.2` (addresses and stable identifiers)
 
 > **Implementation status.** Nothing specified here is implemented in any Foundation artefact. No statement in this document reports shipped behaviour.
 
@@ -40,7 +40,22 @@ This specification fixes numbers. **None of them rests on deployment evidence, b
 | The `governance` tier and its 7-year retention | N6T-E-02 | **Design judgment on structure, derived on retention.** `eatp/09`@v1.7 §4.1 permits deployment-defined tiers; 7 years matches the retention the same section assigns `safety`, `delegation` and `recovery`. The choice of a new tier over `delegation` is judgment, and §13 gives the alternative. |
 | No Foundation value for any bound on a supervisor's figures | N6T-O-04 | **Deliberate refusal.** There is no evidence for where a warning should begin. The deployment declares its own bounds, because it holds the context. |
 
-### 0.2 Amendment summary (v1.1)
+### 0.2 Amendment summary (v1.2)
+
+A MINOR amendment. It changes what is counted. No metric, snapshot member or fixture changes.
+
+| Change | Text in v1.1 | Text in v1.2 |
+| --- | --- | --- |
+| **U1** (a call with its answers) | Every verdict counted as an action. On MCP 2026-07-28 each answer that a client gives to a tool's question is a new call with a verdict of its own, so one action counted several times and the hold rate looked too low. | A verdict that only led to a question does not count (N6T-C-03, *A call with its answers*). The formulas of N6T-H-01, N6T-H-03 and N6T-H-04 name governed actions and not verdict anchors. New vector TV12. |
+
+**What an existing deployment must do.** Nothing, where no tool asks the client for input. Otherwise it counts as N6T-C-03 now says, from the start of its next reporting period.
+
+**What earlier figures mean.** They are not recomputed, and no snapshot is rewritten. In a snapshot made under v1.1, `zone.auto_approved`, `zone.flagged` and the total may include calls that only led to a question. Its hold rates are therefore the same as under v1.2, or lower. The snapshot does not show how many such calls there were. A report that compares or adds figures from both sides of the change MUST say so and give its date.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation:
+`eatp/02-trust-lineage-chain.md`. The hold rate and the ratio of `pact/02` N2-DR-06 and N2-DR-07 count the same actions (N6T-H-03).
+
+### 0.3 Amendment summary (v1.1)
 
 A MINOR amendment, released with `pact/01` v1.2 and `pact/02` v1.2, which answer two requests of §10. No metric, vector,
 snapshot member or fixture changes.
@@ -87,6 +102,10 @@ role one supervisor's figures. No snapshot is rewritten.
 - `eatp/02-trust-lineage-chain.md` `@v0.8` → `@v0.9`. **Reviewed against** v0.9, which lists the profile of `caller_refusals` and the new versions of `eatp/06`, `pact/04` and `interoperability/02` in the table after B-0 and under *Profiles*. **Basis:** Element 5 B-0 to B-7, the older names of B-6 and the profile conventions are unchanged. `caller_refusals` records no governed action, and no figure here counts it.
 - `pact/04-mcp-governance-enforcer.md` `@v1.10` → `@v1.11`. **Reviewed against** v1.11, which has the client's answers and the messages of a server on stdio evaluated (N4-3, §4.2), adds the value `input_required` of `result_status` (N4-11), has a kept result checked each time it is given (N4-14), and has an approval recorded only after the transport has answered (N4-10). **Basis:** N6T-C-03 is **affected in substance**. It counts verdict anchors. On MCP 2026-07-28 a call in which the server asks the client something is a new call for each answer, so it gives several verdicts and counts as several governed actions. Rates of such deployments are lower for that reason, and are not to be compared with those from an older revision without saying so. Anchors for messages carry `parent_verdict_anchor_hash` on stdio too, and stay outside every count. The later check of N4-14 issues no verdict anchor and no result record. An access record of `pact/03` that follows it is not a governed action. N4-7, N4-8, N4-8a, N4-13a, N4-21 to N4-23, N4-25, N4-27, N4-28, N4-30, N4-34 to N4-38 and B-8 are unchanged.
 
+**Citations read again on 2026-12-25.**
+
+- `pact/04-mcp-governance-enforcer.md` `@v1.11` → `@v1.12`. **Reviewed against** v1.12, which lets a deployment limit the open holds of each agent (N4-44, `hold_limit_reached`) and recommends that the person who decides is told when another call of the same agent is equal (§10.3). **Basis:** a call refused for the limit counts in `zone.blocked` and in the total, by the zone it carries. It is no hold, so a limit that is reached lowers the hold rates. It has no `gradient_owner` and enters no figure counted by supervisor (N6T-C-02). N4-7 now has one exception, which N4-44 states, and Shadow figures stay apart (N6T-C-04). N4-8, N4-8a, N4-11, N4-13a, N4-21 to N4-23, N4-25, N4-27, N4-28, N4-30, N4-34 to N4-38 and B-8 are unchanged, except that N4-30 names the limit among the cases without a gradient.
+
 ---
 
 ## 1. Scope
@@ -131,10 +150,11 @@ Every metric in this spec is computed from records that published specifications
 
 | Metric input | Source record, and the members read | Defined by |
 | --- | --- | --- |
-| Verdict (one per governed action, every zone) | `pact_verdict`: `zone`, `mode`, `reason.code`, `reason.bounds`, `gradient_owner`, `gradient_owner_stable_id`, `agent_id`, `role_address`, `role_stable_id`, `bypass_grant_hashes`, `first_verdict_anchor_hash`, `parent_verdict_anchor_hash`, `hold_deadline`, `hold_final_deadline`; the anchor's `timestamp` and `signer_delegate_id` | `pact/04`@v1.11 **N4-30**, §6.3.1 |
-| Hold resolution | `pact_held_resolved`: `resolution`, `verdict_anchor_hash`, `gradient_owner`, `gradient_owner_stable_id`, `decided_at` | `pact/04`@v1.11 **N4-13a**, **B-8** |
-| The person in charge of a hold, used only to apply N6T-U-04 | `pact_held_resolved`: `deciding_principal_sd` and its disclosure; `pact_role_occupied` and `pact_acting_designated`: `role`, `acceptance` | `pact/04`@v1.11 **B-8**; `pact/01-accountability-grammar.md@v1.2` **N1-V-17** |
-| A missed deadline that did not end the hold | `pact_hold_escalated`: `verdict_anchor_hash`, `expiry_behaviour`, `held_reason`, `reviewer_role_stable_id` | `pact/04`@v1.11 **N4-35**, **N4-37** |
+| Verdict (one per governed action, every zone) | `pact_verdict`: `zone`, `mode`, `reason.code`, `reason.bounds`, `gradient_owner`, `gradient_owner_stable_id`, `agent_id`, `role_address`, `role_stable_id`, `bypass_grant_hashes`, `first_verdict_anchor_hash`, `parent_verdict_anchor_hash`, `hold_deadline`, `hold_final_deadline`; the anchor's `timestamp` and `signer_delegate_id` | `pact/04`@v1.12 **N4-30**, §6.3.1 |
+| A call that only led to a question | `pact_tool_result`: `verdict_anchor_hash`, `result_status`; the anchor's `timestamp` | `pact/04`@v1.12 **N4-11**, §6.3.2 |
+| Hold resolution | `pact_held_resolved`: `resolution`, `verdict_anchor_hash`, `gradient_owner`, `gradient_owner_stable_id`, `decided_at` | `pact/04`@v1.12 **N4-13a**, **B-8** |
+| The person in charge of a hold, used only to apply N6T-U-04 | `pact_held_resolved`: `deciding_principal_sd` and its disclosure; `pact_role_occupied` and `pact_acting_designated`: `role`, `acceptance` | `pact/04`@v1.12 **B-8**; `pact/01-accountability-grammar.md@v1.2` **N1-V-17** |
+| A missed deadline that did not end the hold | `pact_hold_escalated`: `verdict_anchor_hash`, `expiry_behaviour`, `held_reason`, `reviewer_role_stable_id` | `pact/04`@v1.12 **N4-35**, **N4-37** |
 | Emergency bypass | `pact_emergency_bypass`: `bypass_tier`, `beneficiary`, `authorised_by`, `granted_at`; `pact_emergency_bypass_refused`: `error_code`, `requested_expires_at`; `pact_bypass_rate_limit_exceeded`: `count_reached` | `pact/02-operating-envelope.md@v1.2` **N2-EB-01**, **N2-EB-01b**, §13.2.1 |
 | Widening by install override | `pact_force_install`: `installer_role_stable_id`, `installed_at` | `pact/05`@v1.7 **N7-FI-03**, §6.6.1 |
 | Pass-through | Not an anchor: the per-field determination an implementation retains for each supervisor and report | `pact/02-operating-envelope.md@v1.2` **N2-DR-01**, **N2-DR-02**, **N2-DR-04** |
@@ -147,13 +167,21 @@ Every metric in this spec is computed from records that published specifications
 
 > **N6T-C-01 (no new observation point)**: A conformant implementation MUST compute every metric in this specification from the records above, with the members named there. It MUST NOT introduce a parallel telemetry path that observes governed actions outside the audit-anchor surface. **Why:** a metric computed off a side channel can diverge from the audit record without either being wrong on its own terms, and the audit record is the one an investigator will read. One surface, one truth.
 
-> **N6T-C-02 (whose gradient bound the decision)**: A count of supervisors at a bound requires knowing **whose gradient bound each decision**. `gradient_owner` and `gradient_owner_stable_id` on `pact_verdict` and `pact_held_resolved` say so (`pact/04`@v1.11 **N4-30**, **B-8**). An implementation MUST group by the stable identifier, so that moving a role does not split its figures (`pact/01-accountability-grammar.md@v1.2` N1-A-05). Both are `null` where no gradient was evaluated, as on an availability hold, and such anchors enter no figure that is counted by supervisor. Holds with reason `vacancy-deadline-expired` MUST be counted in class `held.other`, because the escalation target decides them (`pact/01` N1-V-09). **Why:** without an owner, a deployment can see that holds are being waved through and cannot see whether that is one part of the organisation or all of it.
+> **N6T-C-02 (whose gradient bound the decision)**: A count of supervisors at a bound requires knowing **whose gradient bound each decision**. `gradient_owner` and `gradient_owner_stable_id` on `pact_verdict` and `pact_held_resolved` say so (`pact/04`@v1.12 **N4-30**, **B-8**). An implementation MUST group by the stable identifier, so that moving a role does not split its figures (`pact/01-accountability-grammar.md@v1.2` N1-A-05). Both are `null` where no gradient was evaluated, as on an availability hold, and such anchors enter no figure that is counted by supervisor. Holds with reason `vacancy-deadline-expired` MUST be counted in class `held.other`, because the escalation target decides them (`pact/01` N1-V-09). **Why:** without an owner, a deployment can see that holds are being waved through and cannot see whether that is one part of the organisation or all of it.
 
 ### 2.2 Counting unit
 
-> **N6T-C-03 (the counting unit is the verdict anchor)**: The unit of a "governed action" is **one `pact_verdict` anchor** emitted under `pact/04`@v1.11 N4-30, in every zone, including `AutoApproved`. Two kinds of `pact_verdict` are not a further action and MUST NOT be counted in any numerator or denominator: one that carries `first_verdict_anchor_hash`, which re-holds an action or refuses its confirmation (N4-10), and one that carries `parent_verdict_anchor_hash`, which covers one frame of a streamed call that its parent covers as a whole. Nor is a `pact_tool_result` anchor (N4-11), or a `pact_held_resolved` anchor (N4-13), which resolves the action that its `verdict_anchor_hash` names.
+> **N6T-C-03 (the counting unit is the verdict anchor)**: The unit of a "governed action" is **one `pact_verdict` anchor** emitted under `pact/04`@v1.12 N4-30, in every zone, including `AutoApproved`. Two kinds of `pact_verdict` are not a further action and MUST NOT be counted in any numerator or denominator: one that carries `first_verdict_anchor_hash`, which re-holds an action or refuses its confirmation (N4-10), and one that carries `parent_verdict_anchor_hash`, which covers one frame of a streamed call that its parent covers as a whole. Nor is a `pact_tool_result` anchor (N4-11), or a `pact_held_resolved` anchor (N4-13), which resolves the action that its `verdict_anchor_hash` names.
+>
+> **A call with its answers.** Where a tool asks the client for input, the answer can come as a new call with a verdict of its own. The call and its answers are one action, and the last call counts for all. A `pact_verdict` MUST NOT be counted where all of these hold:
+>
+> - its `zone` is `AutoApproved` or `Flagged`;
+> - a `pact_tool_result` names it in `verdict_anchor_hash`, has `result_status` `input_required`, and has a `timestamp` no later than `window_end`;
+> - its `reason.code` is not `engine_unavailable_fail_audited`, and it has no `bypass_grant_hashes`.
+>
+> A verdict `Held` or `Blocked` always counts, and so does an approval that nothing evaluated or that was given under an emergency bypass. Otherwise a question could hide one of them.
 
-> **N6T-C-04 (Shadow mode is counted separately, never merged)**: An anchor emitted in Shadow mode (`pact/04`@v1.11 N4-7, with `mode` `Shadow`) MUST NOT contribute to any enforced-mode metric. Every metric that counts verdicts is emitted twice where both modes are in use: once over Strict-mode anchors (the enforced value) and once over Shadow-mode anchors. Metrics of resolutions and deadlines are emitted for Strict mode only, because Shadow mode pauses nothing (`pact/04` §3.8). The record tells the two apart by `mode` (§8.1); a report adds the suffix `.shadow` to the name. A snapshot that merges them is non-conforming. **Why:** a Shadow-mode hold held nothing. Merging lets a deployment running mostly in Shadow report a healthy held rate while no action was ever actually paused — controls on paper, reported as controls at work.
+> **N6T-C-04 (Shadow mode is counted separately, never merged)**: An anchor emitted in Shadow mode (`pact/04`@v1.12 N4-7, with `mode` `Shadow`) MUST NOT contribute to any enforced-mode metric. Every metric that counts verdicts is emitted twice where both modes are in use: once over Strict-mode anchors (the enforced value) and once over Shadow-mode anchors. Metrics of resolutions and deadlines are emitted for Strict mode only, because Shadow mode pauses nothing (`pact/04` §3.8). The record tells the two apart by `mode` (§8.1); a report adds the suffix `.shadow` to the name. A snapshot that merges them is non-conforming. **Why:** a Shadow-mode hold held nothing. Merging lets a deployment running mostly in Shadow report a healthy held rate while no action was ever actually paused — controls on paper, reported as controls at work.
 
 ### 2.3 Windows
 
@@ -190,6 +218,8 @@ Published records cannot support four figures that a reader might expect. A repo
 | The actions executed under a `force_install` | `force_install_ledger_ref` is on a verdict only where the call went to a server without an envelope | Not given. `actions_under_bypass` covers emergency bypass only (N6T-B-02). Request I-6 |
 | `force_install` by approver or by tier | The anchor names the installer. It names no approver and has no tier | Not given (N6T-B-01) |
 | The class of a hold whose verdict anchor has been compacted | `reason` is copied to `pact_held_resolved` only where the hold expired | Counted as `resolution.unclassified` and left out of the rate (N6T-O-02) |
+
+*Questions to a client.* Three limits remain in N6T-C-03. On an older MCP revision, and in a task, an answer arrives while the call is open. Its verdict has no mark that tells it from that of another call, so each such answer still counts as an action, and the hold rate is lower for it. A held call whose tool then asks a question counts, and so does the call that brings the answer, which may be held again, because no record joins the two. A call whose question is never answered does not count at all, although its record stays. The same holds for a tool that acts first, asks and gets no answer, so the figures rest on tools that ask before they act. Such a tool raises the hold rate, and an unanswered call that was `Flagged` is missing from `zone.flagged`. For the window that `coverage` reports, its Strict verdicts minus the denominator show how many verdicts were left out, for every cause, and the report SHOULD give that number.
 
 Two more figures are computable with a limit that a report MUST state. `bypass_grant_hashes` shows that a grant was in force, not that the action needed it. Pass-through cannot be recomputed from anchors, which carry only the hash of an envelope, so it rests on the determination that `pact/02-operating-envelope.md@v1.2` N2-DR-04 has the implementation retain.
 
@@ -253,15 +283,15 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 
 ### 3.1 The zone distribution is the primitive
 
-> **N6T-H-01 (zone distribution)**: For each scope and window, a conformant implementation MUST emit the full **zone distribution** — the count of verdict anchors in each of `AutoApproved`, `Flagged`, `Held`, `Blocked`, and the total. Every rate in this section is derived from that vector, and the vector MUST be emitted alongside the derived rates. **Why:** PACT Core Thesis v1.0 §12.1 asks for a held rate and §5.4 asks for an *auto-approved-to-held ratio*; both come from one distribution.
+> **N6T-H-01 (zone distribution)**: For each scope and window, a conformant implementation MUST emit the full **zone distribution** — the count of governed actions (N6T-C-03) in each of `AutoApproved`, `Flagged`, `Held`, `Blocked`, and the total. Every rate in this section is derived from that vector, and the vector MUST be emitted alongside the derived rates. **Why:** PACT Core Thesis v1.0 §12.1 asks for a held rate and §5.4 asks for an *auto-approved-to-held ratio*; both come from one distribution.
 >
-> **Approved without evaluation.** Where the engine is unavailable, a deployment in FailAudited mode approves the action anyway, with `reason.code` `engine_unavailable_fail_audited` (`pact/04`@v1.11 **N4-25**). Such a verdict counts in `zone.auto_approved`. An implementation MUST also emit `approved_unevaluated`, the number of `AutoApproved` verdicts with that code, and it MUST appear beside `zone.auto_approved` wherever that is shown. **Why:** nothing looked at these actions. Shown only as approvals, an outage reads as a well-tuned gradient.
+> **Approved without evaluation.** Where the engine is unavailable, a deployment in FailAudited mode approves the action anyway, with `reason.code` `engine_unavailable_fail_audited` (`pact/04`@v1.12 **N4-25**). Such a verdict counts in `zone.auto_approved`. An implementation MUST also emit `approved_unevaluated`, the number of `AutoApproved` verdicts with that code, and it MUST appear beside `zone.auto_approved` wherever that is shown. **Why:** nothing looked at these actions. Shown only as approvals, an outage reads as a well-tuned gradient.
 
 ### 3.2 The split that makes the rate mean anything
 
 > **N6T-H-02 (governance holds and availability holds are different metrics)**: The `Held` count MUST be partitioned into three disjoint classes that together cover it, and the partition MUST be emitted. The class is decided by `reason.code` first:
 >
-> - **`held.availability`** — a hold produced by the enforcement machinery failing rather than by the envelope binding. This class is exactly the holds whose `reason.code` is `middleware_timeout` (`pact/04`@v1.11 §4.3), `fail_audited_escalated_to_held` (**N4-27**, **N4-28**) or a code of the **N4-21** enumeration, of which `engine_unavailable_held` (**N4-23**) and `transport_drop` can appear on a hold.
+> - **`held.availability`** — a hold produced by the enforcement machinery failing rather than by the envelope binding. This class is exactly the holds whose `reason.code` is `middleware_timeout` (`pact/04`@v1.12 §4.3), `fail_audited_escalated_to_held` (**N4-27**, **N4-28**) or a code of the **N4-21** enumeration, of which `engine_unavailable_held` (**N4-23**) and `transport_drop` can appear on a hold.
 > - **`held.governance`** — any other hold whose `reason.bounds` is not empty, so that it names a bounding dimension of the effective envelope (**N4-8**). This is a hold produced by the governance configuration: the action approached or crossed a constraint the organisation set.
 > - **`held.other`** — every remaining hold, for example `vacancy-deadline-expired`. It MUST be emitted with a count for each code.
 >
@@ -269,9 +299,9 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 >
 > **Why:** §12.1's calibration check asks whether the organisation's limits are doing work. An unstable engine produces holds at any rate. Without the split, a deployment whose engine keeps failing reports a 20% held rate and passes the check while its envelopes constrain nothing.
 
-> **N6T-H-03 (governance held rate)**: `held_rate.governance = held.governance / total_verdict_anchors`, over the scope and window, counting Strict-mode anchors only (N6T-C-04). For one supervisor this is the hold rate `H(S)` of `pact/02-operating-envelope.md@v1.2` N2-DR-06, and the two MUST agree over the same period. The denominator is **every** governed action in scope (N6T-C-03), in all four zones, including `Blocked` — a blocked action was governed, and excluding it would inflate the rate in exactly the deployments that block most.
+> **N6T-H-03 (governance held rate)**: `held_rate.governance = held.governance / total_governed_actions`, over the scope and window, counting Strict-mode anchors only (N6T-C-04). For one supervisor this is the hold rate `H(S)` of `pact/02-operating-envelope.md@v1.2` N2-DR-06, and the two MUST agree over the same period. An action in N2-DR-06 and N2-DR-07 is one governed action as N6T-C-03 counts it. The denominator is **every** governed action in scope (N6T-C-03), in all four zones, including `Blocked` — a blocked action was governed, and excluding it would inflate the rate in exactly the deployments that block most.
 
-> **N6T-H-04 (availability held rate, and the auto-approve ratio)**: `held_rate.availability = held.availability / total_verdict_anchors` and `held_rate.other = held.other / total_verdict_anchors` MUST be emitted alongside.
+> **N6T-H-04 (availability held rate, and the auto-approve ratio)**: `held_rate.availability = held.availability / total_governed_actions` and `held_rate.other = held.other / total_governed_actions` MUST be emitted alongside.
 >
 > `auto_approve_to_held_ratio = AutoApproved / held.governance` is the ratio `A(S)` of `pact/02-operating-envelope.md@v1.2` N2-DR-07, and the one PACT Core Thesis v1.0 §5.4 names. It says something only for one supervisor, because a deployment-wide value averages one gradient away among many. It is therefore computed only in the views of N6T-U-02, and MUST NOT appear in a snapshot or a board report. What the board receives in its place is the number of supervisors whose `held_rate.governance` is at or below `held_rate_low_percent` (N6T-U-04). That count includes a supervisor whose gradient holds nothing. Where `held.governance` is zero the ratio is `undefined` per N6T-C-09.
 
@@ -289,7 +319,7 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 
 ### 4.1 The outcomes
 
-> **N6T-O-01 (resolution outcome enumeration)**: The `resolution decision` field that `pact/04`@v1.11 **N4-13a** requires is the member `resolution` of `pact_held_resolved` (**B-8**), and its five values are those the owning clause fixes. They are repeated here for reading only:
+> **N6T-O-01 (resolution outcome enumeration)**: The `resolution decision` field that `pact/04`@v1.12 **N4-13a** requires is the member `resolution` of `pact_held_resolved` (**B-8**), and its five values are those the owning clause fixes. They are repeated here for reading only:
 >
 > | Outcome | Meaning |
 > | --- | --- |
@@ -315,7 +345,7 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 
 > **N6T-O-03 (two-sided reporting is REQUIRED)**: The hold release rate MUST be reported with its distance from **both** bounds, and the report MUST NOT present it as a metric to be minimised. Both tails carry a documented failure mode:
 >
-> - **Near 1.0 — approval without deliberation.** Every hold is waved through. `pact/04`@v1.11 §10.3 names this directly: an adversary who triggers many holds exhausts the supervisor's attention budget, producing rubber-stamp approvals. A hold that is always approved is a delay, not a control.
+> - **Near 1.0 — approval without deliberation.** Every hold is waved through. `pact/04`@v1.12 §10.3 names this directly: an adversary who triggers many holds exhausts the supervisor's attention budget, producing rubber-stamp approvals. A hold that is always approved is a delay, not a control.
 > - **Near 0.0 — the hold is not doing the job the gradient assigned it.** Either the gradient is mis-tuned and is holding a class of action that should have been auto-approved or blocked outright, or the hold surface has become a refusal channel where the envelope should have been narrowed instead. Either way the remedy is in the limits, not in the person deciding.
 >
 > **When a notice is raised.** A report MUST raise a low notice where the rate is at or below the low bound of the band declared under N6T-O-04, and a high notice where it is at or above the high bound. The comparison is exact: `100 × approved` against the bound times the denominator. The report MUST raise the same notices where two or more supervisors are at or beyond a bound (N6T-U-04), because the rate for a group can sit inside the band while its members are at both ends. Where no band is declared, the report MUST say so, and the notices on the rate are raised at exactly 0 and exactly 1. A rate that is `undefined` or `withheld` raises none. A rate with `low_confidence` raises its notice with that flag beside it. The notice says which bound was reached. It is not a finding about any supervisor (N6T-R-04).
@@ -344,13 +374,13 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 
 ### 5.1 The deadline
 
-> **N6T-T-01 (a hold MUST have a deadline)**: The deadline is `hold_deadline` on the `pact_verdict` anchor, with a final one in `hold_final_deadline`, both required by `pact/04`@v1.11 **N4-34**. This specification adds no field. A hold whose verdict anchor carries no deadline does not conform to that clause. It MUST be counted as `holds_without_deadline` and MUST NOT be left out of the other counts.
+> **N6T-T-01 (a hold MUST have a deadline)**: The deadline is `hold_deadline` on the `pact_verdict` anchor, with a final one in `hold_final_deadline`, both required by `pact/04`@v1.12 **N4-34**. This specification adds no field. A hold whose verdict anchor carries no deadline does not conform to that clause. It MUST be counted as `holds_without_deadline` and MUST NOT be left out of the other counts.
 >
 > **Why:** without a deadline, an unresolved hold has no terminal state, so the denominator of every resolution metric is open-ended and a hold that is never answered is indistinguishable from one answered slowly.
 
-> **N6T-T-02 (`HOLD_RESOLUTION_DEADLINE`)**: The interval from the hold to `hold_deadline`. Its default of **4 hours** and its range of **[15 minutes, 72 hours]** are those of `pact/04`@v1.11 **N4-34**. The configured value, and any change to it during a reporting window, MUST appear in the board report (N6T-R-03). Both the default and the range are **design judgment** (§0.1): §0.1 says what each is modelled on.
+> **N6T-T-02 (`HOLD_RESOLUTION_DEADLINE`)**: The interval from the hold to `hold_deadline`. Its default of **4 hours** and its range of **[15 minutes, 72 hours]** are those of `pact/04`@v1.12 **N4-34**. The configured value, and any change to it during a reporting window, MUST appear in the board report (N6T-R-03). Both the default and the range are **design judgment** (§0.1): §0.1 says what each is modelled on.
 
-> **N6T-T-03 (expiry is fail-closed)**: Expiry follows `pact/04`@v1.11 **N4-35**: a missed deadline never executes the action, and the final deadline refuses it. The hold then ends in one `pact_held_resolved` anchor with `resolution` `expired` (**B-8**), which this metric counts. It is not the only way to miss a deadline. Where the deployment has chosen `escalate` or `continue`, a hold can miss every deadline but the last and still end in a decision. Each miss is a `pact_hold_escalated` anchor (**N4-37**). It is not a resolution and MUST NOT be counted as one. Each MUST be counted in `hold_deadline_missed`, by the class of `held_reason`. The holds still waiting MUST be counted in `holds_open`: those with no `pact_held_resolved` anchor at `computed_at`, by class. **Why:** without these two, a queue in which every first deadline is missed reports a timeout rate of zero.
+> **N6T-T-03 (expiry is fail-closed)**: Expiry follows `pact/04`@v1.12 **N4-35**: a missed deadline never executes the action, and the final deadline refuses it. The hold then ends in one `pact_held_resolved` anchor with `resolution` `expired` (**B-8**), which this metric counts. It is not the only way to miss a deadline. Where the deployment has chosen `escalate` or `continue`, a hold can miss every deadline but the last and still end in a decision. Each miss is a `pact_hold_escalated` anchor (**N4-37**). It is not a resolution and MUST NOT be counted as one. Each MUST be counted in `hold_deadline_missed`, by the class of `held_reason`. The holds still waiting MUST be counted in `holds_open`: those with no `pact_held_resolved` anchor at `computed_at`, by class. **Why:** without these two, a queue in which every first deadline is missed reports a timeout rate of zero.
 
 ### 5.2 Definition
 
@@ -432,7 +462,7 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 > **N6T-E-04 (coverage is part of the measurement)**: Every snapshot MUST carry a `coverage` block with two parts that MUST NOT be merged.
 >
 > - The **measured** part gives, for each enforcement surface in scope, the number of verdicts it signed in Strict mode, the number in Shadow mode, the time of the last one, and the longest time in the window without one, in either mode, with the moment it began. That figure includes the time before the first verdict and after the last. A surface is identified by the `signer_delegate_id` of its verdict anchors. A surface that signed none MUST be listed with zeros, and its longest gap is the whole window.
-> - The **declared** part lists each interval in which a surface was PACT-disabled (`pact/04`@v1.11 **N4-22**), with the position that authorised it. Beside each interval the snapshot MUST give the number of verdicts that the surface signed inside it, counted from the anchors.
+> - The **declared** part lists each interval in which a surface was PACT-disabled (`pact/04`@v1.12 **N4-22**), with the position that authorised it. Beside each interval the snapshot MUST give the number of verdicts that the surface signed inside it, counted from the anchors.
 >
 > **What this shows.** A long gap shows that a surface recorded nothing for that time. A declared interval that holds verdicts is contradicted by the record, and a report MUST say so. For every surface the report MUST give the longest gap, whatever its length, and say whether one declared interval covers all of it. This specification sets no length at which a gap is too long.
 >
@@ -601,7 +631,7 @@ This document does not amend any other specification. I-5 and I-6 are requests. 
 
 ## 11. Conformance vectors
 
-A conformant implementation MUST pass **TV1 through TV11** at the **Conformant** level. Each vector is a fixture event stream with a computed expected value; no vector requires a live deployment. Vectors construct the event stream they assert against and MUST NOT read live deployment state. Unless a vector says otherwise, `min_people` is 5.
+A conformant implementation MUST pass **TV1 through TV12** at the **Conformant** level. Each vector is a fixture event stream with a computed expected value; no vector requires a live deployment. Vectors construct the event stream they assert against and MUST NOT read live deployment state. Unless a vector says otherwise, `min_people` is 5.
 
 ### TV1 — held-rate computation
 
@@ -665,12 +695,28 @@ The report raises one high notice, on the count, and names nobody. An implementa
 **Inputs**: Governance holds resolved in one reporting period, with the number each person had charge of. Every hold was decided unless stated. (a) Three people: 10, 10, 10. (b) Five people: 60, 10, 10, 10, 10. (c) Five people: 50, 20, 10, 10, 10. (d) A deployment of nine people with 10 each, which reports one subtree of five of them. (e) As (d), with ten people. (f) Six supervisors, all at or above `timeout_rate_high_percent`. (g) A request on the day after a reporting period closed for the same figures over the 30 days ending that day. (h) Six people: 45, 45, 4, 2, 2, 2. (i) One supervisor, with 10 holds, 3 of them expired and none open. (j) Five people. The first decides 20 holds, 18 of them `approved`. Each of the others lets 5 holds expire. (k) Five people with 8 holds each, all of them expired.
 **Expected**: (a) People figures `withheld`, with `too-few`. (b) `withheld`, with `concentrated`: one person has 60 of 100. (c) Emitted: 50 is not more than half, and 70 is not more than four-fifths. (d) The deployment's figures are emitted and the subtree's are `withheld`, with `subtraction`, because subtraction would leave a group of four. (e) Both are emitted. (f) `at_or_beyond` is `all-but-under-2`. (g) No figure is given (N6T-C-05). (h) `withheld`, with `concentrated`: two people have 90 of 100. (i) `withheld`, with `too-few`, and `hold_state` gives `expired` as `some`; `holds_open.governance` is `0`. (j) `hold_release_rate` counts one person's decisions, so it is `withheld` with `too-few`. The timeout rate, the outcomes and the times are `withheld` with it, although all five people had charge of the holds resolved. An implementation that emits the outcomes gives that person's `18/20` and **fails**. (k) `timeout_resolution_rate = 40/40 = 1`, and `hold_release_rate` is `undefined`. An implementation that withholds the first hides a queue that nobody works, and **fails**. The snapshot that closes the period gives `hold_state` in every case. In (a) and (b) every system figure is still emitted. An implementation that emits a zero, or leaves out the metric, in place of `withheld` **fails**.
 
+### TV12 — a call with its answers
+
+**Inputs**: One 30-day window of Strict-mode verdict anchors for one principal under one supervisor. The base is 100 actions without questions: 74 `AutoApproved`, 6 `Flagged`, 16 `Held`, 4 `Blocked`. Of the holds, 12 are governance holds and 4 have the code `engine_unavailable_held`. (a) In 15 of the approved actions the tool asked the client two questions, one after the other. Each has two more `AutoApproved` verdicts, whose `pact_tool_result` has `input_required` and is in the window. (b) As (a), with one more `AutoApproved` verdict whose question was never answered. (c) As (a), with one more governance hold, which was approved and whose tool then asked a question that was never answered. (d) As (a), with one more approval that has the code `engine_unavailable_fail_audited` and led to a question. (e) As (a), with one more `AutoApproved` verdict whose `pact_tool_result` has `input_required` and a `timestamp` one second after `window_end`. (f) As (a), with one more call on an older revision, in which the client answered twice while the call was open: three `AutoApproved` verdicts and one `pact_tool_result`, with `success`.
+**Expected**:
+
+| Case | Verdict anchors | Governed actions | `held_rate.governance` | `A(S)` | `below_calibration_floor` |
+| --- | --- | --- | --- | --- | --- |
+| (a) | 130 | 100 | `12/100 = 0.12` | `74/12 = 6.1667` | `false` |
+| (b) | 131 | 100 | `12/100 = 0.12` | `74/12 = 6.1667` | `false` |
+| (c) | 131 | 101 | `13/101 = 0.1287` | `74/13 = 5.6923` | `false` |
+| (d) | 131 | 101 | `12/101 = 0.1188` | `74/12 = 6.1667` | `false` |
+| (e) | 131 | 101 | `12/101 = 0.1188` | `75/12 = 6.25` | `false` |
+| (f) | 133 | 103 | `12/103 = 0.1165` | `77/12 = 6.4167` | `false` |
+
+The rate and the flag are those of the deployment. In (d) `approved_unevaluated` is `1`. That approval has no `gradient_owner`, so it does not enter `A(S)` (N6T-C-02). An implementation that counts every verdict anchor reports `12/130 = 0.0923` in (a), sets the flag, and **fails**. One that leaves out the hold of (c) or the approval of (d) **fails**.
+
 ---
 
 ## 12. Security, privacy, and gaming considerations
 
 - **Every metric here can become a target.** The attack on each is: make trivial holds to clear the 10% floor (Metric 1); leave inconvenient holds to expire (Metric 2, met by N6T-O-05); lengthen the deadline (Metric 3, met by N6T-R-03); escalate for ever without deciding (Metric 3, met by `hold_deadline_missed`); widen through `force_install` when the bypass limit binds (Metric 4, met by N6T-B-01); narrow one dimension and pass the rest (Metric 5, met by N6T-P-03). Each answer narrows the attack and none removes it. **A held rate cleared by trivial holds is still cleared.** The defence that remains is a reader who asks why 400 holds this month were all on the same dimension.
-- **Turning the instrument off is the simplest attack and MUST be visible.** `pact/04`@v1.11 N4-22 already forbids a silent enforcer-bypassed mode and requires such an interval be classified PACT-disabled. N6T-E-04 and N6T-R-02(6) put on the record the intervals a deployment declares and, beside them, the longest silence of each surface, because a governance report covering a quarter in which the enforcer ran for six weeks is not a report about that quarter.
+- **Turning the instrument off is the simplest attack and MUST be visible.** `pact/04`@v1.12 N4-22 already forbids a silent enforcer-bypassed mode and requires such an interval be classified PACT-disabled. N6T-E-04 and N6T-R-02(6) put on the record the intervals a deployment declares and, beside them, the longest silence of each surface, because a governance report covering a quarter in which the enforcer ran for six weeks is not a report about that quarter.
 - **The anchors describe people, whatever the snapshots leave out.** PACT Core Thesis v1.0 §12.8 warns that *"The same architecture that enables accountability enables surveillance."* A snapshot holds no figure about one person, but the anchors beneath it name roles, and a role has one occupant. That is why N6T-U-03 binds the systems that hold the anchors as well as the snapshots. An anchor defined by another specification carries no purpose of its own. For the uses in this document it is held only to show what was done and who authorised it. A deployment MUST determine its lawful basis for the views of N6T-U-02 before it offers them.
 - **The refusal can be walked around.** Someone who works beside a supervisor can keep a private tally, and a supervisor's superior can write down three figures a month. No system can refuse either. Whoever controls the storage can read the raw anchors beneath the systems that refuse. N6T-U-01 forbids using them, and N6T-U-05 says what follows.
 - **CARE's draft on human competency is stricter.** The Foundation's *CARE Human Competency: Working Draft for Comment* (v0.1, NC-24), which is not a standard, has the systems return no count or rate of one identifiable person's decisions to anyone, their manager included. A deployment that applies both follows the stricter rule wherever they differ.
@@ -700,7 +746,7 @@ The report raises one high notice, on the count, and names nobody. An implementa
 
 ## 14. Cross-references
 
-- `pact/04-mcp-governance-enforcer.md@v1.11` — `pact_verdict` (N4-30, §6.3.1), zones and per-zone tiers (N4-8a), verdict reason granularity (N4-8), Shadow-mode markers (N4-7), re-holds (N4-10), `pact_held_resolved` (N4-13a, B-8), hold deadlines and escalations (N4-34 to N4-38), FailClosed reason-code enumeration (N4-21, N4-23), FailAudited escalations (N4-27, N4-28), no-silent-fail-open / PACT-disabled (N4-22), FailAudited approvals (N4-25).
+- `pact/04-mcp-governance-enforcer.md@v1.12` — `pact_verdict` (N4-30, §6.3.1), zones and per-zone tiers (N4-8a), verdict reason granularity (N4-8), Shadow-mode markers (N4-7), re-holds (N4-10), `pact_held_resolved` (N4-13a, B-8), hold deadlines and escalations (N4-34 to N4-38), FailClosed reason-code enumeration (N4-21, N4-23), FailAudited escalations (N4-27, N4-28), no-silent-fail-open / PACT-disabled (N4-22), FailAudited approvals (N4-25).
 - `pact/05-envelope-schema.md@v1.7` — the five dimension blocks (§3.6), classification ordinal comparison (N7-C-02) and its conformance vector V3, `force_install` and its ledger, expiry and audit anchors (§6.6.1, §7, §7.5, vectors V6/V7).
 - `pact/02-operating-envelope.md@v1.2` — emergency bypass, its limits and its anchors (§4.3, §13.2.1), the pass-through determination, a supervisor's hold figures and who receives them (§9).
 - `pact/01-accountability-grammar.md@v1.2` — addresses, containment and stable identifiers (§4), who decides during a suspension (N1-V-09), acts of `BOD` (N1-G-07a), exercised stops (N1-R-06), bridge totals and the number of approvers beyond capacity (N1-R-07).

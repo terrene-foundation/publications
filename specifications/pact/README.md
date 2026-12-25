@@ -40,9 +40,9 @@ The MCP-governance and ENVELOPE specs in this directory are the runtime surfaces
 | [01-accountability-grammar.md](./01-accountability-grammar.md) | v1.2 | 2026-12-24 |
 | [02-operating-envelope.md](./02-operating-envelope.md) | v1.2 | 2026-12-24 |
 | [03-knowledge-clearance.md](./03-knowledge-clearance.md) | v1.1 | 2026-12-25 |
-| [04-mcp-governance-enforcer.md](./04-mcp-governance-enforcer.md) | v1.11 | 2026-12-25 |
+| [04-mcp-governance-enforcer.md](./04-mcp-governance-enforcer.md) | v1.12 | 2026-12-25 |
 | [05-envelope-schema.md](./05-envelope-schema.md) | v1.7 | 2026-12-25 |
-| [06-governance-telemetry.md](./06-governance-telemetry.md) | v1.1 | 2026-12-24 |
+| [06-governance-telemetry.md](./06-governance-telemetry.md) | v1.2 | 2026-12-25 |
 | [07-limits-schedule-binding.md](./07-limits-schedule-binding.md) | v1.0 | 2026-12-24 |
 
 ## Key Concepts
