@@ -1,14 +1,19 @@
 # MCP Alignment Profile (Index)
 
 **Status**: Published (profile parent index; the Profile itself is in Active Development — see §3)
-**Version**: 1.0
-**Date**: 2026-06-15
+**Version**: 1.1
+**Date**: 2026-12-25
+**Supersedes**: v1.0 (2026-06-15)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
 ---
 
 > **Namespace note.** The `*-mcp-*` infix namespaces the Profile's sub-documents as a cohesive set within the interoperability directory: this index and its section specs (`02-mcp-transports.md`, `03-mcp-capability-mapping.md`, and the rest) carry the infix to mark them as members of one Profile, distinct from the directory's other interoperability standards. Cross-reference paths and the §3 sibling-section numbering are aligned to the published `02-mcp-transports.md` §1.1.
+
+## Amendment summary (v1.1)
+
+The pin of §5 moves from MCP revision 2025-06-18 to 2026-07-28, and §4 says that the label names the revisions served. **What an existing deployment must do**: state the revisions in its label, and read `02-mcp-transports.md` §3.1 for what holds on an older one.
 
 ## 1. Purpose
 
@@ -49,13 +54,15 @@ Section-spec numbers (`03-`/`04-`/`05-`) follow the future-sibling layout declar
 
 Conformance to the Profile is declared under the **"MCP/A2A Compatible"** conformance label. Its subject is protocol bridge compliance. The implementer declares this label; the Foundation does not certify servers.
 
-The transport surface section carries a disclosure obligation tied to that label: [`02-mcp-transports.md`](./02-mcp-transports.md) **N5** (§3.2; scope summary at §1 item 5) requires a server that claims the label to disclose which transport floors it meets. This index does not restate or extend that rule — it lives in the transport section and is cited here only for navigation.
+The transport surface section carries a disclosure obligation tied to that label: [`02-mcp-transports.md`](./02-mcp-transports.md) **N5** (§3.2; scope summary at §1 item 5) requires a server that claims the label to disclose which transport floors it meets and which MCP revisions it serves. This index does not restate or extend that rule — it lives in the transport section and is cited here only for navigation.
 
 ## 5. Upstream Version Pin
 
-The Profile aligns to the Model Context Protocol at the dated revision pinned at adoption time:
+The Profile takes the Model Context Protocol at this dated revision as its base:
 
-> `modelcontextprotocol.io/specification/2025-06-18`
+> `modelcontextprotocol.io/specification/2026-07-28`
+
+A server may serve older revisions. [`02-mcp-transports.md`](./02-mcp-transports.md) §3.1 says what then differs.
 
 Section specifications cite the same pin. Movement of the upstream revision does not silently re-scope this Profile; a change of pin is a Profile-level decision recorded through the standards process.
 

@@ -137,9 +137,11 @@ _`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. *
 
 _`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.8` → `@v0.9` on 2026-12-25. **Reviewed against** v0.9, which lists the profile of `caller_refusals` and the new versions of `eatp/06`, `pact/04` and `interoperability/02` in the table after B-0 and under *Profiles*. **Basis:** Element 1, LR-7, KP-5 and the layout of B-7 are unchanged._
+
 ## 1. Scope
 
-EATP authority chains terminate at a Genesis Record (`eatp/02-trust-lineage-chain.md@v0.8` (Element 1, Genesis Record)). When the human authority that signed a Genesis Record loses access to its signing key, the chain has no in-protocol recovery path. The EATP Core Thesis (Hong, 2026b) names this as a known limitation: _"Compromised Genesis Authority. If the root human is compromised, the entire chain inherits that compromise."_ Without a specified recovery procedure, the only response is a fresh Genesis Record and the discontinuity of the audit chain.
+EATP authority chains terminate at a Genesis Record (`eatp/02-trust-lineage-chain.md@v0.9` (Element 1, Genesis Record)). When the human authority that signed a Genesis Record loses access to its signing key, the chain has no in-protocol recovery path. The EATP Core Thesis (Hong, 2026b) names this as a known limitation: _"Compromised Genesis Authority. If the root human is compromised, the entire chain inherits that compromise."_ Without a specified recovery procedure, the only response is a fresh Genesis Record and the discontinuity of the audit chain.
 
 This specification defines the **Shamir Recovery Ritual**: the human, organizational, and audit procedure by which an EATP authority's signing-key material is split into k-of-n shards at provisioning time, distributed to named shard-holders, reconstituted from any k shards when needed, and rotated as shard-holders change. The cryptographic construction is delegated to **SLIP-0039** (Trezor Foundation, "Shamir's Secret-Sharing for Mnemonic Codes"). This spec specifies the ritual that wraps SLIP-0039 with EATP-signed audit, posture interaction, and operational guidance.
 
@@ -418,7 +420,7 @@ This section specifies how recovery events integrate with the TieredAuditDispatc
 
 ### 9.1 RecoveryRitualRecord schema
 
-A `RecoveryRitualRecord` is an Audit Anchor of subtype `recovery_ritual`, signed under the deployment's current `alg_id` per `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.5`. It may use either framing of `eatp/02-trust-lineage-chain.md@v0.8` B-7. Its `event_payload` carries the common members of every anchor under `record_format` `"eatp-record-1"` (`eatp/02` B-7(c)), and the members below. This section is the profile of that subtype.
+A `RecoveryRitualRecord` is an Audit Anchor of subtype `recovery_ritual`, signed under the deployment's current `alg_id` per `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.5`. It may use either framing of `eatp/02-trust-lineage-chain.md@v0.9` B-7. Its `event_payload` carries the common members of every anchor under `record_format` `"eatp-record-1"` (`eatp/02` B-7(c)), and the members below. This section is the profile of that subtype.
 
 | Member | Type | Content |
 | --- | --- | --- |
@@ -743,8 +745,8 @@ The 19 disclosures are numbered in the order of `people`, and within each entry 
 
 - SLIP-0039 (Trezor Foundation, "Shamir's Secret-Sharing for Mnemonic Codes") — upstream cryptographic specification this spec layers a ritual upon. Cite the version current at draft time.
 - [EATP Core Thesis](https://github.com/terrene-foundation/publications/blob/main/EATP-Core-Thesis.md) (Hong, 2026b) — names "Compromised Genesis Authority" as an honest limitation; this spec is the recovery primitive that addresses it.
-- `eatp/02-trust-lineage-chain.md@v0.8` — Genesis Record specification (Element 1). Recovery rituals may produce a fresh Genesis Record per N8-R-03.
-- `eatp/02-trust-lineage-chain.md@v0.8` — chain semantics inherited via `previous_anchor_hash`.
+- `eatp/02-trust-lineage-chain.md@v0.9` — Genesis Record specification (Element 1). Recovery rituals may produce a fresh Genesis Record per N8-R-03.
+- `eatp/02-trust-lineage-chain.md@v0.9` — chain semantics inherited via `previous_anchor_hash`.
 - `eatp/07-conformance.md@v0.11` — conformance level taxonomy.
 - `eatp/08-algorithm-identifier.md@v1.5` — `binding D1, D2a/b/c/d, D3 from eatp/08-algorithm-identifier.md@v1.5`. RecoveryRitualRecord signing inherits algorithm-id versioning; D2d (§4.5) governs a pre-registry-form chained parent per §9.5.
 - `eatp/09-tiered-audit-dispatcher.md@v1.7` — `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7`. Recovery tier dispatch and global anchor inheritance.

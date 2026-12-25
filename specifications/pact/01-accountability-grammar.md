@@ -112,6 +112,10 @@ _`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. *
 
 _`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.8` → `@v0.9` on 2026-12-25. **Reviewed against** v0.9, which lists the profile of `caller_refusals` and the new versions of `eatp/06`, `pact/04` and `interoperability/02` in the table after B-0 and under *Profiles*. **Basis:** the fields of Elements 1, 2 and 4, KP-5 and the layout that §6 and §6.2 follow are unchanged._
+
+_`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.10` → `@v1.11` on 2026-12-25. **Reviewed against** v1.11, which has the client's answers and the messages of a server on stdio evaluated (N4-3, §4.2), adds the value `input_required` of `result_status` (N4-11), has a kept result checked each time it is given (N4-14), and has an approval recorded only after the transport has answered (N4-10). **Basis:** the zones and N4-30 are unchanged. N1-V-09 stands: the escalation target still decides the held action. Where the transport cannot confirm that the call may run, the approval is not recorded and the hold stays open for the same person._
+
 ### 0.3 Terms used in reporting requirements
 
 - **Governance surface**: the report or display through which a deployment shows the state of its structure to the people who govern it, `BOD` included.
@@ -183,7 +187,7 @@ This specification defines:
 
 - **The constraint dimensions and their intersection semantics.** Financial, Operational, Temporal, Data Access and Communication, and the per-dimension intersection that computes an Effective Envelope, are the envelope specification's concern (thesis §5.2–§5.3; schema at `pact/05-envelope-schema.md@v1.7`). This spec cites the Effective Envelope as an input and never computes it.
 - **The knowledge clearance framework.** The five classification levels C0–C4 and posture-gated effective clearance (thesis §6) are specified elsewhere. This spec uses the classification ordinal only as a bridge scope ceiling (§5.4) and defers the ordinal-to-wire reconciliation entirely to `pact/05-envelope-schema.md@v1.7` §4.2.
-- **The verification gradient thresholds.** Which action lands in `auto-approved` / `flagged` / `held` / `blocked` is per-supervisor configuration (thesis §5.6). This spec names the zones it resolves suspensions and rejections into, and pins their runtime meaning to `pact/04-mcp-governance-enforcer.md@v1.10`; it does not set thresholds.
+- **The verification gradient thresholds.** Which action lands in `auto-approved` / `flagged` / `held` / `blocked` is per-supervisor configuration (thesis §5.6). This spec names the zones it resolves suspensions and rejections into, and pins their runtime meaning to `pact/04-mcp-governance-enforcer.md@v1.11`; it does not set thresholds.
 - **Trust postures and posture advancement** (`eatp/11-posture-store.md@v1.5`). Posture gates what an occupant's agent may exercise; it does not change whether a Role is occupied, which is the only occupancy question this spec answers.
 - **Emergency bypass** (thesis §9). Bypass temporarily widens an envelope; it does not alter structure, occupancy, or addressing.
 - **Identity, HR and personnel systems.** This spec requires that an occupant be a **named natural person** and that the binding be resolvable; how a person is identified, authenticated, on-boarded or off-boarded is a deployment concern.
@@ -305,7 +309,7 @@ This section is the one the thesis leaves most open, and the one where an imprec
 
 **N1-V-08.** When the designation deadline expires with no acting designation, the vacant role MUST transition to `vacant-suspended`, and every Role in its containment subtree — every descendant, at every depth — MUST enter **suspension**.
 
-**N1-V-09.** Under suspension, every action originated by or on behalf of a suspended Role MUST resolve to the `Held` zone, with reason `vacancy-deadline-expired`. An action that would be `Blocked` without the suspension stays `Blocked`; suspension MUST NOT turn a refused action into one a reviewer can approve. Suspension alone MUST NOT resolve to `Blocked`. During suspension, authority to resolve a held action passes to the current escalation target of N1-V-10 and N1-V-10a, and to no other Role, except as N1-V-16 provides. While a Role is `vacant-within-deadline`, held actions it would decide pass to its designation authority (N1-V-06). A tightening write to an envelope, made by an executing Role in suspension, is not held. The runtime meaning of `Held` and `Blocked` is `pact/04-mcp-governance-enforcer.md@v1.10`'s, including the final deadline of its N4-35, after which an undecided action is refused.
+**N1-V-09.** Under suspension, every action originated by or on behalf of a suspended Role MUST resolve to the `Held` zone, with reason `vacancy-deadline-expired`. An action that would be `Blocked` without the suspension stays `Blocked`; suspension MUST NOT turn a refused action into one a reviewer can approve. Suspension alone MUST NOT resolve to `Blocked`. During suspension, authority to resolve a held action passes to the current escalation target of N1-V-10 and N1-V-10a, and to no other Role, except as N1-V-16 provides. While a Role is `vacant-within-deadline`, held actions it would decide pass to its designation authority (N1-V-06). A tightening write to an envelope, made by an executing Role in suspension, is not held. The runtime meaning of `Held` and `Blocked` is `pact/04-mcp-governance-enforcer.md@v1.11`'s, including the final deadline of its N4-35, after which an undecided action is refused.
 
 > **Why Held and not Blocked.** `Blocked` is a terminal denial that the gradient does not surface for human resolution; `Held` surfaces the action to a person and waits. A vacancy is exactly the case where a human needs to see the queue — the accumulated holds _are_ the evidence that the governance gap is costing something, which is what makes the 24-hour rule enforceable rather than decorative. Blocking would discard that evidence and would also make the vacancy silently destructive of in-flight work. The thesis §5.5 rule 3 says "all actions held"; this requirement states it in the gradient's own vocabulary and forbids the substitution. A long vacancy still ends in refusals, because a held action has a final deadline; the refusals stay on the record as evidence of what the vacancy cost, and the work must be requested again.
 >
@@ -416,7 +420,7 @@ D1-R1     contains  D1-R1          ✘  containment is proper; a node does not c
 Where the identifiers travel depends on the record:
 
 - **Audit Anchor**: both identifiers are members of its signed `event_payload` (§6).
-- **Genesis Record and Delegation Record**: `eatp/02-trust-lineage-chain.md@v0.8` defines no component for either identifier. The Audit Anchor that N1-R-04 requires for the record carries both identifiers for every node the record names, beside the record's hash. The record and its anchor are read together, and the obligation of this clause is met by the pair.
+- **Genesis Record and Delegation Record**: `eatp/02-trust-lineage-chain.md@v0.9` defines no component for either identifier. The Audit Anchor that N1-R-04 requires for the record carries both identifiers for every node the record names, beside the record's hash. The record and its anchor are read together, and the obligation of this clause is met by the pair.
 
 **N1-A-06.** A **reorganisation** — moving a node to a different parent, or any mutation that changes an existing node's address — MUST recompute the addresses of the moved node and of its entire subtree, MUST preserve every stable identifier unchanged, and MUST emit an Audit Anchor recording, for each affected node, its stable identifier, its prior address and its new address. A reorganisation MUST be atomic: either every affected address is recomputed or none is. A move is a node mutation and needs the authority of N1-G-14. Every bridge with an endpoint or a qualifying approver in the moved subtree MUST be suspended under N1-B-02 as part of the same mutation.
 
@@ -488,13 +492,13 @@ A deployment MUST count the **bridges in force**, the **bridges created in the r
 
 **N1-B-13.** A bridge MAY be revoked unilaterally by either endpoint, by the approver, or by the head Role of any containment node that contains either endpoint. `BOD` MAY revoke any bridge. An attempt by anyone else MUST be rejected with `bridge-revocation-not-authorised`. Revocation takes effect immediately and MUST emit an Audit Anchor.
 
-**N1-B-14.** A bridge MUST be recorded as **two cross-referencing EATP Delegation Records** (`eatp/02-trust-lineage-chain.md@v0.8`) — A grants B scoped access, B grants A scoped access — each cross-referenced to the other. `eatp/02` defines no component for that cross-reference, so the Audit Anchor of each record MUST carry the hash of both records. The pair MUST be created **atomically**: both records exist, or neither does and the bridge does not exist. Where the record store does not support multi-record transactions, the implementation MUST provide an equivalent wrapper that rolls back on partial failure. A bridge represented by a single Delegation Record is non-conformant.
+**N1-B-14.** A bridge MUST be recorded as **two cross-referencing EATP Delegation Records** (`eatp/02-trust-lineage-chain.md@v0.9`) — A grants B scoped access, B grants A scoped access — each cross-referenced to the other. `eatp/02` defines no component for that cross-reference, so the Audit Anchor of each record MUST carry the hash of both records. The pair MUST be created **atomically**: both records exist, or neither does and the bridge does not exist. Where the record store does not support multi-record transactions, the implementation MUST provide an equivalent wrapper that rolls back on partial failure. A bridge represented by a single Delegation Record is non-conformant.
 
 ---
 
 ## 6. EATP record obligations
 
-**N1-R-01.** A conforming implementation MUST emit the following EATP records (`eatp/02-trust-lineage-chain.md@v0.8`) for the structural mutations this specification defines. This table is the structural subset of the thesis §5.7 mapping; envelope, clearance and gradient mutations are the other specs' obligations.
+**N1-R-01.** A conforming implementation MUST emit the following EATP records (`eatp/02-trust-lineage-chain.md@v0.9`) for the structural mutations this specification defines. This table is the structural subset of the thesis §5.7 mapping; envelope, clearance and gradient mutations are the other specs' obligations.
 
 | Structural mutation                                                                    | EATP record                                                                                                                           | Tier         | Severity |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- |
@@ -591,7 +595,7 @@ Where a figure was used for a purpose this clause excludes, or a refusal failed,
 
 ### 6.1 The authority inventory
 
-A **principal** is an agent or person, identified by `agent_id`, acting under a Role. A grant of authority is **in force** at an instant when its Delegation Record is unexpired and unrevoked at that instant (`eatp/02-trust-lineage-chain.md@v0.8`).
+A **principal** is an agent or person, identified by `agent_id`, acting under a Role. A grant of authority is **in force** at an instant when its Delegation Record is unexpired and unrevoked at that instant (`eatp/02-trust-lineage-chain.md@v0.9`).
 
 **N1-I-01.** An implementation MUST be able to produce, for any instant in its retention period, the set of principals holding a grant in force at that instant. Each entry MUST carry the principal's Role address, the Role's stable identifier (N1-A-05) and the grant. The set MUST be derived from the grant and structure records. It MUST NOT be a separately maintained list.
 
@@ -599,7 +603,7 @@ A **principal** is an agent or person, identified by `agent_id`, acting under a 
 
 **N1-I-03.** Every Audit Anchor recording a change to an envelope in force MUST carry the address of the root of the affected subtree: that node and all it contains.
 
-> `pact/04-mcp-governance-enforcer.md@v1.10` N4-30 carries the `agent_id` and Role address this comparison needs.
+> `pact/04-mcp-governance-enforcer.md@v1.11` N4-30 carries the `agent_id` and Role address this comparison needs.
 
 ### 6.2 Audit Anchor profiles
 
@@ -607,7 +611,7 @@ Each Audit Anchor that this specification requires and that carries `record_form
 profile below. The clause in the Owner column fixes what must be recorded; the profile fixes how it is written.
 
 **How to read a profile.** The layout, the common members and the conventions are those of
-`eatp/02-trust-lineage-chain.md@v0.8` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
+`eatp/02-trust-lineage-chain.md@v0.9` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
 common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in
 substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time
 in whole seconds, `v` a constraint value, `c` a commitment to a name, `obj` an object and `[x]` an array of `x`.
@@ -1013,9 +1017,9 @@ Every `(occupied)` above is an **accepted** occupancy by a different person: eac
 ## 10. Cross-references
 
 - **PACT Core Thesis (Hong, 2026f)** — §4 accountability grammar, positional addressing, cross-containment bridges; §5.5 vacancy handling; §5.7 EATP record mapping; §12.3, §12.9 limitations this spec inherits and states in §7. The thesis is the source of the design; this document is its normative statement.
-- `pact/04-mcp-governance-enforcer.md@v1.10` — runtime enforcement; the `Held` / `Blocked` semantics N1-V-09 and the bridge suspension rules resolve to.
+- `pact/04-mcp-governance-enforcer.md@v1.11` — runtime enforcement; the `Held` / `Blocked` semantics N1-V-09 and the bridge suspension rules resolve to.
 - `pact/05-envelope-schema.md@v1.7` — constraint-envelope schema; §4.2 classification ordinal reconciliation used by N1-B-08.
-- `eatp/02-trust-lineage-chain.md@v0.8` — Genesis Record, Delegation Record, Capability Attestation, Audit Anchor (§6).
+- `eatp/02-trust-lineage-chain.md@v0.9` — Genesis Record, Delegation Record, Capability Attestation, Audit Anchor (§6).
 - `eatp/03-operations.md@v0.6` — VERIFY and the verification gradient zones.
 - `eatp/00-suite-conformance.md@v1.2` — suite conformance levels (§0) and the pin-register discipline (§0.2).
 - `eatp/07-conformance.md@v0.11` — conformance levels.

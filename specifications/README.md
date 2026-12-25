@@ -16,7 +16,7 @@ The [papers](../README.md) explain why each standard exists. These files say wha
 - **These versions are new.** Many files changed in December 2026. The Foundation knows of no product that implements the December versions. Expect errors, and please report them.
 - **Cite a version.** A reference such as `eatp/08-algorithm-identifier.md@v1.5` names one version of one file. Each file says what changed and what an existing deployment has to do.
 - **Conformance is declared by the implementer** against the levels in [EATP conformance](eatp/07-conformance.md). The Foundation does not certify products.
-- **Known gaps.** The inner layout of the `chain` in a verification bundle is not fixed. A possession proof (EATP-02 v0.8, KP-1 to KP-6) does not cover the content of the request it comes with. A server need not yet record a caller that it refuses (interoperability/02 v1.5, N7).
+- **Known gaps.** A possession proof (EATP-02 v0.9, KP-1 to KP-6) does not cover the content of the request it comes with. No text limits how many held actions one agent may have open, or says how a transport learns which skill made a call. A client that ignores the handle of a held call and calls again can cause a second action. On MCP 2026-07-28 each answer to a tool's question counts as a call of its own, which can make the hold rate of PACT-06 look lower than it is. A verification bundle carries one path of delegation.
 
 ## Comments and errors
 

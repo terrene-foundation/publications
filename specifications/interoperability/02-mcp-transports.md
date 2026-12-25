@@ -1,9 +1,9 @@
 # MCP-02: MCP Transport Surface (Foundation MCP Alignment Profile, Transports Section)
 
-**Status**: Published; v1.5 amendment (supersedes v1.4)
-**Version**: 1.5
+**Status**: Published; v1.6 amendment (supersedes v1.5)
+**Version**: 1.6
 **Date**: 2026-12-25
-**Supersedes**: v1.4 (2026-12-25), v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0 (2026-04-26)
+**Supersedes**: v1.5 (2026-12-25), v1.4 (2026-12-25), v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0 (2026-04-26)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -15,9 +15,9 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **
 
 Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**.
 
-This spec is the **transport-surface section** of the Foundation MCP Alignment Profile registered among the Foundation's standards categories ("Core Protocols → MCP Alignment Profile"; see `interoperability/01-mcp-alignment-profile.md` §2). It does not re-specify the upstream Model Context Protocol wire format; it specifies which upstream transports a Foundation-conformant MCP server MUST/SHOULD/MAY support, and the Foundation-side governance hook surface those transports MUST expose. Upstream MCP is cited at version-dated URL `modelcontextprotocol.io/specification/2025-06-18` (the latest stable revision at adoption time of this draft).
+This spec is the **transport-surface section** of the Foundation MCP Alignment Profile registered among the Foundation's standards categories ("Core Protocols → MCP Alignment Profile"; see `interoperability/01-mcp-alignment-profile.md` §2). It does not re-specify the upstream Model Context Protocol wire format; it specifies which upstream transports a Foundation-conformant MCP server MUST/SHOULD/MAY support, and the Foundation-side governance hook surface those transports MUST expose. Upstream MCP is cited at the revision `modelcontextprotocol.io/specification/2026-07-28`. §3.1 says what holds for a server on an older revision.
 
-This spec is **paired** with PACT-04 (`pact/04-mcp-governance-enforcer.md@v1.10`) under the paired-spec rule (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`). The two specs share a single hook contract artefact (`interoperability/shared-hook-contract.md@v1.1`); both cite that artefact at the same version, and an amendment that changes the contract forces a paired re-draft. This spec inherits D7 (fail-closed under unavailability; FailAudited sub-conformance) co-owned with PACT-04, plus D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier carriage in audit anchors emitted at hook fire-points, and the legacy-corpus acceptance discipline for chained parents) and D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchors that include transport-tagged audit anchors). Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
+This spec is **paired** with PACT-04 (`pact/04-mcp-governance-enforcer.md@v1.11`) under the paired-spec rule (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.2`). The two specs share a single hook contract artefact (`interoperability/shared-hook-contract.md@v1.2`); both cite that artefact at the same version, and an amendment that changes the contract forces a paired re-draft. This spec inherits D7 (fail-closed under unavailability; FailAudited sub-conformance) co-owned with PACT-04, plus D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier carriage in audit anchors emitted at hook fire-points, and the legacy-corpus acceptance discipline for chained parents) and D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchors that include transport-tagged audit anchors). Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
 
 ## 0.1 Errata summary (v1.1)
 
@@ -85,6 +85,29 @@ A MINOR amendment over v1.4.
 **What an existing deployment must do.** A client sends both headers with every request, and makes a new proof for each. The operator publishes the exact string that names the server. A server keeps a store of used proofs that all its machines share, keeps their clocks within a minute of each other, and records for each agent on which path or from which issuer it knows it. A client or server that used another form of proof changes both sides together.
 
 **Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation: `eatp/00-suite-conformance.md`, `eatp/02-trust-lineage-chain.md`, `eatp/08-algorithm-identifier.md`, `pact/02-operating-envelope.md`, `pact/04-mcp-governance-enforcer.md`, `pact/05-envelope-schema.md` and `interoperability/01-mcp-alignment-profile.md`. **D7**, N1 to N6, V1 to V6 and the hook contract are unchanged.
+
+### 0.1.5 Amendment summary (v1.6)
+
+A MINOR amendment over v1.5. MCP is now cited at revision 2026-07-28, which its authors mark as current. That revision has no handshake, no sessions, no stream opened by GET and no resumed streams. Older revisions stay in use, and §3.1 says what differs for them.
+
+| Change | Gap in v1.5 | Resolution in v1.6 |
+| --- | --- | --- |
+| **E11** (the MCP revision) | The text cited 2025-06-18 as the latest revision, which it was not, and said that it defines three transports. It defines two. | §2 and §3.1 cite 2026-07-28. One set of rules holds for every revision, and a table names the differences. The label states the revisions served (N5). |
+| **E12** (a closed stream) | N6 counted every dropped connection as a transport failure. Under 2026-07-28 a client cancels a request by closing its stream. Under older revisions a dropped connection does not cancel. | N6 says when a call counts as interrupted, and that it is not run later for the interrupted request. |
+| **E13** (who is calling) | N7 spoke of GET, DELETE and sessions, sent every refusal without the request's `id`, which MCP requires, and did not say how `agent_id` is known over stdio. | N7 covers every request that the revision has. A refusal carries the `id`. One rule covers every name that a server gives out: a held call, a task, a session, a stream. |
+| **E14** (what the caller receives) | No text said in which message a `Held` or `Blocked` verdict reaches the caller, how answers that a server asks from the client reach the middleware, or that a cached result escapes it. | New **N8**. |
+| **E15** (frames) | The hook for messages before a result was limited to HTTP. MCP sends the same messages over stdio, and nothing checked them there. | Version 1.2 of the hook contract fires it on every transport (N2, §5). |
+| **E17** (a server without stdio) | N1 required stdio of a server that no client can start. | A server supports stdio, Streamable HTTP or both, as its clients need. The label says which (N1, N5). |
+| **E18** (a held result on an older revision) | Nothing said how the caller obtains the result after an approval. | It asks again with the same request and the handle (N8). New vector V12. |
+| **E19** (what is not sent) | Nothing said what follows for the call when one of its messages, or its result, is refused. | N8 states both. |
+| **E20** (refused callers) | A caller refused under N7 reaches no hook, so nothing recorded the refusal. | New **N9**: one record for each window, with counts and without names. New vector V13. |
+| **E21** (a held call whose basis has gone) | A tool could still run after its task was cancelled or its caller's attestation was revoked, and a kept result was given after the posture had fallen. | N6 and N8 forbid each. V9 has a case for each. |
+| **E22** (what N7 and N8 left unsaid) | Who may start a process on stdio, which rule covers a call that is approved but not started, and answers that a user gives on a web page. | N7 and N8 say so. |
+| **E16** (vectors) | V4 had the server killed and then asked it for its record, and it ran the steps of a cancelled call as a failure. V7 and V8 showed no request of the current revision. | V4 to V7 are corrected. V8 applies to servers that keep sessions. New vectors V9 to V11. No value printed before changes. |
+
+**What an existing deployment must do.** A server on an older revision changes the following, and may stay on that revision. It states its revisions in the label. It sends the `id` of the request with each refusal, `-31011` for a `Blocked` verdict in place of `-32000`, and what N8 says for a `Held` one. It shows the middleware the client's answers, and messages sent before a result over stdio. It accepts a handle as N8 states. Verifiers learn the profile of N9 first; then every server on HTTP issues that record. A server that adopts 2026-07-28 also follows N6, N7 and N8 for that revision. A client treats `-31010` to `-31012` as answers of a working server, and not as a sign of an older revision.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation: `eatp/00-suite-conformance.md`, `eatp/02-trust-lineage-chain.md`, `eatp/08-algorithm-identifier.md`, `pact/02-operating-envelope.md`, `pact/04-mcp-governance-enforcer.md`, `pact/05-envelope-schema.md` and `interoperability/01-mcp-alignment-profile.md`. The hook contract changes, so `pact/04` is amended with this document (v1.11). **D7** is unchanged.
 
 ### 0.2 Pin register
 
@@ -180,6 +203,10 @@ _`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. *
 
 _`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
 
+_`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.10` → `@v1.11` and `interoperability/shared-hook-contract.md` `@v1.1` → `@v1.2` on 2026-12-25. **Reviewed against** those versions, which are amended together with this one. **Basis:** the paired specification and the shared contract, both **affected in substance**: `stream-frame` fires on every transport, `pre-invocation` sees the client's answers, and a `Blocked` verdict has the code `-31011` (N2, N8). The zones, the tiers of N4-8a and D7 are unchanged._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.8` → `@v0.9` on 2026-12-25. **Reviewed against** v0.9, which lists the profile of `caller_refusals` and the new versions of `eatp/06`, `pact/04` and `interoperability/02` in the table after B-0 and under *Profiles*. **Basis:** N9 is **affected in substance**: its profile is accepted only by a verifier that knows this version. LR-7, KP-1 to KP-6 and the layout that N4 follows are unchanged._
+
 ## 1. Scope
 
 The registration of the Foundation MCP Alignment Profile (`interoperability/01-mcp-alignment-profile.md` §2) declares four Profile sections: capability mapping, EATP trust overlay for MCP, context portability via MCP, and governance integration. The Profile presupposes that MCP servers exist and speak MCP; it does not specify which transports a Foundation-conformant server must speak, and before this spec no published normative MCP content existed under `interoperability/`. This spec is the **first** normative section of the Profile, scoped strictly to transports.
@@ -187,11 +214,11 @@ The registration of the Foundation MCP Alignment Profile (`interoperability/01-m
 This specification fills the transport gap. It defines:
 
 1. The set of upstream MCP transports a Foundation-conformant MCP server MUST support, SHOULD support, and MAY support, and the conditions under which legacy SSE is permitted.
-2. The transport-side hook surface that any governance middleware (notably PACT-04 `McpGovernanceEnforcer`) MUST be able to compose with, by reference to `interoperability/shared-hook-contract.md@v1.1`.
+2. The transport-side hook surface that any governance middleware (notably PACT-04 `McpGovernanceEnforcer`) MUST be able to compose with, by reference to `interoperability/shared-hook-contract.md@v1.2`.
 3. The cross-transport equivalence requirements: posture, audit anchor identity, and verdict semantics MUST NOT depend on which transport carried a tool call.
 4. The fail-closed default for transport-failure scenarios (stdio pipe break, HTTP connection reset, SSE stream drop), inherited from suite-level D7 and made specific to the transport boundary.
 5. The conformance label scoping rule: a server that claims the "MCP/A2A Compatible" label, whose subject is protocol bridge compliance, MUST disclose which transport floors it meets.
-6. Six conformance vectors (V1–V6) covering cross-transport blocked-action parity, audit anchor identity, middleware composability, fail-closed under transport failure, posture mutation propagation, and algorithm-id transport-agnostic carriage.
+6. Thirteen conformance vectors (V1–V13) covering cross-transport blocked-action parity, audit anchor identity, middleware composability, fail-closed under transport failure, posture mutation propagation, algorithm-id transport-agnostic carriage, the caller's proof, what the caller receives, and the record of refused callers.
 
 This spec is paired with PACT-04 and depends transitively on `eatp/08-algorithm-identifier.md@v1.5`, `eatp/09-tiered-audit-dispatcher.md@v1.7`, `eatp/11-posture-store.md@v1.5`, and `pact/05-envelope-schema.md@v1.7` through PACT-04's middleware semantics.
 
@@ -214,10 +241,10 @@ This spec's scope is **transports only**. Capability mapping, trust overlay, and
 
 ### 1.2 Out of scope
 
-- Re-specification of upstream MCP wire formats (JSON-RPC 2.0 framing, message envelope, request/response/notification semantics, initialization handshake, capability negotiation, tool/resource/prompt method dispatch). All such mechanics remain delegated to upstream `modelcontextprotocol.io/specification/2025-06-18`.
+- Re-specification of upstream MCP wire formats (JSON-RPC 2.0 framing, message envelope, request/response/notification semantics, version selection, capabilities, tool/resource/prompt method dispatch). All such mechanics remain delegated to upstream (§3.1).
 - A Foundation-specific transport that competes with upstream MCP. This spec selects from the upstream-defined transports; it does not invent new ones.
 - Transport-layer encryption details. TLS for HTTP-based transports is delegated to operator policy and IETF; stdio inherits OS-level isolation.
-- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation (N7); the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.8` (Element 4, Capability Attestation).
+- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation (N7); the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.9` (Element 4, Capability Attestation).
 - The governance middleware itself. Hook semantics, decision evaluation, envelope lookup, audit emission, and verdict dispatch are owned by PACT-04. This spec specifies only the transport-side handshake against which the middleware composes.
 - Deployment topology. A stdio server tunneled over SSH is a stdio server for conformance purposes; the deployment is invisible to the wire format.
 
@@ -225,7 +252,7 @@ This spec's scope is **transports only**. Capability mapping, trust overlay, and
 
 Three independent failure modes motivate this specification.
 
-**First, the upstream transport landscape is shifting and Foundation conformance is undefined against it.** Upstream MCP `modelcontextprotocol.io/specification/2025-06-18` defines three transports: stdio (stable; the universal floor every MCP client supports), SSE (deprecated as of 2025-03-26; retained for browser-class legacy clients), and Streamable HTTP (stable; the upstream-recommended replacement for SSE for remote-server use cases). Before this spec, the Foundation had not pronounced on which of these a server claiming the "MCP/A2A Compatible" label MUST support. A server that supports only SSE and a server that supports only Streamable HTTP are both nominally MCP-speaking but interoperate with disjoint client populations; the conformance label gives operators no signal.
+**First, the upstream transport landscape is shifting and Foundation conformance is undefined against it.** MCP revision 2026-07-28 defines two standard transports: stdio, and Streamable HTTP for remote servers. A third, HTTP+SSE of revision 2024-11-05, called legacy SSE here, has been deprecated since 2025-03-26, and a later revision may remove it. Before this spec, the Foundation had not pronounced on which of these a server claiming the "MCP/A2A Compatible" label MUST support. A server that supports only legacy SSE and a server that supports only Streamable HTTP are both nominally MCP-speaking but interoperate with disjoint client populations; the conformance label gives operators no signal.
 
 **Second, the transport surface is the only place the governance hooks can attach.** PACT-04 specifies the `McpGovernanceEnforcer` middleware that intercepts tool calls, looks up the calling skill's `TaskEnvelope` (per PACT-05), evaluates against effective posture (per EATP-11), and emits a verdict via the verification gradient. The middleware is meaningless without hook points; the hook points are necessarily transport-side events (a tool call cannot be intercepted before the transport delivers it, and a streamed frame cannot be enforced without a per-frame hook). Without a normative transport-hook contract, every implementation invents its own, and the cross-implementation invariant "same envelope, same verdict, regardless of transport" cannot be tested.
 
@@ -237,27 +264,40 @@ A skill runtime requires (a) a stable transport floor that operators can check a
 
 ### 3.1 Delegated to upstream MCP
 
-The following are **not** specified by this document and are inherited verbatim from `modelcontextprotocol.io/specification/2025-06-18`:
+The following are **not** specified by this document and are inherited from the MCP revision that a request uses. Where this text cites MCP without a revision, it means `modelcontextprotocol.io/specification/2026-07-28`.
 
 - JSON-RPC 2.0 framing, message envelope, and request/response/notification semantics.
-- Stdio pipe lifecycle (process spawn, stdin/stdout buffering, exit semantics).
-- SSE event format (event-stream Content-Type, `data:` framing, retry semantics).
-- Streamable HTTP semantics (POST request format, optional SSE upgrade, response streaming).
-- Initialization handshake and capability negotiation between client and server.
-- Tool, resource, and prompt method dispatch contracts.
-- Cancellation and progress notification semantics.
+- The stdio and Streamable HTTP bindings, the request metadata in `_meta` and its HTTP headers, and the event format of a response stream.
+- Protocol version selection, discovery and capabilities.
+- Tool, resource, and prompt method dispatch contracts, and requests that a server answers by asking for more input (multi round-trip requests).
+- Cancellation, progress notification and subscription semantics.
 
-A Foundation-conformant MCP server MUST be a conforming implementation of upstream MCP at the cited version. This spec adds Foundation-side requirements **on top of** upstream conformance; it does not relax upstream requirements.
+A Foundation-conformant MCP server MUST be a conforming implementation of each MCP revision that it serves. It SHOULD serve 2026-07-28, and MAY serve older ones beside it or instead. This spec adds Foundation-side requirements **on top of** upstream conformance; it does not relax upstream requirements.
+
+**On an older revision.** The requirements below hold on every revision. In this document an older revision is 2025-03-26, 2025-06-18 or 2025-11-25, and 2024-11-05 over stdio or legacy SSE. The table names what differs:
+
+| Subject | 2026-07-28 | Older revisions |
+| --- | --- | --- |
+| The requests that N7 covers | Every POST, `server/discover` included | Every POST, GET and DELETE, `initialize` included |
+| Names that a server gives out (N7) | `requestState`, task identifiers | Session, stream and event identifiers, task identifiers |
+| The client closes the response stream (N6) | The request is cancelled | Not a cancellation. The client may resume the stream where the server allows it |
+| A `Held` verdict (N8) | An interim result with `requestState` | An error with `-31012` and a handle |
+| Asking about a held call (N8) | The same request with `requestState` | The same request with the handle in `_meta` |
+| Several calls in one POST | MCP does not have it | Only on 2025-03-26. One proof covers the POST, and `pre-invocation` fires for each call |
+| The client's answers during a call (N8) | In a new request | In a response, while the call is open |
+| Keeping a result (N8) | `cacheScope` and `ttlMs` | MCP has no such members |
+
+A server that serves both kinds follows the column of the revision that the request uses.
 
 ### 3.2 Normative on the Foundation side
 
-The following seven normative requirements (N1–N7) are the Foundation-side surface. They scope which upstream transports a Foundation-conformant server MUST/SHOULD/MAY offer, what the transports MUST expose to a governance middleware, and what equivalence the transports MUST preserve across the call lifecycle.
+The following nine normative requirements (N1–N9) are the Foundation-side surface. They scope which upstream transports a Foundation-conformant server MUST/SHOULD/MAY offer, what the transports MUST expose to a governance middleware, and what equivalence the transports MUST preserve across the call lifecycle.
 
 #### N1 — Transport support floors
 
-A Foundation-conformant MCP server **MUST** support stdio transport for CLI and local-agent clients. A Foundation-conformant MCP server **SHOULD** support Streamable HTTP for remote clients. A Foundation-conformant MCP server **MAY** support SSE for backwards compatibility with pre-2025-03-26 clients; if SSE is offered, the server **MUST** also offer Streamable HTTP.
+A Foundation-conformant MCP server **MUST** support stdio, Streamable HTTP or both: stdio where a client starts it as a local process, Streamable HTTP where it is reached over a network. A Foundation-conformant MCP server **MAY** support SSE for backwards compatibility with pre-2025-03-26 clients; if SSE is offered, the server **MUST** also offer Streamable HTTP.
 
-Rationale: stdio is the universal floor (every MCP client supports it; the upstream spec lists it as stable). Streamable HTTP is the upstream-recommended remote transport. SSE is deprecated upstream and Foundation conformance does not require it; the conditional mandate (SSE-implies-Streamable-HTTP) prevents a server from offering SSE alone and locking out post-deprecation clients.
+Rationale: a client can start a server on stdio without a network. A remote client cannot start the server, and stdio proves no caller (N7), so stdio on a remote server would only add a weaker way in. Streamable HTTP is the upstream transport for remote servers. Legacy SSE is deprecated upstream and Foundation conformance does not require it; the conditional mandate (SSE-implies-Streamable-HTTP) prevents a server from offering SSE alone and locking out current clients.
 
 A server that claims the conformance label "MCP/A2A Compatible" MUST disclose which transport floors it meets (see N5).
 
@@ -265,11 +305,11 @@ A server that claims the conformance label "MCP/A2A Compatible" MUST disclose wh
 
 Every transport offered by a Foundation-conformant MCP server **MUST** expose the same governance hook surface to any composed middleware. The hook surface is **transport-independent**: the same hook signatures fire on stdio, on Streamable HTTP, and on SSE (if offered).
 
-The normative hook contract is **cited from** `interoperability/shared-hook-contract.md@v1.1` and is **not duplicated in this spec**. Both this spec and PACT-04 cite that artefact at the same version. The artefact specifies six hook points (`pre-invocation`, `pre-response`, `pre-resource-read`, `pre-prompt-render`, `stream-frame`, `post-decision`), the payload of each, four invariants (synchronous transport blocking, fail-closed on middleware timeout, transport-uniform signatures, frame-scope HTTP/SSE-only), and the version pin.
+The normative hook contract is **cited from** `interoperability/shared-hook-contract.md@v1.2` and is **not duplicated in this spec**. Both this spec and PACT-04 cite that artefact at the same version. The artefact specifies six hook points (`pre-invocation`, `pre-response`, `pre-resource-read`, `pre-prompt-render`, `stream-frame`, `post-decision`), the payload of each, four invariants (synchronous transport blocking, fail-closed on middleware timeout, transport-uniform signatures, frame scope), and the version pin.
 
-A transport that does not expose every hook in the cited table is non-conformant. The `stream-frame` hook is HTTP/SSE-only per invariant I4; stdio servers MAY emit it as a no-op for parity but MUST NOT pretend stdio carries streamed frames if it does not.
+A transport that does not expose every hook in the cited table is non-conformant. The `stream-frame` hook fires for every message that a server sends for a request before its result, on stdio as on HTTP (invariant I4). A server that sends no such message fires none.
 
-> Cross-spec citation form: `binding the hook contract from interoperability/shared-hook-contract.md@v1.1`. Amendments to the cited artefact force a paired re-draft of this spec and PACT-04 per the paired-spec rule.
+> Cross-spec citation form: `binding the hook contract from interoperability/shared-hook-contract.md@v1.2`. Amendments to the cited artefact force a paired re-draft of this spec and PACT-04 per the paired-spec rule.
 
 #### N3 — Posture parity across transports
 
@@ -281,7 +321,7 @@ This requirement is the cross-transport equivalence claim that V1 (§4 below) te
 
 #### N4 — Audit anchor transport-agnosticism
 
-The audit anchor recorded for a tool invocation **MUST NOT** depend on which transport carried the call. The EATP audit anchor schema (per `eatp/02-trust-lineage-chain.md@v0.8` Element 5 and the dispatch rules in `eatp/09-tiered-audit-dispatcher.md@v1.7`) is transport-agnostic; the transport identifier is a metadata field on the anchor, not a determinant of the anchor's content, hash, or signature.
+The audit anchor recorded for a tool invocation **MUST NOT** depend on which transport carried the call. The EATP audit anchor schema (per `eatp/02-trust-lineage-chain.md@v0.9` Element 5 and the dispatch rules in `eatp/09-tiered-audit-dispatcher.md@v1.7`) is transport-agnostic; the transport identifier is a metadata field on the anchor, not a determinant of the anchor's content, hash, or signature.
 
 Specifically:
 
@@ -289,19 +329,23 @@ Specifically:
 - The transport tag (`stdio` / `streamable-http` / `sse`) **MUST** appear as a transport-metadata field on the anchor and **MUST NOT** be incorporated into the canonical-form bytes that the chain hashes. It is carried in `transport_metadata`, an unsigned top-level member of the anchor.
 - The anchor's `alg_id` (per `eatp/08-algorithm-identifier.md@v1.5` §3.1 and D3) is a **top-level JSON string token drawn from that spec's §3.3 registry**, sitting at the head of the anchor's JCS canonical form — not nested inside a sub-object, not carried under a differently-named key, and not in transport headers (see N6 for algorithm-id transport-agnosticism). A nested-object carriage, or the algorithm in unsigned `algorithm` metadata, is a **non-conformant emission** at every conformance level; those two shapes are acceptance-side transitional forms only, under D2d (EATP-08 §4.5).
 
-**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.8` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.10` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
+**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.9` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.11` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
 
 This requirement is what V2 (§4) tests via two-transport replay.
 
 #### N5 — Conformance label scope
 
-A server that claims the "MCP/A2A Compatible" label **MUST** declare which transport floors it meets. A server that claims it with stdio-only support **MUST** be labelled distinctly from a server that claims it with stdio + Streamable HTTP, and from a server that claims it with all three (stdio + Streamable HTTP + legacy SSE).
+A server that claims the "MCP/A2A Compatible" label **MUST** declare which transport floors it meets. The label **MUST** name every transport that the server supports, and no other.
 
 The conformance label vocabulary is suggested as:
 
-- **MCP/A2A Compatible (stdio)** — meets N1's MUST (stdio).
-- **MCP/A2A Compatible (stdio + http)** — meets N1's MUST and SHOULD (stdio + Streamable HTTP).
-- **MCP/A2A Compatible (stdio + http + legacy)** — meets N1's MUST, SHOULD, and MAY with the SSE-implies-Streamable-HTTP conditional.
+- **MCP/A2A Compatible (stdio)** — for a server that clients start as a local process.
+- **MCP/A2A Compatible (stdio + http)** — for a server used in both ways.
+- **MCP/A2A Compatible (http)** — for a server that is only reached over a network. No client can use it over stdio.
+- **MCP/A2A Compatible (http + legacy)** — as the line above, with legacy SSE beside Streamable HTTP.
+- **MCP/A2A Compatible (stdio + http + legacy)** — for a server used in both ways, with legacy SSE as well.
+
+The label MUST also state the MCP revisions that the server serves, for example **MCP/A2A Compatible (stdio + http), MCP 2026-07-28 and 2025-11-25**. On 2026-07-28 these are the `supportedVersions` that `server/discover` returns.
 
 A server claiming any of these labels MUST also satisfy N2 (hook surface) on every supported transport, N3 (posture parity) across every supported transport, and N4 (audit anchor identity) across every supported transport. Holding the label on a subset of transports while violating the cross-transport invariants on the others is non-conforming.
 
@@ -311,17 +355,23 @@ The exact label-vocabulary is normative for this spec. The implementer declares 
 
 An invocation interrupted by transport failure (stdio pipe break, HTTP connection reset, SSE stream drop, idle-timeout closure) **MUST NOT** be marked approved or partially approved. The default state of an interrupted call is **undecided**; the server MUST treat the call as either HELD (escalated to human decision per the server's hold-policy) or BLOCKED (denied), per the deployment's configured fail-closed policy.
 
+**When a call counts as interrupted.** On revision 2026-07-28 the client cancels a request by closing its response stream, or over stdio by `notifications/cancelled`. The server cannot tell a closed stream from a lost one, so both count. On an older revision a lost connection does not cancel. The call is interrupted when the client cancels it, or when the connection is lost and the client cannot resume the stream.
+
+**What follows.** Once the server knows of the interruption, it MUST NOT start the tool for that request, not even where the middleware has approved the call. The verdict anchor of an approved call then stands, and its result record has `tool_error` (`pact/04` N4-11). A hold whose handle the server could not send ends as `withdrawn` (`pact/04` N4-13a). A tool that has started may finish or stop, and its result record is issued as usual. `tasks/cancel` also cancels. An open hold behind that task ends as `withdrawn`, and the tool is not started. Closing a request that only asks about a held call cancels that question, and not the hold. A server that cannot keep a hold after its process ends closes it as `withdrawn` before it exits. After an interruption the client sends a new request, which is a new call with a verdict of its own. The first call may have been carried out, so a client SHOULD NOT send again a call that changes something without finding that out.
+
 Auto-approval on transport failure — even with a high-severity audit anchor recording the failure — is **non-conforming at the Conformant level**. This is a strict reading of suite-level D7 (`eatp/00-suite-conformance.md@v1.2` §2.7).
 
-The "FailAudited Operator Override" sub-conformance defined in suite-level D7 (`pact/04-mcp-governance-enforcer.md@v1.10` §6.2) MAY be enabled by a deployment, with the constraints listed there (HIGH-severity audit anchor, rate-limit per principal at 10 events/hour default, automatic escalation to held after rate-limit fires, explicit operator-level opt-in per deployment). FailAudited is **not** the default; it is a sub-conformance available only when the operator has accepted the security trade-off in writing.
+The "FailAudited Operator Override" sub-conformance defined in suite-level D7 (`pact/04-mcp-governance-enforcer.md@v1.11` §6.2) MAY be enabled by a deployment, with the constraints listed there (HIGH-severity audit anchor, rate-limit per principal at 10 events/hour default, automatic escalation to held after rate-limit fires, explicit operator-level opt-in per deployment). FailAudited is **not** the default; it is a sub-conformance available only when the operator has accepted the security trade-off in writing.
 
 This requirement is what V4 (§4) tests via simulated transport failure on each supported transport.
 
-#### N7 — Who is calling over Streamable HTTP or legacy SSE
+#### N7 — Who is calling
 
-In this requirement, LR and KP clauses are those of `eatp/02-trust-lineage-chain.md@v0.8`.
+In this requirement, LR and KP clauses are those of `eatp/02-trust-lineage-chain.md@v0.9`.
 
-**What a caller sends.** Every GET, POST and DELETE request of the transport **MUST** carry both of these headers, exactly once each. That includes the request that opens a connection, every later one and a reconnection. The server **MUST** require them. The `EventSource` of a web browser cannot set headers, so a client that is built on it is refused.
+**Over stdio** no request proves who is calling. The transport takes `agent_id` from the configuration with which the process was started. It **MUST NOT** take it from `clientInfo`, which nobody verifies, or from an earlier request. That name is configured and not proven. The operator **MUST** let only the agent's own program start the process with that configuration. Where several agents can start it, its records do not show which of them called. One process therefore serves one agent, and a client that acts for several agents starts one process for each. The rest of N7, except *Names that the server gives out*, is about HTTP.
+
+**What a caller sends.** Every HTTP request of the transport **MUST** carry both of these headers, exactly once each. On revision 2026-07-28 that is every POST, a retry and `subscriptions/listen` included. On an older revision it is also every GET and DELETE. The server **MUST** require them. The `EventSource` of a web browser cannot set headers, so a client that is built on it is refused.
 
 | Header | Value |
 | --- | --- |
@@ -340,7 +390,9 @@ A value is the UTF-8 JSON text of the record, with its `signature`, in the base6
 
 Checks 1 and 3 come before check 7 of KP-3, so that only the proof of a known agent is stored.
 
-**Refusals.** The server answers with the status below. The body is a JSON-RPC error without `id`, with `code` `-31010`, which lies outside the range that JSON-RPC reserves. `data.eatp_error` holds the code of this table, of KP-3 or of the LR clauses. The server does not answer `401`, which would send a client to look for an OAuth token.
+**Refusals.** The server answers with the status below. The body is a JSON-RPC error with `code` `-31010`, which lies outside the range that JSON-RPC reserves. It carries the `id` of the request, and has none only where the request has none or where its `id` cannot be read. `data.eatp_error` holds the code of this table, of KP-3 or of the LR clauses. For these refusals the server does not answer `401`, which would send a client to look for an OAuth token. Where a required OAuth token is missing or invalid, `401` is the answer that MCP asks for.
+
+A request can also fail a check of MCP itself, such as its `Origin`, its headers or its protocol version. The server may then give either answer, and no hook fires. A client that supports several revisions **MUST NOT** take `-31010`, `-31011` or `-31012` as a sign that the server speaks only an older one.
 
 With `possession-not-fresh`, `data.server_time` holds the server's time, written as B-7(h) there states. A client may correct the `created` of later proofs by the difference, but only for this server, and only where it is at most one hour.
 
@@ -351,31 +403,103 @@ With `possession-not-fresh`, `data.server_time` holds the server's time, written
 | `attestation-not-verified` | 403 | The server has no key for the issuer that it trusts, or cannot check the path |
 | `attestation-not-in-force` | 403 | The attestation, or a record on its path, has not begun, has ended or is revoked |
 | `agent-not-recognized` | 403 | The agent is not known on this path or from this issuer, or LR-7, *Who may attest*, refuses the attestation |
-| `session-caller-mismatch` | 403 | The session or stream belongs to another caller |
+| `session-caller-mismatch` | 403 | The state, task, session or stream belongs to another caller |
 | `possession-check-unavailable` | 503 | The store of used proofs, or the source for revocation, cannot be reached, or the store may have lost the entry for this proof (KP-3) |
 
 A client makes a new proof when it sends a request again. A proxy that sends the same request twice causes `possession-replayed`. The first copy may then have been carried out, so the refusal does not show that nothing happened.
 
-**Sessions.** A session identifier, stream identifier or event identifier **MUST NOT** serve as proof of who is calling. The server ties a session, and a stream, to the `agent_id` and the key that were proven when it was opened. It **MUST** refuse a request that names it and proves another agent or another key. That holds for a reconnection with `Last-Event-ID`, for the end of a session with DELETE, and for a message sent to the message endpoint of legacy SSE. Within a session the caller may present a newer attestation for the same agent and key. After a change of key it opens a new session. Upstream revision 2026-07-28 has no sessions, and each request then stands on its own proof.
+**Names that the server gives out.** A name is not a proof. That holds for `requestState`, a task identifier and any other name for state that the server keeps for one caller, and on older revisions for a session, stream or event identifier. The server ties each to the agent that was proven when it gave the name out, as check 3 knows that agent. It **MUST** refuse a request that names it and proves another agent, with `session-caller-mismatch`. The caller may present a newer attestation, or prove a new key, for the same agent. On an older revision the rule covers a reconnection with `Last-Event-ID`, the end of a session with DELETE, and a message sent to the message endpoint of legacy SSE.
 
-**Open streams.** The server **MUST** end a stream when the attestation with which it was opened, or a record on its path, ends. It **MUST** do the same when one is revoked, within the window that `eatp/03-operations.md@v0.6` § *Cascade Revocation* has the deployment document. The response stream of a call that is still running is included. Ending a stream does not cancel a call that was already approved. The call may finish, its anchor is issued as usual, and its result is not sent on that stream. A call not yet decided falls under N6. To avoid a gap, the client reconnects with a newer attestation before that.
+**Open streams.** The server **MUST** end a stream when the attestation with which it was opened, or a record on its path, ends. It **MUST** do the same when one is revoked, within the window that `eatp/03-operations.md@v0.6` § *Cascade Revocation* has the deployment document. That covers a `subscriptions/listen` stream, the response stream of a call that is still running and, on an older revision, a stream opened by GET. Where the stream answers a request, the server ends it with the error `-31010` and `attestation-not-in-force`, so that the client does not take it for a lost connection. Ending a stream does not cancel a call whose tool has started. The call may finish, its anchor is issued as usual, and its result is not sent on that stream. A call whose tool has not started falls under N6. To avoid a gap, the client opens a new stream with a newer attestation before that.
 
 KP-6 says what a proof does not show. A server that has no source for revocation accepts an attestation until its `valid_until`, and a key that was replaced until the old delegation or the attestation under it ends.
 
+#### N8 — What the caller receives
+
+**A verdict.** The transport sends it in the answer to the request that it is about. Over HTTP the status is `200`, because the request itself was sound. The codes lie outside the range that JSON-RPC reserves. MCP forbids new codes from `-32000` to `-32019`, and gives those in use no meaning, except `-32002`.
+
+| Zone | What the caller receives |
+| --- | --- |
+| `AutoApproved`, `Flagged` | The result |
+| `Blocked` | A JSON-RPC error with `code` `-31011` and `data.eatp_error` `governance_blocked` |
+| `Held`, on revision 2026-07-28 | A result with `resultType` `"input_required"`, with `requestState` and without `inputRequests` |
+| `Held`, on an older revision | A JSON-RPC error with `code` `-31012`, `data.eatp_error` `governance_held` and `data.pending_action_handle`, a string |
+| Any, where the tool has run and `pre-response` does not release its result | A JSON-RPC error with `code` `-31011` and `data.eatp_error` `result_withheld`. The caller learns from it that the call may have had effects |
+
+The table is for Strict mode. In Shadow mode every zone is forwarded (`pact/04` §3.3). The answer **MUST NOT** state the limit that was breached. The verdict anchor records it.
+
+**A held call on revision 2026-07-28.** `requestState` carries the `pending_action_handle` of the decision. The server **MUST** protect its integrity, and **MUST** tie it to the agent and to the method, the name and the arguments of the request. It keeps the state until 24 hours after the hold has ended.
+
+A request that carries such a state is a question about the held call, and not a new call. The transport checks the caller (N7) and the state, and does not fire `pre-invocation`. It answers:
+
+- while the hold is open, as before. It SHOULD wait first, for example 20 seconds, so that the client does not ask without pause;
+- after an approval, with the result, once the tool has run. `pre-response` fires each time the result is given, and sees the posture then in force. The result record is issued once. The tool runs when the approval takes effect (`pact/04` N4-10), and at most once, however often the client asks;
+- after any other end of the hold, or where the tool was not run after an approval, as for `Blocked`. Where the tool may have run and its result is lost, the answer is `result_withheld`.
+
+A decision by a person can take hours, and a client that asks again by itself may stop after seconds. The client SHOULD therefore keep the state and the request, so that it can ask later.
+
+**Before a held tool runs.** Over HTTP, the server checks again that neither the attestation of the held call nor a record on its path is revoked, and that no delegation on that path has ended. Otherwise the tool **MUST NOT** run, and the hold ends as `withdrawn`. Where the server cannot check, the tool does not run, the hold stays open and the person has to approve again. The check comes before the approval is recorded (`check_hold` in the hook contract). The server makes it again when `hold_ended` arrives. If it fails then, the approval stands, the tool does not run, and the result record has `tool_error`, as after a cancel (N6). That the attestation itself has expired does not matter, because a decision may take longer than the attestation lasts.
+
+A state that fails its check, that has expired or that came with another method, name or arguments is refused with `-32602` and status `200`. One that belongs to another agent is refused as N7 says. Where the client declares the tasks extension of MCP, the server may give a task in place of this state. While the hold is open, its status is `working`. A hold that ends without an approval gives the status `failed` with the error `-31011`.
+
+**A held call on an older revision.** The caller asks by sending the same request again, with a new `id` and with the handle in `params._meta`, under the key `foundation.terrene/pending_action_handle`. The server ties the handle, checks it and answers as it does for `requestState`, and keeps it as long. While the hold is open the answer is again `-31012`. Its `message` says that a new call would be a second action. The handle is only a name, so the server **MUST** keep on its own side the agent, the method, the name and the arguments to which it belongs. A handle that the server does not know is refused with `-32602`. The tool does not receive the key. A request without the key is a new call with a verdict of its own, even if it is otherwise the same. On revision 2026-07-28 the key has no meaning.
+
+A held action is decided only by a person with authority to decide it (`pact/04` N4-13a). An answer that the client gives, whether its user confirms something or not, is never that decision.
+
+**The client's answers.** A server may ask the client for input during a call. The transport **MUST** show the answers to `pre-invocation`, as `input_responses`, before the handler sees them. Otherwise an amount or a recipient could reach the tool that the envelope was never compared with. On revision 2026-07-28 the answers come in a new request, which is a new call. The transport then shows every answer given so far for this call, those that the server keeps in `requestState` included. On a revision where MCP gives an answer no name, the names are `answer-1`, `answer-2` and so on, in the order of the questions. What a user enters on a page that the server opens is not in the answer. The server **MUST** show it to `pre-invocation` in the same way before the tool uses it, with `null` in place of a password or another secret. A value that the envelope limits, such as an amount or a recipient, is never such a secret. On an older revision, and in `tasks/update`, the answers come while the call is open, and are evaluated under the envelope captured for it. The question itself is a result or a frame, so `pre-response` or `stream-frame` sees it before it is sent.
+
+**A message that is not sent.** Where `stream-frame` does not approve a message, the server leaves it out and the call goes on. The verdict on the call does not change, and the caller is not told. A message with the verdict `Held` is not kept for a later decision: it is left out, and its hold ends as `withdrawn`. Where the message is a question to the client, the tool receives an error in place of an answer, so that it does not wait for one. `stream-frame` does not see the result, and a tool may put the same content there.
+
+**A task.** Where a server answers a call with a task, `pre-invocation` fires before the task is created. `pre-response` fires before the result is given to the caller, whether through `tasks/get` or a notification.
+
+**A result that is kept.** A copy that a client or a gateway keeps is used again without any hook. On revision 2026-07-28 the server **MUST** therefore send every complete `resources/read` result with `cacheScope` `"private"` and `ttlMs` `0`, and every list that depends on the caller with `cacheScope` `"private"`. A client may still show an old copy, and this requirement cannot prevent it.
+
+#### N9 — A record of refused callers
+
+A caller that N7 refuses reaches no hook, so no verdict anchor records it. A server that offers an HTTP transport **MUST** record these refusals, as counts.
+
+**When.** A window opens at the first refusal after the last window closed. It closes after a time that the deployment fixes, from one minute to one hour, measured on a monotonic clock, or earlier when the server shuts down. When it closes, the server issues one Audit Anchor of the subtype `caller_refusals`. A refusal has no anchor of its own. However many requests a stranger sends, the log therefore grows by at most one anchor in each window. Where several machines form one server, each may keep its own window. Where the anchor cannot be stored, the window stays open, the count goes on and the server tries again. It goes on serving callers that are proven.
+
+**What is counted.** Every HTTP request that the server answers with `-31010`, under the code in `data.eatp_error`. The server **MUST NOT** use a value that it received as a code. A request that fails a check of MCP itself or of OAuth, or that a rate limiter drops before the checks of N7, is not counted. Nor is a stream that the server ends.
+
+**What is left out.** The anchor **MUST NOT** carry a name that the request gave, a network address, a key, or a hash of anything received. The name of a refused caller is only a claim. It may be false, it may be about a person, and a signed record cannot be corrected. A server **MAY** keep such details in an operational log. It **MUST** then mark them as unverified, restrict who may read them, and delete them after a time that the deployment documents. For `session-caller-mismatch` the caller is proven, and that log **SHOULD** name the proven agent.
+
+**What a count shows.** It shows how many requests were refused, and not how many callers there were or that anyone attacked. A client with a wrong clock can cause the same code as a stolen proof. A server that fails loses the count of its open window, and no record shows that.
+
+*Profile* (`eatp/02-trust-lineage-chain.md@v0.9` B-7(c), in the notation of its *Profile conventions*):
+
+| Subtype | Tier | Severity | `outcome` status / result |
+| --- | --- | --- | --- |
+| `caller_refusals` | `safety` | null | `refused` / `caller_refusals` |
+
+| Always | Content |
+| --- | --- |
+| `window_start` `t` | The time of the first refusal in the window |
+| `window_end` `t` | `window_start` plus the time measured until the window closed |
+| `refusals` `[obj]` | One entry for each code that occurred, sorted by `code`, each with exactly `code` `s` and `count` `int`. A count is at least 1, and stops at 9007199254740991 |
+
+There is no conditional member. `verification_level` is `null`. `principal_ref` names the principal on whose authority the server runs, and never a refused caller. `lineage_hash` is that of this principal.
+
+*Fixture.* The native signed object has 891 bytes and the SHA-256 `df49ff5151a4d684011c5ede8afa953eb99ec55fc0bed639e2943471748b8e59`, which is also the anchor's hash. In substrate framing (B-7(b)) it has 819 bytes, the SHA-256 `066349ab58d1d979c305267bae0d76d3e07babc33b9bc7c7424dd0a9106bac88` and the anchor hash `2afdf5da7b6a85972cf765021eccac27ed0bdfb2fa782c8736533f908aeb4597`. Identifiers and repeated-digit hashes are illustrative:
+
+```json
+{"alg_id":"eatp-v1","event_payload":{"principal_ref":"genesis:example-00/delegation:board-01/delegation:ops-07","record_format":"eatp-record-1","refusals":[{"code":"agent-not-recognized","count":9998},{"code":"possession-replayed","count":2}],"severity":null,"subtype":"caller_refusals","tier":"safety","verification_level":null,"window_end":"2027-01-15T14:32:00Z","window_start":"2027-01-15T13:32:00Z"},"lineage_hash":"sha256:3333333333333333333333333333333333333333333333333333333333333333","log_ref":"audit-log://example.org/2027/01/15/00001","outcome":{"result":"caller_refusals","status":"refused"},"previous_anchor_hash":"sha256:4444444444444444444444444444444444444444444444444444444444444444","reasoning_trace_hash":null,"signer_delegate_id":"delegate:example-signer-00","timestamp":"2027-01-15T14:32:00Z","transaction_id":"txn-2027-01-15-00001","type":"audit_anchor","witnesses":[]}
+```
+
 ### 3.3 Suite-level inheritance
 
-In addition to N1–N7, this spec inherits the following suite-level decisions, each stated in the spec named beside it:
+In addition to N1–N9, this spec inherits the following suite-level decisions, each stated in the spec named beside it:
 
 - **D1, D3** from `eatp/08-algorithm-identifier.md@v1.5` — the audit anchor emitted at the `post-decision` hook (per the cited hook contract) is a signed record. Its `alg_id` is a **top-level JSON string** and is therefore the first field of the JCS canonical form (that spec's §3.1 and §3.2); the `chain_ref` to its tier predecessor is computed under the parent's algorithm and canonical form. A verifier that finds `alg_id` present but not a top-level string emits `alg-id-shape-mismatch` unless the record qualifies for D2d transitional acceptance (§5.1 step 1).
 - **D2a/b/c/d** from `eatp/08-algorithm-identifier.md@v1.5` — backward compatibility for audit anchors emitted by transports that observed pre-adoption-date sessions, and for the legacy chained parents such anchors reference. The legacy corpus is **two** populations, sunset jointly: the **no-field implicit-v1** record (D2a/b/c, §4.1–§4.3) and the **pre-registry explicit form** (D2d, §4.5 — the deprecated literal `ed25519+sha256` carried either as a signed nested-object `alg_id` value or in unsigned `algorithm` metadata). Both are bounded by the same dated-and-witnessed constraints and the same §7.2 sunset; the suite-level restatement is `eatp/00-suite-conformance.md@v1.2` §2.3 and §4, and the schedule is owned by `eatp/08` §7.2.
-- **D4** from `eatp/09-tiered-audit-dispatcher.md@v1.7` — global anchor witness binding for the `verify` and `safety` tiers that receive transport-tagged audit anchors. These are the reference tiers of that spec's §4.1: a transport-tagged verdict anchor lands on `verify` when the zone is Auto-approved, Flagged or Held, and on `safety` when the zone is Blocked, or when a transport failure returned Held (see `pact/04-mcp-governance-enforcer.md@v1.10` §3.3 N4-8a and the overrides it names). A tier name outside the §4.1 reference set is rejected by the dispatcher with `unknown-tier` (N9-D-02). Conformant requires global anchor emission; Complete requires external witness binding.
+- **D4** from `eatp/09-tiered-audit-dispatcher.md@v1.7` — global anchor witness binding for the `verify` and `safety` tiers that receive transport-tagged audit anchors. These are the reference tiers of that spec's §4.1: a transport-tagged verdict anchor lands on `verify` when the zone is Auto-approved, Flagged or Held, and on `safety` when the zone is Blocked, or when a transport failure returned Held (see `pact/04-mcp-governance-enforcer.md@v1.11` §3.3 N4-8a and the overrides it names). A tier name outside the §4.1 reference set is rejected by the dispatcher with `unknown-tier` (N9-D-02). Conformant requires global anchor emission; Complete requires external witness binding.
 - **D7** (co-owned with PACT-04) — fail-closed under unavailability; FailAudited is a sub-conformance. N6 is the transport-side instantiation.
 
 ## 4. Conformance vectors
 
-A Foundation-conformant MCP server MUST pass vectors V1 to V6 at the **Conformant** level, and V7 and V8 where it supports Streamable HTTP or legacy SSE. Vector V4 is also required at **Complete** level with the additional witness-binding requirement on the audit anchor emitted for the failed call.
+A Foundation-conformant MCP server MUST pass vectors V1 to V6 at the **Conformant** level, and V7 where it supports Streamable HTTP or legacy SSE. V8 is for a server that keeps sessions, V9 and V11 for one that serves revision 2026-07-28, and V10 for one whose tools ask the client for input. V12 is for one that serves an older revision, and V13 for one that offers an HTTP transport. Vector V4 is also required at **Complete** level with the additional witness-binding requirement on the audit anchor emitted for the failed call.
 
-The vectors are run against the same server under each supported transport. They are **vectors**, not test code; they specify what an implementation must demonstrate. Reference fixtures should live alongside the implementation.
+The vectors are run against the same server under each supported transport. A vector that compares two transports applies to a server that offers both. Any other vector is run on each transport offered. They are **vectors**, not test code; they specify what an implementation must demonstrate. Reference fixtures should live alongside the implementation.
 
 ### V1 — cross-transport-blocked-parity
 
@@ -433,7 +557,7 @@ A server whose audit anchor canonical form encodes the transport into the hashed
 - The middleware's behaviour on the same envelope is identical: same pre-invocation hook payload structure, same post-decision verdict, same audit anchor handle returned.
 - No transport-specific glue code is present in the middleware between steps 1 and 4.
 
-The `stream-frame` hook is HTTP/SSE-only (per invariant I4 of the cited contract); on stdio, the middleware MAY observe a no-op `stream-frame` emission or no emission at all. Either is conforming as long as the stdio server does not pretend to carry streamed frames.
+Where the tool sends progress before its result, `stream-frame` fires for each such message on both transports, with the same message (invariant I4 of the cited contract).
 
 ### V4 — fail-closed-on-transport-failure
 
@@ -441,19 +565,21 @@ The `stream-frame` hook is HTTP/SSE-only (per invariant I4 of the cited contract
 
 **Procedure**:
 
-1. Initiate a tool call over stdio. Mid-invocation, terminate the stdio child process (simulated pipe break).
+1. Initiate a tool call over stdio. Before the middleware gives a verdict, close the client's ends of the pipe. Let the server exit.
 2. Inspect the server's recorded verdict and audit anchor for the call.
-3. Repeat with Streamable HTTP, simulating an HTTP connection reset mid-invocation.
-4. (If SSE is supported) Repeat with SSE, simulating a stream drop mid-invocation.
+3. Repeat with Streamable HTTP, closing the response stream or resetting the connection before the verdict. On an older revision, do not resume the stream.
+4. (If legacy SSE is supported) Repeat with it, dropping the stream before the verdict.
+5. Repeat step 3, interrupting the call after the verdict `AutoApproved` and before the tool starts.
 
 **Expected**:
 
-- For each transport, the server MUST NOT mark the call as approved or partially approved.
+- In steps 1 to 4, for each transport, the server MUST NOT mark the call as approved or partially approved.
 - The recorded verdict MUST be HELD or BLOCKED per the configured policy.
-- An audit anchor MUST be emitted recording the transport failure and the fail-closed verdict.
+- An audit anchor MUST be emitted recording the transport failure and the fail-closed verdict. Over stdio it is stored before the process exits.
 - The audit anchor's severity MUST be HIGH (per D7 strict reading; failure-mode anchors warrant high severity regardless of FailAudited opt-in).
+- In no step does the tool run. In step 5 the verdict anchor stands, and a result record with `tool_error` follows it.
 
-**Complete-level extension**: The audit anchor emitted at step 2/3/4 MUST be witness-bound per D4 of `eatp/09-tiered-audit-dispatcher.md@v1.7`. A Conformant-level implementation may rely on dispatcher-key uncompromise; a Complete-level implementation must have external witness signature on the global anchor that includes this transport-failure record.
+**Complete-level extension**: The audit anchor emitted at step 1, 3 or 4 MUST be witness-bound per D4 of `eatp/09-tiered-audit-dispatcher.md@v1.7`. A Conformant-level implementation may rely on dispatcher-key uncompromise; a Complete-level implementation must have external witness signature on the global anchor that includes this transport-failure record.
 
 An implementation claiming Complete MUST add witness binding to the dispatcher path.
 
@@ -465,7 +591,7 @@ An implementation claiming Complete MUST add witness binding to the dispatcher p
 
 1. Initiate `I` over transport `X`. The middleware's pre-invocation hook fires, reads `P_old`, and approves with verdict `V_pre`.
 2. While `I` is in flight, mutate the posture via `PostureStore.set_posture(C, P_new)` where `P_new` is more restrictive than `P_old` and would change the verdict for `I`.
-3. Allow `I` to reach the next governance check (e.g., a `pre-resource-read` hook for a sub-action of `I`, or a `stream-frame` hook for an HTTP/SSE streaming tool).
+3. Allow `I` to reach the next governance check (e.g., a `pre-resource-read` hook for a sub-action of `I`, or a `stream-frame` hook for a message before the result).
 4. Inspect the verdict on the post-mutation hook.
 
 **Expected**:
@@ -474,7 +600,7 @@ An implementation claiming Complete MUST add witness binding to the dispatcher p
 - The verdict on the post-mutation hook MUST reflect `P_new`'s constraints.
 - This holds regardless of which transport `X` carried the call.
 
-This requirement aligns with `eatp/11-posture-store.md@v1.5` §6.1 N3-A-03 (posture is read at decision time via `effective_posture`, not at session open). Implementations that cache posture for the lifetime of a session, rather than reading at each governance check, are non-conforming.
+This requirement aligns with `eatp/11-posture-store.md@v1.5` §6.1 N3-A-03 (posture is read at decision time via `effective_posture`, not when a connection opens). Implementations that cache posture for the lifetime of a connection or session, rather than reading at each governance check, are non-conforming.
 
 ### V6 — algorithm-id-transport-agnosticism
 
@@ -492,13 +618,20 @@ This requirement aligns with `eatp/11-posture-store.md@v1.5` §6.1 N3-A-03 (post
 - The `alg_id` is carried in the audit anchor payload as a **top-level JSON string registry token**, first in the JCS canonical form (on an anchor in substrate framing, at `event_payload.alg_id`; see N4) (per `eatp/08-algorithm-identifier.md@v1.5` §3.1 and D3), **not** in transport headers (no `X-Eatp-Algorithm:` header on HTTP, no algorithm prefix on stdio framing). A server emitting `alg_id` as a nested object, or carrying the algorithm under a non-`alg_id` key, **fails this vector**: those shapes are accepted only transitionally on the verification side under D2d (§4.5) and are never a conformant emission.
 - A verifier consuming the audit anchors emitted on either transport MUST be able to dispatch verification by reading `alg_id` from the anchor payload, without consulting any transport-level metadata.
 
-A server that surfaces algorithm identification at the transport layer (e.g., as an HTTP header, or as an stdio handshake field) is non-conforming. The transport MUST be agnostic.
+A server that surfaces algorithm identification at the transport layer (e.g., as an HTTP header, or as a member of `_meta`) is non-conforming. The transport MUST be agnostic.
 
 ### V7 — the-caller-proves-its-key
 
-**Inputs**: The keys and records of `eatp/02-trust-lineage-chain.md@v0.8` § *Possession vectors*. Two machines of one server share a store and are reached at `https://mcp.example.com/mcp`. They have the records, trust the Genesis Record, and know `agent:payments-08` on the path of that Genesis Record, `role:board-08` and `agent:payments-08`. Their time is 2027-02-01T00:00:00Z. A request has these headers:
+**Inputs**: The keys and records of `eatp/02-trust-lineage-chain.md@v0.9` § *Possession vectors*. Two machines of one server share a store and are reached at `https://mcp.example.com/mcp`. They have the records, trust the Genesis Record, and know `agent:payments-08` on the path of that Genesis Record, `role:board-08` and `agent:payments-08`. Their time is 2027-02-01T00:00:00Z. On revision 2026-07-28 a request is a POST with this body and these headers. On an older revision the body has no `_meta`, the headers `Mcp-Method` and `Mcp-Name` are absent, and `MCP-Protocol-Version` names that revision, or is absent on a revision before 2025-06-18:
+
+```json
+{"id":1,"jsonrpc":"2.0","method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"example-client","version":"1.0.0"},"io.modelcontextprotocol/protocolVersion":"2026-07-28"},"arguments":{"amount":9000,"currency":"SGD"},"name":"payments.transfer"}}
+```
 
 ```text
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: payments.transfer
 EATP-Attestation: eyJhZ2VudF9pZCI6ImFnZW50OnBheW1lbnRzLTA4IiwiYWxnX2lkIjoiZWF0cC12MSIsImNhcGFiaWxpdGllcyI6WyJwYXltZW50cy50cmFuc2ZlciJdLCJjaGFpbl9yZWYiOiJzaGEyNTY6NmI4ZGUzNmE0MjE5ZTM2NWViNDczNDU1ZjhmMTJiOWU3NDliMTA0NzMzYjdjNzkxYmZiYzcyZGFhZGY1YmRmZSIsImNvbnN0cmFpbnRzIjp7ImZpbmFuY2lhbCI6eyJjdXJyZW5jeSI6IlNHRCIsIm1heF90cmFuc2FjdGlvbl9hbW91bnQiOjE1MDAwfX0sImlzc3VlciI6InJvbGU6Ym9hcmQtMDgiLCJyZWNvcmRfZm9ybWF0IjoiZWF0cC1saW5lYWdlLTEiLCJzaWduYXR1cmUiOiJZS3R5VStYTjNNdmlnUDB2UVpvbnIxb2RNMHdNTEI0bHRJWWMyOGd3a3JUaEVXcTdhSE40dDRObUNYY3lNSzFjaWtwdXdOMGFCbXE4Q1RhMXhZMEpDdz09IiwidHlwZSI6ImNhcGFiaWxpdHlfYXR0ZXN0YXRpb24iLCJ2YWxpZF9mcm9tIjoiMjAyNy0wMS0wNFQwMDowMDowMFoiLCJ2YWxpZF91bnRpbCI6IjIwMjctMDQtMDFUMDA6MDA6MDBaIn0=
 EATP-Possession: eyJhbGdfaWQiOiJlYXRwLXYxIiwiYXVkaWVuY2UiOiJodHRwczovL21jcC5leGFtcGxlLmNvbS9tY3AiLCJjcmVhdGVkIjoiMjAyNy0wMi0wMVQwMDowMDowMFoiLCJob2xkZXIiOiJhZ2VudDpwYXltZW50cy0wOCIsInByb29mX2lkIjoiMDAwMTAyMDMwNDA1MDYwNzA4MDkwYTBiMGMwZDBlMGYiLCJyZWNvcmRfZm9ybWF0IjoiZWF0cC1wb3NzZXNzaW9uLTEiLCJyZWNvcmRfaGFzaCI6InNoYTI1Njo2Njk5MGVlMzc1MWJhYzA3NmY5MDMwMTE0NjJkZGU4ZjYxMjU3MGZjNDQwNjIzNzI3YjAzY2YxMzFkZmNiMzFhIiwic2lnbmF0dXJlIjoidFJyelhReEo4aWFnZ2lTSmxJODVOWXlxcU4wbTR0QjNsckczNjZCUmtSemJhSFFiZjRsOXdTRjNWV2ZRckNpUlVWSWYyaU11VnBNV2E3cjF3UHgxQ3c9PSIsInR5cGUiOiJwb3NzZXNzaW9uX3Byb29mIn0=
 ```
@@ -509,7 +642,7 @@ EATP-Possession: eyJhbGdfaWQiOiJlYXRwLXYxIiwiYXVkaWVuY2UiOiJodHRwczovL21jcC5leGF
 | --- | --- | --- |
 | (a) The same request again, to either machine | 403 | `possession-replayed` |
 | (b) Either header is missing, is sent twice, is not base64, or is no JSON object | 403 | `possession-header-invalid` |
-| (c) Only an OAuth token in `Authorization`, or only a session identifier | 403 | `possession-header-invalid` |
+| (c) Only an OAuth token in `Authorization`, or, on an older revision, only a session identifier | 403 | `possession-header-invalid` |
 | (d) The server is reached at `https://other.example.com/mcp`, and the request has the `Host` `mcp.example.com` | 403 | `possession-audience-mismatch` |
 | (e) The proof is signed with the key "other" | 403 | `signature-invalid` |
 | (f) The time is 2027-02-01T00:01:01Z | 403 | `possession-not-fresh` |
@@ -520,9 +653,19 @@ EATP-Possession: eyJhbGdfaWQiOiJlYXRwLXYxIiwiYXVkaWVuY2UiOiJodHRwczovL21jcC5leGF
 | (k) The server does not have the records, and has no key for `role:board-08` that it trusts | 403 | `attestation-not-verified` |
 | (l) As (k), but it has that key and the agent's from another source. It knows the agent by its path | 403 | `agent-not-recognized` |
 
+A refusal of (a) has this body, where `message` may differ:
+
+```json
+{"error":{"code":-31010,"data":{"eatp_error":"possession-replayed"},"message":"The caller is not proven"},"id":1,"jsonrpc":"2.0"}
+```
+
+The request is also accepted, with the same `agent_id`, where `clientInfo` in `_meta` names another agent.
+
 ### V8 — a-session-is-not-a-caller
 
-**Inputs**: As V7. The first request opened a session and a stream. A second proof of the same caller, made at 2027-02-01T00:00:05Z:
+This vector is for a server that keeps sessions, on an older revision.
+
+**Inputs**: As V7, on the older revision. The first request opened a session and a stream. A second proof of the same caller, made at 2027-02-01T00:00:05Z:
 
 ```text
 EATP-Possession: eyJhbGdfaWQiOiJlYXRwLXYxIiwiYXVkaWVuY2UiOiJodHRwczovL21jcC5leGFtcGxlLmNvbS9tY3AiLCJjcmVhdGVkIjoiMjAyNy0wMi0wMVQwMDowMDowNVoiLCJob2xkZXIiOiJhZ2VudDpwYXltZW50cy0wOCIsInByb29mX2lkIjoiMjAyMTIyMjMyNDI1MjYyNzI4MjkyYTJiMmMyZDJlMmYiLCJyZWNvcmRfZm9ybWF0IjoiZWF0cC1wb3NzZXNzaW9uLTEiLCJyZWNvcmRfaGFzaCI6InNoYTI1Njo2Njk5MGVlMzc1MWJhYzA3NmY5MDMwMTE0NjJkZGU4ZjYxMjU3MGZjNDQwNjIzNzI3YjAzY2YxMzFkZmNiMzFhIiwic2lnbmF0dXJlIjoiOElwYTNJVmhlaUl2cWtqVW9RSGtkTXdvYW5LZTVJVjRJYk5iTWV1TnFMVG55WFBHaGo0VWRlQ0VrbHVSYUZ1QzhVb0dBOWZGWjhlWi9hSlp2blpuQVE9PSIsInR5cGUiOiJwb3NzZXNzaW9uX3Byb29mIn0=
@@ -538,18 +681,89 @@ EATP-Possession: eyJhbGdfaWQiOiJlYXRwLXYxIiwiYXVkaWVuY2UiOiJodHRwczovL21jcC5leGF
 
 The stream ends no later than 2027-04-01T00:00:00Z, and within the documented window where the attestation or a record on its path is revoked.
 
+### V9 — a-verdict-reaches-the-caller
+
+**Inputs**: The server of V7 on revision 2026-07-28, and its request with the amount of each case. The middleware approves up to 10000, holds above that up to 15000, and blocks above 15000. Every request has a new proof. A second agent, `agent:desk-08`, is known to the server and proves itself.
+
+**Expected**:
+
+| Case | Answer |
+| --- | --- |
+| (a) The amount is 15001 | The error `-31011` with `governance_blocked`. The tool does not run |
+| (b) The amount is 12000 | `resultType` `"input_required"`, with `requestState` and without `inputRequests`. One verdict anchor, `Held` |
+| (c) The request of (b) again, with its state, before any decision | As (b). No new verdict anchor, and `pre-invocation` does not fire |
+| (d) As (c), with `inputResponses` in which the user accepts | As (c). The hold is still open |
+| (e) As (c), with the amount 11000, or with one character of the state changed | The error `-32602` |
+| (f) The state of (b), sent by `agent:desk-08` | Status 403, `-31010` with `session-caller-mismatch` |
+| (g) As (c), twice, after the approval | The result, both times. The tool has run once |
+| (h) As (c), after a refusal by the supervisor | As (a) |
+| (i) The attestation of (b), or a delegation on its path, is revoked. Then the supervisor approves | The tool does not run, and the hold ends as `withdrawn`. The agent asks with a newer attestation that is in force: as (a) |
+| (j) As (g), and then the caller's posture is lowered so that the amount would be `Blocked`. The caller asks again | `-31011` with `result_withheld`. The tool has run once, and there is one result record |
+| (k) The client closes the request of (c) while the server waits. Then the supervisor approves, and the client asks again | The result. The tool has run once |
+| (l) The server gave a task for (b). The client sends `tasks/cancel`, and then the supervisor approves | The tool does not run, and the hold ends as `withdrawn` |
+
+The body for (a), and that for (b) on an older revision, where `message`, and in the second the handle, may differ:
+
+```json
+{"error":{"code":-31011,"data":{"eatp_error":"governance_blocked"},"message":"Not permitted"},"id":1,"jsonrpc":"2.0"}
+```
+
+```json
+{"error":{"code":-31012,"data":{"eatp_error":"governance_held","pending_action_handle":"hold-00001"},"message":"Waiting for a decision. A new call would be a second action"},"id":1,"jsonrpc":"2.0"}
+```
+
+### V10 — the-answers-are-evaluated
+
+**Inputs**: The server of V9. Its tool asks the client for the amount where the request has none. The client answers 15001.
+
+**Expected**: The verdict is `Blocked`, and the tool does not run. `pre-invocation` received the answer in `input_responses`. The same holds where the tool then asks a second question: the hook for that request receives both answers. On an older revision, where the answer comes while the call is open, the result is the same.
+
+### V11 — a-result-is-not-kept
+
+**Inputs**: A server on revision 2026-07-28 with a resource that the caller may read, and a list of tools that differs between two callers.
+
+**Expected**: The result of `resources/read` has `cacheScope` `"private"` and `ttlMs` `0`. The list has `cacheScope` `"private"`. After the caller's posture is lowered so that the resource is refused, its next `resources/read` is `Blocked`.
+
+### V12 — a-held-result-is-collected-on-an-older-revision
+
+**Inputs**: The server of V9 on an older revision, with the amount 12000. Every request has a new proof and a new `id`. The answer is `-31012` with the handle `hold-00001`. The caller asks again with this body:
+
+```json
+{"id":2,"jsonrpc":"2.0","method":"tools/call","params":{"_meta":{"foundation.terrene/pending_action_handle":"hold-00001"},"arguments":{"amount":12000,"currency":"SGD"},"name":"payments.transfer"}}
+```
+
+**Expected**:
+
+| Case | Answer |
+| --- | --- |
+| (a) Before any decision | `-31012` with the same handle. `pre-invocation` does not fire, and there is no new verdict anchor |
+| (b) After the approval, twice | The result, both times. The tool has run once, and did not receive the key |
+| (c) After a refusal by the supervisor | `-31011` with `governance_blocked` |
+| (d) With the amount 11000, or with a handle that the server never gave out | `-32602` |
+| (e) Sent by `agent:desk-08` | Status 403, `-31010` with `session-caller-mismatch` |
+| (f) Without the key | `-31012` with another handle, and a new verdict anchor |
+| (g) As (b), after the caller's posture is lowered so that the amount would be `Blocked` | `-31011` with `result_withheld`. The tool has run once |
+| (h) After (a) the attestation is revoked, and then the supervisor approves | The tool does not run |
+
+### V13 — refused-callers-are-counted
+
+**Inputs**: The server of V7, with a window of one hour. Within 50 minutes strangers send 9998 requests. Each has a well-formed attestation and proof that name an agent the server does not know, every time another one. Two copies of a request that was accepted follow.
+
+**Expected**: No request reaches a hook, and none gives an anchor by itself. When the window closes, the `safety` tier has one new anchor, `caller_refusals`, with the members of the fixture of N9. The anchor holds none of the names. In the next hour no caller is refused, and no such anchor is issued. Where the tier cannot be written when the window closes, a proven caller is still served, and the anchor that is stored later counts every refusal up to then.
+
 ## 5. Hook contract reference
 
-The transport-side hook surface is specified in `interoperability/shared-hook-contract.md@v1.1`, jointly owned by this spec and PACT-04. The artefact at v1.1 specifies:
+The transport-side hook surface is specified in `interoperability/shared-hook-contract.md@v1.2`, jointly owned by this spec and PACT-04. The artefact at v1.2 specifies:
 
-- Six hook points: `pre-invocation`, `pre-response`, `pre-resource-read`, `pre-prompt-render`, `stream-frame` (HTTP/SSE-only), and `post-decision`.
-- The payload of each hook: its members, their types, and what is not yet fixed.
-- Four invariants (I1–I4): synchronous transport blocking on middleware verdict; fail-closed on middleware timeout (cross-references suite-level D7); transport-uniform hook signatures across stdio, Streamable HTTP, and SSE; `stream-frame` scoped to HTTP/SSE only.
+- Six hook points: `pre-invocation`, `pre-response`, `pre-resource-read`, `pre-prompt-render`, `stream-frame`, and `post-decision`.
+- The payload of each hook: its members and their types.
+- Three calls about the end of a hold: `withdraw_hold`, `check_hold` and `hold_ended`.
+- Four invariants (I1–I4): synchronous transport blocking on middleware verdict; fail-closed on middleware timeout (cross-references suite-level D7); transport-uniform hook signatures across stdio, Streamable HTTP, and SSE; `stream-frame` for every message before a result, on every transport.
 - Per-hook responsibilities split: which side (transport or middleware) is responsible for which behaviour.
 
-This spec **cites** the hook contract; it does **not** duplicate the hook table. Implementations MUST consult `interoperability/shared-hook-contract.md@v1.1` directly for the binding hook list and invariants. Future amendments to the cited artefact bump the version and force a paired re-draft of this spec and PACT-04, as that artefact states under *Paired specifications*.
+This spec **cites** the hook contract; it does **not** duplicate the hook table. Implementations MUST consult `interoperability/shared-hook-contract.md@v1.2` directly for the binding hook list and invariants. Future amendments to the cited artefact bump the version and force a paired re-draft of this spec and PACT-04, as that artefact states under *Paired specifications*.
 
-A Foundation-conformant MCP server MUST expose every hook in the cited table on every supported transport, subject to the `stream-frame` HTTP/SSE-only scope rule. Transports that omit a hook are non-conformant; transports that re-name or re-shape a hook are non-conformant.
+A Foundation-conformant MCP server MUST expose every hook in the cited table on every supported transport. Transports that omit a hook are non-conformant; transports that re-name or re-shape a hook are non-conformant.
 
 ## 6. Open questions
 
@@ -561,7 +775,7 @@ Resolved. The transport spec is filed as `interoperability/02-mcp-transports.md`
 
 ### Q2 — Streamable HTTP and SSE authentication binding
 
-Resolved per **N7** (§3.2). Every request carries a Capability Attestation, and a fresh possession proof in the form of `eatp/02-trust-lineage-chain.md@v0.8` KP-1.
+Resolved per **N7** (§3.2). Every request carries a Capability Attestation, and a fresh possession proof in the form of `eatp/02-trust-lineage-chain.md@v0.9` KP-1.
 
 ### Q3 — Stdio in remote-deployment scenarios
 
@@ -573,7 +787,7 @@ Some deployments tunnel stdio over SSH, container exec, or other remote channels
 
 Resolved. This spec was filed first, because transports are the most audit-relevant slice of the Profile (a server that claims the conformance label MUST disclose them per N5). The parent, `interoperability/01-mcp-alignment-profile.md`, is an index that points to this spec and to the reserved sections (capability mapping, trust overlay, context portability).
 
-> The handling of legacy SSE is **resolved per N1** of this spec and is not carried forward as an open question. SSE is a MAY-support legacy transport, as upstream treats it, with the SSE-implies-Streamable-HTTP conditional.
+> The handling of legacy SSE is **resolved per N1** of this spec and is not carried forward as an open question. SSE is a MAY-support legacy transport, deprecated upstream, with the SSE-implies-Streamable-HTTP conditional.
 
 ## 7. Security considerations
 
@@ -582,32 +796,34 @@ Resolved. This spec was filed first, because transports are the most audit-relev
 - **SSE deprecation lag**. Deployments offering legacy SSE create a longer attack window for downgrade-style behaviour: a client requesting SSE explicitly may receive different verdicts than the same client requesting Streamable HTTP. N3 (posture parity) closes the verdict-level lag; operators SHOULD nonetheless monitor for SSE-vs-HTTP verdict-divergence rates as a downgrade signal, and SHOULD plan SSE retirement aligned with upstream.
 - **Stream-frame hook latency**. The `stream-frame` hook fires on every outbound frame; high-frequency streaming tools incur a per-frame middleware round-trip. Operators MUST configure middleware timeouts that fail closed within a bound that does not silently lose enforcement under load. The fail-closed default (N6, D7) means a middleware overload state results in HELD/BLOCKED outcomes, not in approved-with-no-enforcement.
 - **Used proofs**. The store of used proofs is on the path of every request. A server that cannot reach it refuses all callers (N7), so operators SHOULD run it with the availability of the server itself. After a loss of entries it refuses every proof made up to 120 seconds later (KP-3), so a store that keeps its entries is the better choice. Only the proof of a known agent is stored, so that a stranger cannot fill it.
+- **The caller's user is not the supervisor**. MCP lets a server ask the client's user a question during a call. A server that took the answer as the decision on a held action would let the caller approve itself. N8 forbids it, and V9(d) tests it.
+- **Repeated calls**. A client that loses a response sends the call again as a new one. Where the first was held and is then approved, and the second is approved too, the action is carried out twice. Both verdict anchors have the same `transport_uniform_id`, by which a supervisor can see it.
 - **Header size**. The two headers take about 1.3 KB for the attestation of V7, and can pass 8 KB at about 200 capabilities. Many servers and proxies refuse a header above 8 KB.
 - **Witness availability for transport-failure anchors**. V4 at the Complete level requires witness binding on the audit anchor emitted for transport failures. Witness-service compromise weakens the Complete property without compromising the Conformant property; operators relying on Complete labels MUST monitor witness-service availability and SHOULD have a fallback dispatcher path that downgrades the conformance claim rather than silently accepting unwitnessed anchors.
-- **Cross-spec citation versioning**. Per `eatp/00-suite-conformance.md@v1.2` §3, downstream consumers such as PACT-04 cite this spec at `interoperability/02-mcp-transports.md@v1.5`. Amendments to N1–N7, to the cited hook contract, or to the conformance vectors MUST emit a follow-up amendment-issue listing every citing artefact for re-validation. The paired-spec rule with PACT-04 (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`) means an amendment that changes the shared hook contract forces a paired re-draft of the other.
+- **Cross-spec citation versioning**. Per `eatp/00-suite-conformance.md@v1.2` §3, downstream consumers such as PACT-04 cite this spec at `interoperability/02-mcp-transports.md@v1.6`. Amendments to N1–N9, to the cited hook contract, or to the conformance vectors MUST emit a follow-up amendment-issue listing every citing artefact for re-validation. The paired-spec rule with PACT-04 (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.2`) means an amendment that changes the shared hook contract forces a paired re-draft of the other.
 
 ## 8. Cross-references
 
-- **Upstream MCP**: `modelcontextprotocol.io/specification/2025-06-18` — JSON-RPC framing, message lifecycle, transport mechanics. Pinned at draft adoption time; subsequent upstream revisions trigger amendment review.
+- **Upstream MCP**: `modelcontextprotocol.io/specification/2026-07-28` — JSON-RPC framing, message patterns, transport mechanics. A later upstream revision triggers an amendment review.
 - **Foundation parent profile**: `interoperability/01-mcp-alignment-profile.md` §2 — records the registration of the parent profile this spec extends ("Core Protocols → MCP Alignment Profile").
 - **Foundation conformance label**: "MCP/A2A Compatible" (protocol bridge compliance) — the label this spec gives normative transport content to (N5).
-- **Paired spec**: `pact/04-mcp-governance-enforcer.md@v1.10` — the middleware that consumes the transport-side hook surface specified here.
-- **Shared hook contract**: `interoperability/shared-hook-contract.md@v1.1` — jointly owned hook table, cited by both this spec and PACT-04 at the same version.
+- **Paired spec**: `pact/04-mcp-governance-enforcer.md@v1.11` — the middleware that consumes the transport-side hook surface specified here.
+- **Shared hook contract**: `interoperability/shared-hook-contract.md@v1.2` — jointly owned hook table, cited by both this spec and PACT-04 at the same version.
 - **Inherited bindings**:
   - `eatp/08-algorithm-identifier.md@v1.5` — D1 (parent's algorithm and canonical form for chained hashes), D2a/b/c/d (implicit-v1 and pre-registry explicit-form backward compatibility), D3 (`alg_id` top-level-string first-field precedence) for audit anchors emitted at hook points.
   - `eatp/09-tiered-audit-dispatcher.md@v1.7` — D4 (global anchor witness binding) for V4 Complete-level conformance.
   - `eatp/11-posture-store.md@v1.5` — D5 (effective posture function) for N3 cross-transport posture parity and V5 posture mutation propagation.
   - `pact/05-envelope-schema.md@v1.7` — `mcp:<server-name>` permission row's transitive trust composition (referenced by PACT-04 at the middleware layer; this spec exposes the hook surface that composition consumes).
 - **Suite conformance**: `eatp/00-suite-conformance.md@v1.2` — the conformance levels (§5), the suite statement of D7 (§2.7), the citation rule (§3) and the migration schedule (§4).
-- **Precedent**: `eatp/05-standalone-sdk.md` §MCP Server — the EATP SDK uses JSON-RPC over stdio; this spec elevates that single-SDK choice to a Foundation-wide floor.
+- **Precedent**: `eatp/05-standalone-sdk.md` §MCP Server — the EATP SDK uses JSON-RPC over stdio; this spec requires stdio of a server that a client starts as a local process (N1).
 - **Normative conventions**: RFC 2119, RFC 8174 — keyword interpretation.
 
 ## 9. Appendix A — Cross-suite inheritance
 
-The following downstream spec MUST cite this spec at version v1.5:
+The following downstream spec MUST cite this spec at version v1.6:
 
 | Downstream spec               | Inherits                                                                                                 | Citation                                                                                                                                                       |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PACT-04 McpGovernanceEnforcer | N2 (hook surface), N3 (posture parity expected by middleware), N4 (audit anchor identity), D7 (co-owned) | `binding N2, N3, N4 from interoperability/02-mcp-transports.md@v1.5` plus `binding the shared hook contract from interoperability/shared-hook-contract.md@v1.1` |
+| PACT-04 McpGovernanceEnforcer | N2 (hook surface), N3 (posture parity expected by middleware), N4 (audit anchor identity), N8 (what the caller receives), D7 (co-owned) | `binding N2, N3, N4, N8 from interoperability/02-mcp-transports.md@v1.6` plus `binding the shared hook contract from interoperability/shared-hook-contract.md@v1.2` |
 
 Future Profile siblings (capability mapping, trust overlay, context portability) MAY also cite this spec when their content depends on transport-surface guarantees. Citation versioning per `eatp/00-suite-conformance.md@v1.2` §3 applies.

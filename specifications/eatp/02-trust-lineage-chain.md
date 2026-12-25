@@ -1,7 +1,7 @@
 # Trust Lineage Chain: The Five Elements
 
 **Status**: Working Draft
-**Version**: 0.8
+**Version**: 0.9
 **Date**: 2026-12-25
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
@@ -31,6 +31,9 @@ listed was ever published.
 | The table after B-0 and *Profiles* list `pact/03`, `pact/06` and `pact/07`, and the table lists the new versions of `eatp/09` and `pact/04`. Type `c` may commit to another value where a profile says so. B-0b lets the walk cross a compacted run through its block, and says that emitters whose native anchors one dispatcher key signs adopt together. No other clause changes, and no record already issued changes. A verifier accepts the new subtypes only once it knows their profiles | v0.6 | 2026-12-24 |
 | B-7(i) names the member that carries an anchor's signature, and takes from `eatp/08` SIG-1 to SIG-3 what is signed and how it is written. B-7(j) fixes the input of `lineage_hash`. New vectors give keys, signatures and a lineage (N02-LIN-01 to N02-LIN-16). § *What each signature covers* states the same for every other signed record. LR-1 to LR-6 close the member lists of the records of Elements 1 to 4 under a format marker of their own (N02-REC-01 to N02-REC-11). A marked delegation names its delegate's key, and a marked attestation names its source grant. Unmarked records stay valid. The Timestamp of a Genesis Record is carried in `created`. No member is added to an anchor, and no published hash or byte count changes | v0.7 | 2026-12-25 |
 | New clauses KP-1 to KP-6 fix one form in which a party proves that it holds its key: an agent to a server, and a delegate to its delegator. New vectors N02-KEY-01 to N02-KEY-18. `delegate_key` may now name the key of an agent that signs only such proofs. LR-7 asks for its proof in this form. LR-7 also says who may attest, and § *Issuance Preconditions* refers to it (N02-REC-12). No record already issued changes, except that an attestation which the agent itself, or a party below it, issued for the agent is no longer verified (LR-7). `eatp-lineage-1` and `eatp-record-1` stay | v0.8 | 2026-12-25 |
+| The table after B-0 and *Profiles* list `interoperability/02` N9, the profile of `caller_refusals`, and the table lists the new versions of `eatp/06`, `pact/03`, `pact/04` and `interoperability/02`. `pact_tool_result` has one more value. No other clause changes, and no record already issued changes. A verifier accepts the new subtype and the new value only once it knows them | v0.9 | 2026-12-25 |
+
+**What an existing deployment must do for v0.9.** Verifiers learn the profile of `caller_refusals` (`interoperability/02` N9) and the value `input_required` of `result_status` (`pact/04` §6.3.2). Only then do servers write either. A verifier that stays at v0.8 refuses such an anchor, and reports the first as `profile-unknown` (B-0). `record_format` stays `eatp-record-1`.
 
 **What an existing deployment must do for v0.8.** A verifier that asks for a possession proof accepts the form of KP-1 only, and passes the vectors N02-KEY-01 to N02-KEY-18 of its role, as server or as delegator. From the date on which it adopts this version, a delegator obtains that proof before it signs a marked delegation that names a key, unless it already has proof of that key (KP-5). Delegations already issued stay valid. An issuer that wants an agent's key to be found in the records delegates to the agent itself, and issues the attestation under that delegation (KP-4).
 
@@ -244,7 +247,7 @@ A signed declaration of what capabilities an agent possesses and what constraint
 
 ### Issuance Preconditions
 
-A Capability Attestation is a **portable** signed claim: a relying party MAY verify its signature and act on it without access to the trust chain from which it was derived, and its `valid_from` records the moment of issuance — so the attestation asserts a capability the agent holds **as of issuance**. (Bare interop exports — JWT / W3C capability credential / SD-JWT, `eatp/06-interoperability.md@v0.9` — sever the chain entirely; a VerificationBundle and a W3C trust chain credential, `eatp/06-interoperability.md@v0.9`, are the exceptions that ship the chain.) To keep that assertion sound, an issuing authority MUST NOT sign a Capability Attestation — nor assemble a Trust Lineage Chain that embeds one — unless, at the moment of issuance, ALL of the following hold for the **source grant**.
+A Capability Attestation is a **portable** signed claim: a relying party MAY verify its signature and act on it without access to the trust chain from which it was derived, and its `valid_from` records the moment of issuance — so the attestation asserts a capability the agent holds **as of issuance**. (Bare interop exports — JWT / W3C capability credential / SD-JWT, `eatp/06-interoperability.md@v0.10` — sever the chain entirely; a VerificationBundle and a W3C trust chain credential, `eatp/06-interoperability.md@v0.10`, are the exceptions that ship the chain.) To keep that assertion sound, an issuing authority MUST NOT sign a Capability Attestation — nor assemble a Trust Lineage Chain that embeds one — unless, at the moment of issuance, ALL of the following hold for the **source grant**.
 
 **Source grant (definition — walked to Genesis, never a bare attestation).** The source grant is the agent's authority resolved as the **backing chain walked to a Genesis Record**: the Genesis Record and the Delegation / capability record(s) that confer the capability being attested. An issuer MUST NOT treat a bare, previously-issued Capability Attestation as the source of truth; if the capability is presented as a portable attestation, the issuer MUST resolve and verify that attestation's **own backing chain to Genesis** before relying on it. This is what makes the precondition **transitive**: every issuance re-verifies the full backing chain, so a defect minted into any intermediate artifact cannot be laundered forward.
 
@@ -558,7 +561,7 @@ An immutable record that anchors a complete trust lineage to a tamper-evident lo
 
 ### Signed layout (B-0 to B-7)
 
-These clauses govern every Audit Anchor issued under this version. Cite each by its label, for example `eatp/02-trust-lineage-chain.md@v0.8` B-7(c). In this Element, a specification cited by a short name, such as `eatp/09`, is cited at the version in the table after B-0.
+These clauses govern every Audit Anchor issued under this version. Cite each by its label, for example `eatp/02-trust-lineage-chain.md@v0.9` B-7(c). In this Element, a specification cited by a short name, such as `eatp/09`, is cited at the version in the table after B-0.
 
 > **B-0 (an Audit Anchor MUST carry its format)**: Every Audit Anchor issued under this version of this specification, or a later one, MUST carry `record_format`, a string, inside its signed pre-image, as `event_payload.record_format`. This version defines `"eatp-record-1"`. This specification lists, for each value, the specification versions it denotes. The value changes only when signed bytes or the meaning of a field change, so an editorial release does not alter it. Once an emitter has adopted this version, a later anchor from it without `record_format` MUST be rejected. The adoption date MUST be witnessed (B-0b). A verifier that does not know a subtype's profile MUST NOT accept the anchor, and reports it as `profile-unknown` (`eatp/09` §3.5). This clause covers no other kind of record. LR-1 covers those of Elements 1 to 4.
 >
@@ -572,14 +575,16 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 - `pact/05` v1.5 adds the conditional member `envelope_not_in_force_role` and new values of `error_code` to `pact_skill_install_rejected` (§6.6.1, N7-V-07), and says which of its members are `null` when an install is refused early.
 - `pact/05` v1.7 adds the value `envelope-member-unrecognized` of `error_code` to `pact_skill_install_rejected` (N7-S-04, N7-V-07).
 - `pact/04` v1.8 adds values of `reason.code` to `pact_verdict`, for a deployment that has adopted `pact/07`. On such a block `gradient_owner` is `null`, and `first_verdict_anchor_hash` is present where the block refuses the approval or the confirmation of a held action (N4-43).
+- `pact/04` v1.11 adds the value `input_required` of `result_status` to `pact_tool_result`, with the same value in `outcome.result`. Where a client has answered questions during a call, `transport_uniform_id` covers the answers too (§3.4 there). A call without answers keeps its value.
+- `interoperability/02` v1.6 adds the subtype `caller_refusals` (N9 there).
 - `lineage_hash` is the hash of the lineage object that v0.7 defines (B-7(j)). No earlier version said what it was the hash of. v0.7 also names the member that carries the signature, which is not a signed member (B-7(i)).
 
 | Short name | Version denoted by `eatp-record-1` |
 | --- | --- |
-| `eatp/02` | `02-trust-lineage-chain.md@v0.8` (this document); also v0.7, v0.6, v0.5 and v0.4 |
+| `eatp/02` | `02-trust-lineage-chain.md@v0.9` (this document); also v0.8, v0.7, v0.6, v0.5 and v0.4 |
 | `eatp/03` | `03-operations.md@v0.6`; also v0.5 |
 | `eatp/05` | `05-standalone-sdk.md`, as published on 2026-12-23 (informative, not versioned) |
-| `eatp/06` | `06-interoperability.md@v0.9`; also v0.8, v0.7, v0.6, v0.5 and v0.4 |
+| `eatp/06` | `06-interoperability.md@v0.10`; also v0.9, v0.8, v0.7, v0.6, v0.5 and v0.4 |
 | `eatp/08` | `08-algorithm-identifier.md@v1.5`; also v1.4, v1.3 and v1.2 |
 | `eatp/09` | `09-tiered-audit-dispatcher.md@v1.7`; also v1.6, v1.5, v1.4 and v1.3 |
 | `eatp/10` | `10-shamir-recovery.md@v1.4` |
@@ -588,12 +593,12 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 | `eatp/13` | `13-origin-authentication.md@v1.2`; also v1.1 |
 | `pact/01` | `01-accountability-grammar.md@v1.2`; also v1.1 |
 | `pact/02` | `02-operating-envelope.md@v1.2`; also v1.1 |
-| `pact/03` | `03-knowledge-clearance.md@v1.0` |
-| `pact/04` | `04-mcp-governance-enforcer.md@v1.10`; also v1.9, v1.8, v1.7.1 and v1.7 |
+| `pact/03` | `03-knowledge-clearance.md@v1.1`; also v1.0 |
+| `pact/04` | `04-mcp-governance-enforcer.md@v1.11`; also v1.10, v1.9, v1.8, v1.7.1 and v1.7 |
 | `pact/05` | `05-envelope-schema.md@v1.7`; also v1.6, v1.5 and v1.4 |
 | `pact/06` | `06-governance-telemetry.md@v1.1`; also v1.0 |
 | `pact/07` | `07-limits-schedule-binding.md@v1.0` |
-| `interoperability/02` | `02-mcp-transports.md@v1.5`; also v1.4 and v1.3 |
+| `interoperability/02` | `02-mcp-transports.md@v1.6`; also v1.5, v1.4 and v1.3 |
 
 > **B-0a (an anchor without a version)**: An anchor issued before B-0 carries no version. A verifier MUST treat it as **version-unknown** and MUST NOT infer a version from the fields present. A version-unknown anchor MUST be read, for each field, under whichever version's rules grant the least authority and disclose the least, and not simply under the earlier version. An anchor signed without `record_format` can never acquire one.
 
@@ -817,7 +822,7 @@ A profile fixes three things for one subtype: the tier and severity, the payload
 | `action_outcome` | `agent_id` `s`; `action` `s`; `verdict_anchor_hash` `h?`, `null` where no verdict anchor was issued | none |
 | `record_format_adopted` | `emitter_principal` `s`, equal to `principal` in the B-0b marker | none |
 
-The other profiles are in the specifications that own them: `eatp/03` § *Audit Anchor profiles*, `eatp/09` §4.4, `eatp/10` §9.1, `eatp/11` §6.5, `eatp/12` §4.5.1, `pact/01` §6.2, `pact/02` §13.2, `pact/03` §9.1, `pact/04` §3.6 and §6.3, `pact/05` §6.6, `pact/06` §8.1, and `pact/07` §9.1.
+The other profiles are in the specifications that own them: `eatp/03` § *Audit Anchor profiles*, `eatp/09` §4.4, `eatp/10` §9.1, `eatp/11` §6.5, `eatp/12` §4.5.1, `pact/01` §6.2, `pact/02` §13.2, `pact/03` §9.1, `pact/04` §3.6 and §6.3, `pact/05` §6.6, `pact/06` §8.1, `pact/07` §9.1, and `interoperability/02` N9.
 
 #### Fixtures
 
@@ -1190,7 +1195,7 @@ Design properties:
 - Confidentiality is a **first-class field**, not metadata. It is included in the reasoning signature computation.
 - **Confidentiality cannot be downgraded** after signing. Because the level is included in the `reasoning_signature` computation, changing the level invalidates the signature — any downgrade attempt is cryptographically detectable.
 - Enterprises may extend with custom levels (the field is a string, not a closed enum), but the five standard levels define interoperable baseline behavior.
-- Classification drives: SD-JWT disclosure policy, encryption requirements, redaction defaults, and retention policy. See [06-interoperability.md@v0.9](./06-interoperability.md) for SD-JWT integration details.
+- Classification drives: SD-JWT disclosure policy, encryption requirements, redaction defaults, and retention policy. See [06-interoperability.md@v0.10](./06-interoperability.md) for SD-JWT integration details.
 
 ### Signing Strategy
 
