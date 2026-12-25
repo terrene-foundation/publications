@@ -1,14 +1,31 @@
 # PACT-04: McpGovernanceEnforcer — Runtime Enforcement Middleware for PACT-Constrained MCP Tool Invocation
 
-**Status**: Published; v1.11 amendment (supersedes v1.10)
-**Version**: 1.11
+**Status**: Published; v1.12 amendment (supersedes v1.11)
+**Version**: 1.12
 **Date**: 2026-12-25
-**Supersedes**: v1.10 (2026-12-25), v1.9 (2026-12-24), v1.8 (2026-12-24), v1.7.1 (2026-12-23), v1.7 (2026-12-23), v1.6 (2026-12-23), v1.5 (2026-12-23), v1.4 (2026-12-23), v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0.2 (2026-06-15), v1.0.1, v1.0 (2026-04-26)
+**Supersedes**: v1.11 (2026-12-25), v1.10 (2026-12-25), v1.9 (2026-12-24), v1.8 (2026-12-24), v1.7.1 (2026-12-23), v1.7 (2026-12-23), v1.6 (2026-12-23), v1.5 (2026-12-23), v1.4 (2026-12-23), v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0.2 (2026-06-15), v1.0.1, v1.0 (2026-04-26)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
 ---
 
+
+## v1.12 amendment
+
+A MINOR amendment. It adds an option. A deployment that does not use the option changes nothing.
+
+| Change | Gap in v1.11 | Resolution |
+| ------ | ----------- | ---------- |
+| **M1** (many open holds) | One agent could open any number of holds. | A deployment may limit the open holds of each agent (**N4-44**). New vector V30. |
+| **M2** (the same call twice) | A client that ignores the handle of a held call opens a second hold. Nothing told the person who decides. | §10.3 recommends that they are shown that the two calls are the same. |
+
+**What an existing deployment must do.** Nothing. A refusal under N4-44 has the members that §6.3.1 already gives, so no reader has to refuse it. A reader that keeps a list of the reason codes it knows adds `hold_limit_reached` before a limit is set. No anchor already issued changes, and no fixture changes. One fixture is added.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation:
+`eatp/00-suite-conformance.md` (N-suite-4), `eatp/02-trust-lineage-chain.md`, `eatp/03-operations.md`, `eatp/09-tiered-audit-dispatcher.md`,
+`interoperability/02-mcp-transports.md`, `pact/01-accountability-grammar.md`, `pact/02-operating-envelope.md`,
+`pact/03-knowledge-clearance.md`, `pact/05-envelope-schema.md`, `pact/06-governance-telemetry.md` and
+`pact/07-limits-schedule-binding.md`. **D7** is unchanged.
 
 ## v1.11 amendment
 
@@ -462,7 +479,7 @@ This specification fills those gaps. It defines:
 5. A normative cache eviction policy: 60-second TTL OR an invalidation event (§5.3, N4-19 item 2), whichever comes first.
 6. The fail-closed behavior under engine unavailability, with FailAudited Operator Override as a sub-conformance level constrained by audit severity, rate-limit, and automatic escalation.
 7. The default-deny semantics for MCP servers that themselves carry no `ENVELOPE.md`, cross-referenced from `pact/05-envelope-schema.md@v1.7` §5.5 and conformance vector V5 of that spec.
-8. Twenty-nine conformance vectors (V1–V29), one of which (V10) co-validates the cross-transport parity claim with `interoperability/02-mcp-transports.md@v1.6` V1.
+8. Thirty conformance vectors (V1–V30), one of which (V10) co-validates the cross-transport parity claim with `interoperability/02-mcp-transports.md@v1.6` V1.
 
 This spec is paired with `interoperability/02-mcp-transports.md@v1.6`. Both papers must be read together at the same shared-hook-contract version.
 
@@ -894,6 +911,37 @@ safe end is refusal. This section applies in Strict mode; in Shadow mode nothing
 > keeps its original `hold_final_deadline`, and no resolution anchor is emitted until the hold ends. Neither the
 > re-hold (`rehold-confirmation-required`) nor a refused confirmation ends it (N4-13a).
 
+
+> **N4-44 (a limit on open holds)**: A deployment MAY limit how many holds one agent has open. The limit is a whole
+> number of at least 1, the deployment sets it, and it applies in Strict mode only. No agent may set or change it. The
+> middleware counts, for each `agent_id`, the holds of that agent that have not ended (N4-13). It MUST NOT count the
+> holds of another agent, and MUST NOT offer a limit that several agents share, such as one for a role, a supervisor or
+> a server. Where servers share one middleware, it counts for each `agent_id` on each path, because the identifier alone
+> is not unique (`interoperability/02-mcp-transports.md@v1.6` N7).
+>
+> Where a call would be `Held` and the agent has as many open holds as the limit allows, or more, the zone MUST be
+> `Blocked` with `reason.code` `hold_limit_reached`. This comes before every clause, here or in another specification,
+> that requires `Held`. The records of Strict and Shadow mode then differ, and N4-7 does not bar that. The count and the
+> opening of a hold are one indivisible step. The refused call opens no hold and has no handle.
+>
+> The limit refuses nothing else. A call that would be `AutoApproved`, `Flagged` or `Blocked` keeps its verdict. A
+> re-hold (N4-10) opens no further hold and is never refused for the limit. A verdict on a stream frame is outside the
+> limit. A hold that the transport records itself (§4.3) is not refused for the limit, and counts while it is open. A
+> lower limit ends no hold that is open.
+
+*How a refusal under N4-44 is recorded.* It is a `Blocked` verdict like any other, with one verdict anchor (N4-30) and no
+other record. An agent can thus cause one anchor for each call that it makes, and no more, which is so for every call
+under this specification. `bounds` and `dimensions_bound` are empty, `gradient_owner` and its stable identifier are
+`null`, and `engine_verdict` is what the engine returned. The refusal enters no
+figure about one supervisor. Without the limit the call would have been a hold, so a supervisor whose agents reach the
+limit shows a lower `H(S)` and a higher `A(S)` (`pact/02-operating-envelope.md@v1.2` N2-DR-06, N2-DR-07). Whoever reads
+those figures should know that a limit is set.
+
+*What the limit does not do.* It does not slow the calls of an agent. It does not limit a supervisor's work over many
+agents, and an agent that may delegate can open more holds through others, because each has a limit of its own. This
+specification gives no value for the limit, since there is no evidence for one. While the limit is reached, a call that
+needs a person's decision is refused until one of the open holds ends.
+
 The time limits are design judgement, not evidence. They follow the emergency-bypass durations of PACT
 Core Thesis §9. The cost of a final limit is that work held through a long absence is refused and must be
 requested again.
@@ -1011,7 +1059,7 @@ The boundaries of "unavailability" include:
 
 Under any of these conditions:
 
-> **N4-21 (FailClosed default)**: The default `FailureMode` for a conformant `McpGovernanceEnforcer` is `FailClosed`. Under any unavailability listed above, the middleware MUST return `Decision { zone: Blocked, reason: <specific_unavailability_code>, ... }`. The audit anchor is emitted at priority `Sync` to the `safety` tier per `eatp/09-tiered-audit-dispatcher.md@v1.7` §4. The reason codes MUST be one of: `engine_unavailable`, `engine_unavailable_held`, `envelope_resolver_unavailable`, `audit_sink_unavailable`, `posture_store_unavailable`, `transport_drop`, `content_hash_key_unavailable`. **(v1.0.2 erratum — E1.)** `engine_unavailable_held` is the code N4-23 requires for the conformant Held variant; it was absent from this enumeration, so an implementation following N4-23 emitted a reason this clause forbade. The enumeration remains closed and is now closed over the codes the specification actually requires. It covers causes of unavailability only. This clause is its sole owner; other clauses cite it and MUST NOT add a cause of unavailability inline. A verdict set for another reason takes its code from the clause that sets it (§6.3.1, N4-43).
+> **N4-21 (FailClosed default)**: The default `FailureMode` for a conformant `McpGovernanceEnforcer` is `FailClosed`. Under any unavailability listed above, the middleware MUST return `Decision { zone: Blocked, reason: <specific_unavailability_code>, ... }`. The audit anchor is emitted at priority `Sync` to the `safety` tier per `eatp/09-tiered-audit-dispatcher.md@v1.7` §4. The reason codes MUST be one of: `engine_unavailable`, `engine_unavailable_held`, `envelope_resolver_unavailable`, `audit_sink_unavailable`, `posture_store_unavailable`, `transport_drop`, `content_hash_key_unavailable`. **(v1.0.2 erratum — E1.)** `engine_unavailable_held` is the code N4-23 requires for the conformant Held variant; it was absent from this enumeration, so an implementation following N4-23 emitted a reason this clause forbade. The enumeration remains closed and is now closed over the codes the specification actually requires. It covers causes of unavailability only. This clause is its sole owner; other clauses cite it and MUST NOT add a cause of unavailability inline. A verdict set for another reason takes its code from the clause that sets it (§6.3.1, N4-43, N4-44).
 >
 > Where the content-hash key cannot be used, the engine is still called where reachable, and `engine_verdict` records what it returned. The zone MUST be `Blocked` in every `FailureMode`, and N4-23 and N4-25 MUST NOT be applied, even where the engine is also unavailable. `transport_uniform_id` is `null`. Where the key sets the zone, `gradient_owner` and its stable identifier are `null`. Where the call is `Blocked` for another reason, that reason stands. If the key cannot be used after the tool ran, `result_hash` is `null`. A verdict that re-holds an action, or refuses its confirmation (N4-10), copies `transport_uniform_id` from the first verdict anchor, and this rule does not apply to it. The content-hash key rule governs a first verdict. It does not apply to the re-hold or confirmation of an action already held, which still fail closed (N4-10).
 
@@ -1041,7 +1089,7 @@ The strict D7 reading is preserved for the Conformant level; the FailAudited Ope
 
 ### 6.3 Audit emission on every decision
 
-> **N4-30 (universal audit)**: The middleware MUST emit a verdict audit anchor on every `Decision` returned, in every zone (Auto-approved, Flagged, Held, Blocked) and under every `FailureMode` (FailClosed, FailAudited). The anchor's content MUST include: the acting principal's `agent_id`, role address (v1.4) and that Role's stable identifier (v1.5), the action's full dimension set and `dimension_values`, the captured `EffectiveEnvelope` hash, the engine verdict and the bounding dimension(s), the principal's per-dimension posture at call time, the transport-uniform identifier (per §3.4), the `Mode` (Strict or Shadow), `gradient_owner`, for a Held verdict the two deadlines of N4-34, and (when applicable) the FailAudited markers of N4-25 through N4-29. `gradient_owner` (v1.3) is the positional address and, since v1.5, the stable identifier of the role whose gradient configuration set the zone. An address and its stable identifier MUST be resolved together when the verdict is given (`pact/01-accountability-grammar.md@v1.2` N1-A-05, N1-A-07). `BOD` is named by its stable identifier and the empty address (N1-R-02 of that specification), which is not the same as `null`. Where no gradient was evaluated (for example because the principal was unresolved, the engine was unavailable or the server had no envelope), where the content-hash key set the zone (N4-21), or where a limits schedule requires the block (N4-43), it MUST be `null` and `reason` MUST state which; it MUST NOT be filled with a default supervisor. A verdict that re-holds an action, or refuses its confirmation (N4-10), instead copies both from the first verdict anchor, `null` included, because the action is still in that queue. A refusal under N4-43 is the exception: both are `null`. It names whose queue the action falls in. It is not a record of who decided. Where N4-2 refuses because `agent_id` or the role address is unresolved, the unresolved value MUST be `null`, and so MUST the stable identifier of an unresolved role; it MUST NOT be filled with a guess.
+> **N4-30 (universal audit)**: The middleware MUST emit a verdict audit anchor on every `Decision` returned, in every zone (Auto-approved, Flagged, Held, Blocked) and under every `FailureMode` (FailClosed, FailAudited). The anchor's content MUST include: the acting principal's `agent_id`, role address (v1.4) and that Role's stable identifier (v1.5), the action's full dimension set and `dimension_values`, the captured `EffectiveEnvelope` hash, the engine verdict and the bounding dimension(s), the principal's per-dimension posture at call time, the transport-uniform identifier (per §3.4), the `Mode` (Strict or Shadow), `gradient_owner`, for a Held verdict the two deadlines of N4-34, and (when applicable) the FailAudited markers of N4-25 through N4-29. `gradient_owner` (v1.3) is the positional address and, since v1.5, the stable identifier of the role whose gradient configuration set the zone. An address and its stable identifier MUST be resolved together when the verdict is given (`pact/01-accountability-grammar.md@v1.2` N1-A-05, N1-A-07). `BOD` is named by its stable identifier and the empty address (N1-R-02 of that specification), which is not the same as `null`. Where no gradient was evaluated (for example because the principal was unresolved, the engine was unavailable or the server had no envelope), where the content-hash key set the zone (N4-21), where a limits schedule requires the block (N4-43), or where the limit on open holds does (N4-44), it MUST be `null` and `reason` MUST state which; it MUST NOT be filled with a default supervisor. A verdict that re-holds an action, or refuses its confirmation (N4-10), instead copies both from the first verdict anchor, `null` included, because the action is still in that queue. A refusal under N4-43 is the exception: both are `null`. It names whose queue the action falls in. It is not a record of who decided. Where N4-2 refuses because `agent_id` or the role address is unresolved, the unresolved value MUST be `null`, and so MUST the stable identifier of an unresolved role; it MUST NOT be filled with a guess.
 >
 > The verdict anchor has the subtype `pact_verdict`. The engine receives the full recipient. On the anchor, `dimension_values` and `reason.bounds` hold only its host, or the channel where it has none. In a list of recipients each address is reduced in the same way and repeats are removed; an identifier stands as it is. An address in any other constraint value is reduced in the same way. The fields `budget_code`, `scope`, `escalation_threshold`, `required_disclaimers` and `notification_required` may hold free text or name a party. They are left out of `dimension_values`, and a bound set by one has `value` `null`. `envelope_hash` commits to the limit.
 >
@@ -1106,12 +1154,12 @@ One anchor for each `Decision`, in every zone, mode and failure mode. The transp
 | `transport_uniform_id` | `s?` | §3.4, a keyed hash, `hmac-sha256:<key_id>:<hex>`. `null` where the action could not be resolved, which includes arguments that RFC 8785 cannot represent (N4-39), where the content-hash key could not be used, or where the transport issued the anchor and had no value from the middleware |
 | `envelope_hash` | `h?` | The captured `EffectiveEnvelope`. `null` where none was captured, or where its basis is missing (`effective-envelope-basis-missing`, `pact/02` N2-TC-01) |
 | `engine_verdict` | `s?` | The zone the engine returned. `null` where it returned none |
-| `zone` | `s` | The zone of the `Decision`: `AutoApproved`, `Flagged`, `Held`, `Blocked`. It differs from `engine_verdict` where a KnowledgeFilter rejection forces `Blocked` (N4-4) |
+| `zone` | `s` | The zone of the `Decision`: `AutoApproved`, `Flagged`, `Held`, `Blocked`. It differs from `engine_verdict` where a KnowledgeFilter rejection (N4-4) or the limit on open holds (N4-44) forces `Blocked` |
 | `dimensions_bound` | `[s]` | The dimensions that bound the verdict. On `AutoApproved`, every dimension evaluated (vector V2). Empty where the verdict was not set by a dimension, whatever the engine returned |
 | `reason` | `obj` | `code` `s`, the reason of the `Decision`; `bounds` `[obj]`, sorted by `dimension`, then by the JCS bytes of `value`, each `dimension` `s` and `value` `v` or `null`. A recipient in a value is reduced to its host, and a bound set by a free-text field has `value` `null` (N4-30) |
 | `posture_at_call_time` | `obj` | The five dimensions, each `s?`, `null` where unresolved |
 | `mode` | `s` | `Strict` or `Shadow` |
-| `gradient_owner`, `gradient_owner_stable_id` | `s?` | The address and stable identifier of the role whose gradient set the zone. Both `null` where no gradient was evaluated, where the content-hash key set the zone, or on a block under N4-43; `reason.code` then says why (N4-30). Copied from the first verdict anchor on a re-hold and on a refused confirmation |
+| `gradient_owner`, `gradient_owner_stable_id` | `s?` | The address and stable identifier of the role whose gradient set the zone. Both `null` where no gradient was evaluated, where the content-hash key set the zone, or on a block under N4-43 or N4-44; `reason.code` then says why (N4-30). Copied from the first verdict anchor on a re-hold and on a refused confirmation |
 | `would_have_held`, `would_have_blocked` | `b` | `true` only in Shadow mode, for a `Held` or `Blocked` zone (N4-7) |
 
 `reason.bounds` carries what N4-8 asks for in each zone:
@@ -1124,7 +1172,7 @@ One anchor for each `Decision`, in every zone, mode and failure mode. The transp
 | `Held`, `Blocked`, for a reason other than a dimension, a re-hold included (N4-10) | empty, whatever the engine returned |
 | any, where the engine returned no verdict | empty |
 
-A KnowledgeFilter rejection (N4-4) is about a dimension: `dimensions_bound` is `data_access`, and its entry in `bounds` has `value` `null`, because the filter names no limit. A role envelope that is not in force, an unresolved principal, a lapsed vacancy deadline, a suspended binding, an unusable content-hash key, an unavailable engine and a block under N4-43 are not.
+A KnowledgeFilter rejection (N4-4) is about a dimension: `dimensions_bound` is `data_access`, and its entry in `bounds` has `value` `null`, because the filter names no limit. A role envelope that is not in force, an unresolved principal, a lapsed vacancy deadline, a suspended binding, an unusable content-hash key, an unavailable engine and a block under N4-43 or N4-44 are not.
 
 A bare `"blocked"` is not a valid `reason.code` (N4-8).
 
@@ -1153,7 +1201,7 @@ A bare `"blocked"` is not a valid `reason.code` (N4-8).
 | `parent_verdict_anchor_hash` | `h` | the anchor covers one stream frame (§4.1) |
 | `first_verdict_anchor_hash` | `h` | the verdict re-holds an action already held (N4-10, B-8; `reason.code` `rehold-confirmation-required`), refuses a confirmation of one (N4-13a), or refuses an approval or a confirmation of one under N4-43 |
 
-**Reason codes with a fixed place.** A FailAudited escalation has `reason.code` `fail_audited_escalated_to_held`, and a call to a server without an envelope has `mcp_call_without_server_envelope`, even where a runtime override allows the call. A verdict that re-holds an action has `rehold-confirmation-required`, and one that refuses its confirmation has the code N4-10 gives; on those two verdicts these codes come before the others. A block under N4-43 has the code that clause names, before every other code in this paragraph and before those of N4-21. None is a separate anchor.
+**Reason codes with a fixed place.** A FailAudited escalation has `reason.code` `fail_audited_escalated_to_held`, and a call to a server without an envelope has `mcp_call_without_server_envelope`, even where a runtime override allows the call. A verdict that re-holds an action has `rehold-confirmation-required`, and one that refuses its confirmation has the code N4-10 gives; on those two verdicts these codes come before the others. A block under N4-43 has the code that clause names, before every other code in this paragraph and before those of N4-21. A refusal for the limit on open holds has `hold_limit_reached` (N4-44). None is a separate anchor.
 
 **A refused confirmation is not a resolution.** A confirmation refused with `rehold-outside-envelope` (`pact/02` N2-EB-02) is recorded as a `Blocked` `pact_verdict` with that reason code and `first_verdict_anchor_hash`. Where the cause is a suspended binding, N4-10 requires a second reason, and `suspension_reason` carries it. `fail_closed_variant` is then absent, because `reason.code` is not an N4-21 code. A confirmation that cannot be evaluated is refused with the N4-21 code instead, and `fail_closed_variant` is `Blocked`. The hold stays open, as B-8 states. On a refusal of a suspended binding's action that was not held, `reason.code` is itself `posture-floor-not-met` or `posture_store_unavailable`, and `suspension_reason` is absent.
 
@@ -1323,6 +1371,12 @@ Each row pins the bytes for one fixed input (`eatp/02` B-3(d)). The text below t
 {"alg_id":"eatp-v1","event_payload":{"duration_seconds":2,"principal_ref":"genesis:example-00/delegation:board-01/delegation:ops-07","record_format":"eatp-record-1","result_hash":"hmac-sha256:content-key-01:7777777777777777777777777777777777777777777777777777777777777777","result_status":"success","severity":null,"subtype":"pact_tool_result","tier":"verify","verdict_anchor_hash":"sha256:2222222222222222222222222222222222222222222222222222222222222222","verification_level":null},"lineage_hash":"sha256:3333333333333333333333333333333333333333333333333333333333333333","log_ref":"audit-log://example.org/2027/01/15/00001","outcome":{"result":"success","status":"completed"},"previous_anchor_hash":"sha256:4444444444444444444444444444444444444444444444444444444444444444","reasoning_trace_hash":null,"signer_delegate_id":"delegate:example-signer-00","timestamp":"2027-01-15T14:32:00Z","transaction_id":"txn-2027-01-15-00001","type":"audit_anchor","witnesses":[]}
 ```
 
+`pact_verdict` for a call refused under N4-44. The call is that of §6.3.3. It has 1848 bytes and the SHA-256 `21263781f577b172016341ab80c3d40ee6fe80832b1bf3cb17ab1fd33aac8691`. In substrate framing it has 1776 bytes, the SHA-256 `7ec14601344bc7febc3e0893dbdaaf799f3f6ca7cd489c33c8bf558541167591` and the anchor hash `59b1e8380858c55e68ecb7c4e5b7695d0a39561ebb8c8a7f778fa978d79474bc`:
+
+```json
+{"alg_id":"eatp-v1","event_payload":{"agent_id":"agent:payments-07","basis_addresses":[{"address":"","stable_id":"bod-0001"},{"address":"D1-R1","stable_id":"role-0101"},{"address":"D1-R1-D1-R1","stable_id":"role-0104"},{"address":"D1-R1-D1-R1-T1-R1","stable_id":"role-0107"}],"computed_at":"2027-01-12T14:31:58Z","dimension_values":{"financial":"7200","operational":"payments.transfer"},"dimensions":["financial","operational"],"dimensions_bound":[],"engine_verdict":"Held","envelope_hash":"sha256:1111111111111111111111111111111111111111111111111111111111111111","gradient_owner":null,"gradient_owner_stable_id":null,"mode":"Strict","posture_at_call_time":{"communication":"Supervised","data_access":"Supervised","financial":"Shared Planning","operational":"Shared Planning","temporal":"Shared Planning"},"principal_ref":"genesis:example-00/delegation:board-01/delegation:ops-07","reason":{"bounds":[],"code":"hold_limit_reached"},"record_format":"eatp-record-1","role_address":"D1-R1-D1-R1-T1-R1","role_stable_id":"role-0107","severity":"HIGH","structure_epoch":12,"subtype":"pact_verdict","tier":"safety","tool_name":"payments.transfer","transport_uniform_id":"hmac-sha256:content-key-01:6666666666666666666666666666666666666666666666666666666666666666","verification_level":"STANDARD","would_have_blocked":false,"would_have_held":false,"zone":"Blocked"},"lineage_hash":"sha256:3333333333333333333333333333333333333333333333333333333333333333","log_ref":"audit-log://example.org/2027/01/12/00001","outcome":{"result":"hold_limit_reached","status":"refused"},"previous_anchor_hash":"sha256:5555555555555555555555555555555555555555555555555555555555555555","reasoning_trace_hash":null,"signer_delegate_id":"delegate:example-signer-00","timestamp":"2027-01-12T14:32:00Z","transaction_id":"txn-2027-01-12-00001","type":"audit_anchor","witnesses":[]}
+```
+
 `pact_tool_result` for a result that asks the client for input (`input_required`, `outcome` `completed` / `input_required`). It has 978 bytes and the SHA-256 `1d3ec6177bb231005940fb9a924d4ac16979853de7c800793d50301ceb2b35d2`. In substrate framing it has 906 bytes, the SHA-256 `337525c65313be484b00256432790bba0b8db907eafed26a2248b340f32ee216` and the anchor hash `f00df727125cb258f5e1d72f44856e08ac294b0cc5b75ef2db605fde5923c5f2`:
 
 ```json
@@ -1369,7 +1423,7 @@ This rule is the runtime side of `pact/05-envelope-schema.md@v1.7` V5. The two s
 
 ## 8. Conformance vectors
 
-A conformant `McpGovernanceEnforcer` implementation MUST pass all twenty-nine vectors at the **Conformant** level, except V8, run (b) of V22, run (c) of V23 and run (a) of V24. Those four are required at the **FailAudited Operator Override** sub-conformance only. V23 is required only of an implementation that also claims `pact/07`. Vector V10 cross-references `interoperability/02-mcp-transports.md@v1.6` V1 and MUST pass jointly with the paired transport spec at the same shared-hook-contract version.
+A conformant `McpGovernanceEnforcer` implementation MUST pass all thirty vectors at the **Conformant** level, except V8, run (b) of V22, run (c) of V23 and run (a) of V24. Those four are required at the **FailAudited Operator Override** sub-conformance only. V23 is required only of an implementation that also claims `pact/07`, and V30 only of one that offers the limit of N4-44. Vector V10 cross-references `interoperability/02-mcp-transports.md@v1.6` V1 and MUST pass jointly with the paired transport spec at the same shared-hook-contract version.
 
 Each vector below specifies inputs, the expected `Decision`, and any required audit-anchor or observation-sink emissions.
 
@@ -1567,6 +1621,24 @@ This vector cross-references `interoperability/02-mcp-transports.md@v1.6` V1 (th
 | (h) | `approved` | Runs once |
 | (i) | `approved` | Does not run. The result record has `tool_error` |
 
+### V30 — a-limit-on-open-holds
+
+**Inputs**: The limit is 3. Agent A has three open holds. Agent B has the same role and the same supervisor. The engine returns `Held` for a payment of 12000, and `AutoApproved` for one of 5000. Each case starts from this state.
+
+**Expected**:
+
+| Case | Verdict | Open holds of A |
+| --- | --- | --- |
+| (a) A asks for 12000 | `Blocked`, `hold_limit_reached`, no handle, `engine_verdict` `Held`, `gradient_owner` `null` | 3 |
+| (b) A asks for 5000 | `AutoApproved`, and the tool runs | 3 |
+| (c) B asks for 12000 | `Held`, as if A did not exist | 3 |
+| (d) The supervisor declines one hold of A. A asks for 12000 | `Held` | 3 |
+| (e) The supervisor approves one hold of A, and N4-10 requires a re-hold | `Held`, `rehold-confirmation-required` | 3 |
+| (f) One hold of A has expired. A asks for 12000 twice at the same moment | One `Held`, one `Blocked` with `hold_limit_reached` | 3 |
+| (g) The engine is unavailable and the deployment returns `Held` for that (N4-23). A asks for 12000 | `Blocked`, `hold_limit_reached`, `engine_verdict` `null` | 3 |
+| (h) The middleware is in Shadow mode. A asks for 12000 | `Held` with `would_have_held` `true`, and the tool runs | 3 |
+| (i) The limit is lowered to 2. A asks for 12000 | `Blocked`, `hold_limit_reached`. No open hold ends | 3 |
+
 ## 9. Migration policy
 
 This specification adopts the suite-level migration policy, restated normatively at `eatp/00-suite-conformance.md@v1.2` §4 and owned by `eatp/08-algorithm-identifier.md@v1.5` §7 (the transition table at §7.2, the `adoption_date` binding at §7.1). Verdict audit anchors emitted by the middleware are signed records and inherit that schedule.
@@ -1600,6 +1672,10 @@ An adversary who can trigger frequent posture transitions, role reassignments, o
 ### 10.3 Held-zone exhaustion
 
 An adversary who triggers many Held zones can exhaust the supervisor's attention budget, leading to either rubber-stamp approvals or denial of legitimate calls. The structural defense is the rate-limit and escalation rules of §6.2 (FailAudited) and the supervisor's gradient threshold tuning per PACT Core Thesis §5.4. A conformant supervisor surface SHOULD batch Held actions and present them with full context (the captured envelope, the action's full dimension set, and the engine's bounding dimensions) so that resolution decisions are informed; rubber-stamping is a process failure, not a middleware failure.
+
+A deployment can limit the open holds of each agent (N4-44).
+
+A client that ignores the handle of a held call and calls again opens a second hold, and if both are approved the action happens twice. The middleware cannot tell this from two actions that are both wanted, such as two equal payments, so a call without the handle stays a call of its own (`interoperability/02-mcp-transports.md@v1.6` N8). The surface SHOULD tell the person when another call of the same agent has the same `transport_uniform_id` and is open, or was approved in the last 24 hours. The value changes with the content-hash key, so a repeat after a change of key is not found.
 
 ### 10.4 FailAudited as backdoor
 

@@ -419,7 +419,7 @@ The reasoning signature is created by the entity that creates the Audit Anchor �
 
 ### Audit Anchor profiles
 
-These are the profiles (`02-trust-lineage-chain.md@v0.9` B-7(c)) of the anchors this document requires. They use the notation of `eatp/02` § *Profile conventions*. In this section `eatp/02` is cited at v0.9, `eatp/09` at `09-tiered-audit-dispatcher.md@v1.7` and `pact/04` at `04-mcp-governance-enforcer.md@v1.11`.
+These are the profiles (`02-trust-lineage-chain.md@v0.9` B-7(c)) of the anchors this document requires. They use the notation of `eatp/02` § *Profile conventions*. In this section `eatp/02` is cited at v0.9, `eatp/09` at `09-tiered-audit-dispatcher.md@v1.7` and `pact/04` at `04-mcp-governance-enforcer.md@v1.12`.
 
 | Subtype | Owner | Tier | Severity | `outcome` status / result |
 | --- | --- | --- | --- | --- |

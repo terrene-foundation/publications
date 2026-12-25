@@ -32,6 +32,7 @@ listed was ever published.
 | B-7(i) names the member that carries an anchor's signature, and takes from `eatp/08` SIG-1 to SIG-3 what is signed and how it is written. B-7(j) fixes the input of `lineage_hash`. New vectors give keys, signatures and a lineage (N02-LIN-01 to N02-LIN-16). § *What each signature covers* states the same for every other signed record. LR-1 to LR-6 close the member lists of the records of Elements 1 to 4 under a format marker of their own (N02-REC-01 to N02-REC-11). A marked delegation names its delegate's key, and a marked attestation names its source grant. Unmarked records stay valid. The Timestamp of a Genesis Record is carried in `created`. No member is added to an anchor, and no published hash or byte count changes | v0.7 | 2026-12-25 |
 | New clauses KP-1 to KP-6 fix one form in which a party proves that it holds its key: an agent to a server, and a delegate to its delegator. New vectors N02-KEY-01 to N02-KEY-18. `delegate_key` may now name the key of an agent that signs only such proofs. LR-7 asks for its proof in this form. LR-7 also says who may attest, and § *Issuance Preconditions* refers to it (N02-REC-12). No record already issued changes, except that an attestation which the agent itself, or a party below it, issued for the agent is no longer verified (LR-7). `eatp-lineage-1` and `eatp-record-1` stay | v0.8 | 2026-12-25 |
 | The table after B-0 and *Profiles* list `interoperability/02` N9, the profile of `caller_refusals`, and the table lists the new versions of `eatp/06`, `pact/03`, `pact/04` and `interoperability/02`. `pact_tool_result` has one more value. No other clause changes, and no record already issued changes. A verifier accepts the new subtype and the new value only once it knows them | v0.9 | 2026-12-25 |
+| Editorial. The table after B-0 lists `pact/04` v1.12 and `pact/06` v1.2, and the list above it names one more value of `reason.code`. No clause changes, and no clause has a verifier of v0.9 refuse the new value, so the version stays | v0.9 | 2026-12-25 |
 
 **What an existing deployment must do for v0.9.** Verifiers learn the profile of `caller_refusals` (`interoperability/02` N9) and the value `input_required` of `result_status` (`pact/04` §6.3.2). Only then do servers write either. A verifier that stays at v0.8 refuses such an anchor, and reports the first as `profile-unknown` (B-0). `record_format` stays `eatp-record-1`.
 
@@ -576,6 +577,7 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 - `pact/05` v1.7 adds the value `envelope-member-unrecognized` of `error_code` to `pact_skill_install_rejected` (N7-S-04, N7-V-07).
 - `pact/04` v1.8 adds values of `reason.code` to `pact_verdict`, for a deployment that has adopted `pact/07`. On such a block `gradient_owner` is `null`, and `first_verdict_anchor_hash` is present where the block refuses the approval or the confirmation of a held action (N4-43).
 - `pact/04` v1.11 adds the value `input_required` of `result_status` to `pact_tool_result`, with the same value in `outcome.result`. Where a client has answered questions during a call, `transport_uniform_id` covers the answers too (§3.4 there). A call without answers keeps its value.
+- `pact/04` v1.12 adds the value `hold_limit_reached` of `reason.code` to `pact_verdict`, for a deployment that limits open holds. On such a refusal `gradient_owner` is `null` (N4-44).
 - `interoperability/02` v1.6 adds the subtype `caller_refusals` (N9 there).
 - `lineage_hash` is the hash of the lineage object that v0.7 defines (B-7(j)). No earlier version said what it was the hash of. v0.7 also names the member that carries the signature, which is not a signed member (B-7(i)).
 
@@ -594,9 +596,9 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 | `pact/01` | `01-accountability-grammar.md@v1.2`; also v1.1 |
 | `pact/02` | `02-operating-envelope.md@v1.2`; also v1.1 |
 | `pact/03` | `03-knowledge-clearance.md@v1.1`; also v1.0 |
-| `pact/04` | `04-mcp-governance-enforcer.md@v1.11`; also v1.10, v1.9, v1.8, v1.7.1 and v1.7 |
+| `pact/04` | `04-mcp-governance-enforcer.md@v1.12`; also v1.11, v1.10, v1.9, v1.8, v1.7.1 and v1.7 |
 | `pact/05` | `05-envelope-schema.md@v1.7`; also v1.6, v1.5 and v1.4 |
-| `pact/06` | `06-governance-telemetry.md@v1.1`; also v1.0 |
+| `pact/06` | `06-governance-telemetry.md@v1.2`; also v1.1 and v1.0 |
 | `pact/07` | `07-limits-schedule-binding.md@v1.0` |
 | `interoperability/02` | `02-mcp-transports.md@v1.6`; also v1.5, v1.4 and v1.3 |
 
