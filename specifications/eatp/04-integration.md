@@ -508,18 +508,16 @@ For cross-system integration, export EATP trust chains as standard tokens:
 
 ```python
 from kailash.trust.interop.jwt import export_chain_as_jwt
-from kailash.trust.interop.w3c_vc import export_as_verifiable_credential
 from kailash.trust.interop.ucan import to_ucan
 
 # JWT for API authentication
 jwt_token = export_chain_as_jwt(chain, signing_key)
 
-# W3C VC for cross-organization trust
-vc = export_as_verifiable_credential(chain, "did:eatp:org-acme", signing_key)
-
 # UCAN for decentralized delegation
 ucan_token = to_ucan(delegation, signing_key)
 ```
+
+For trust between organizations, a W3C Verifiable Credential carries the signed records themselves. `eatp/06` § *W3C Verifiable Credentials* defines it.
 
 ## Implementation Requirements
 

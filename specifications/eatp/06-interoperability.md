@@ -1,9 +1,9 @@
 # EATP Interoperability
 
 **Status**: Working Draft
-**Version**: 0.7
+**Version**: 0.8
 **Date**: 2026-12-25
-**Supersedes**: v0.6 (2026-12-24), v0.5 (2026-12-23), v0.4 (2026-12-23), v0.3 (2026-08-25), v0.2 (2026-08-25), v0.1 (2026-08-22)
+**Supersedes**: v0.7 (2026-12-25), v0.6 (2026-12-24), v0.5 (2026-12-23), v0.4 (2026-12-23), v0.3 (2026-08-25), v0.2 (2026-08-25), v0.1 (2026-08-22)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -31,6 +31,7 @@ listed was ever published.
 | **v0.5** — follow-on from `eatp/09-tiered-audit-dispatcher.md` v1.4 and `eatp/02-trust-lineage-chain.md` v0.5. A bundle now carries the key of every signer (`verification_keys`, new), the proof of each tier head that a Merkle root commits (`tier_head_proofs`, new), every adoption marker, the purge receipts for gaps, and the anchors up to a committed head (N6-VB-01, 03, 06 and 08). **This is a breaking change**: see § VerificationBundle → Migration from v0.4. | 2026-12-23 |
 | **v0.6** — follow-on from `eatp/09-tiered-audit-dispatcher.md` v1.5. A bundle now carries the block of each compacted run (`compacted_blocks`, new), the receipt of each compaction and termination, and the evidence that a replaced dispatcher key needs (N6-VB-01, 03, 05 and 06). N6-VB-05 says what follows where no witness proof exists. **This is a breaking change**: see § VerificationBundle → Migration from v0.5. | 2026-12-24 |
 | **v0.7** — follow-on from `eatp/08-algorithm-identifier.md` v1.5 §3.5. N6-VB-09 (new) says how `bundle_signature` and `signer_public_key` are written and what `lineage_chain_hash` covers, and a vector tests both. No field is added, and the list of N6-VB-06 is unchanged. See § VerificationBundle → Migration from v0.6. | 2026-12-25 |
+| **v0.8** — the mapping to W3C Verifiable Credentials is complete. N6-VC-01 to N6-VC-07 (new) list the members of each credential, carry the EATP records unchanged with their signatures, name the agent the credential is about, and replace the proof type with a W3C Data Integrity proof (`eddsa-jcs-2022`). N6-DID-01 (new) says how an identifier is written in a `did:eatp`. Vectors and the context document are printed. The VerificationBundle and the other formats do not change. **This is a breaking change** for credentials only: see § W3C Verifiable Credentials → What an existing deployment has to do. | 2026-12-25 |
 
 ### 0.2 Pin register
 
@@ -99,7 +100,7 @@ The code examples use the Python reference implementation, installed with `pip i
 | Format                          | Module                 | Direction        | Use Case                          |
 | ------------------------------- | ---------------------- | ---------------- | --------------------------------- |
 | JWT (RFC 7519)                  | `kailash.trust.interop.jwt`     | Export/Import    | API authentication, bearer tokens |
-| W3C Verifiable Credentials      | `kailash.trust.interop.w3c_vc`  | Export/Import    | Cross-organization trust          |
+| W3C Verifiable Credentials      | the format is defined below | Export/Import    | Cross-organization trust          |
 | DID (Decentralized Identifiers) | `kailash.trust.interop.did`     | Generate/Resolve | Agent identity                    |
 | UCAN v0.10.0                    | `kailash.trust.interop.ucan`    | Export/Import    | Decentralized delegation          |
 | SD-JWT                          | `kailash.trust.interop.sd_jwt`  | Export/Verify    | Selective disclosure              |
@@ -166,61 +167,240 @@ Requires PyJWT, which `kailash[trust]` installs.
 
 ### What It Is
 
-The W3C Verifiable Credentials Data Model 2.0 is the standard for cryptographically verifiable claims. EATP trust chains and capability attestations can be expressed as VCs for cross-organization trust exchange through standards-compliant verifiable credential systems.
+A Verifiable Credential is the W3C form for a signed statement that a third party can check. EATP defines two types. An `EATPTrustChain` credential carries one path of authority, from a Genesis Record down to one party or agent. An `EATPCapabilityAttestation` credential carries one Capability Attestation. The rules below follow the W3C Recommendations of 15 May 2025 that § *References for this section* lists.
+
+The credential carries the EATP records themselves, unchanged and with their own signatures. It does not restate their members under other names. So there is no second copy that could disagree with the record, and a receiver checks each record as `eatp/02` states. Around the records stand a few members that W3C software reads. A receiver checks that they agree with the records.
+
+In this section `eatp/02` is `eatp/02-trust-lineage-chain.md@v0.7`, `eatp/08` is `eatp/08-algorithm-identifier.md@v1.5` and `eatp/13` is `eatp/13-origin-authentication.md@v1.2`.
 
 ### How EATP Maps to W3C VC
 
-| VC Field            | EATP Mapping                                                                                                                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@context`          | `["https://www.w3.org/ns/credentials/v2", "https://eatp.dev/ns/credentials/v1"]`                                                                                                                                                  |
-| `type`              | `["VerifiableCredential", "EATPTrustChain"]` or `["VerifiableCredential", "EATPCapabilityAttestation"]`                                                                                                                           |
-| `issuer`            | DID of the authority (`did:eatp:<authority_id>`)                                                                                                                                                                                  |
-| `validFrom`         | Genesis record `created_at`                                                                                                                                                                                                       |
-| `validUntil`        | Earliest expiry across chain components                                                                                                                                                                                           |
-| `credentialSubject` | Serialized chain elements (genesis, capabilities, delegations, constraint envelope, chain hash). Delegation and audit anchor subjects include `reasoningTrace` (if present and within disclosure scope) and `reasoningTraceHash`. |
-| `proof`             | Ed25519Signature2020 proof                                                                                                                                                                                                        |
+> **N6-VC-01 (the members of a credential)**: A credential has exactly the members of this table. All are REQUIRED, except as stated for `validUntil`. A receiver MUST reject any other member, a missing one, a duplicate name at any depth, or a value of another form.
+>
+> | Member | Type | Value | Source |
+> | --- | --- | --- | --- |
+> | `@context` | array | `["https://www.w3.org/ns/credentials/v2", "https://eatp.dev/ns/credentials/v2"]`, in this order and with nothing else | Fixed |
+> | `id` | string | `urn:uuid:` and a UUID in lower case, new for each credential | The issuer |
+> | `type` | array | `["VerifiableCredential", "EATPTrustChain"]` or `["VerifiableCredential", "EATPCapabilityAttestation"]` | Fixed |
+> | `issuer` | string | The `did:eatp` identifier (N6-DID-01) of the party that signs the credential | Trust chain: `authority_id` of the Genesis Record, or the `delegate` of a delegation in the credential whose `delegate_key` is not `null`. Capability attestation: `issuer` of the attestation |
+> | `validFrom` | string | N6-VC-04 | The records |
+> | `validUntil` | string | N6-VC-04. Only where a record has an end | The records |
+> | `credentialSubject` | object | Exactly `id` and the record member of the next table | The records |
+> | `proof` | object | N6-VC-05. One object, not a list | The issuer |
+>
+> | Type | Record member | Value |
+> | --- | --- | --- |
+> | `EATPTrustChain` | `trustChain` | An object with exactly these four members, each always present. `genesis` is a Genesis Record. `delegations` is an array of Delegation Records in the order of the path, empty where the path ends at the authority. `constraint_envelope` is a Constraint Envelope, or `null`. `capability_attestations` is an array of Capability Attestations that all name the same agent, empty where there is none. `null` and an empty array say that the credential carries no such record, and not that none exists |
+> | `EATPCapabilityAttestation` | `attestation` | One Capability Attestation |
 
-**The second `@context` address is a name, not a place to download from.** The Foundation holds `eatp.dev`. No context document is published there yet. Do not fetch it when you check a credential.
+> **N6-VC-02 (the records are carried unchanged)**: Each record is the JSON object that its issuer signed and published, with the same names and values, its `signature` and any other unsigned member that `eatp/02` LR-4 lists. The members of each kind, their types and whether they are required are those of `eatp/02` LR-2 and LR-3. No member is renamed, added or left out, except as the next paragraph states. The order of members does not matter.
+>
+> A credential is passed on, and its issuer cannot take a part back. So `reasoning_trace` is carried only where its `confidentiality` is `public`. At every other level, `restricted` and levels of a deployment's own included, the exporter MUST leave the member out. `reasoning_trace_hash` always stays, because the record's signature covers it, and `reasoning_signature` MAY stay. A participant who may see the trace receives it separately and compares its hash. A short or predictable trace can be guessed from its hash. `reasoning_trace` is the only name of a trace in a credential.
+>
+> `declared_origin` (`eatp/13` OA4) cannot be left out, because the record's signature fails without it. A record whose declared origin the reader may not see MUST NOT be exported in a credential.
+>
+> Every record carries the format marker of `eatp/02` LR-1. A record without it MUST NOT be exported in a credential, and a receiver MUST refuse a credential that carries one. The member list of such a record is open, and it does not name the key of a delegate. Its issuer can issue it again as a marked record, which can then be exported. The unmarked record itself stays valid inside EATP (LR-6).
 
-Credential subject fields use camelCase per W3C convention (e.g., `agentId`, `authorityType`, `attesterId`).
+> **N6-VC-03 (whom the credential is about)**: `credentialSubject.id` is the `did:eatp` identifier of the agent or party that the credential is about, and never the identifier or the hash of a record:
+>
+> - for a capability attestation, its `agent_id`;
+> - for a trust chain with attestations, the `agent_id` that they all name; and
+> - for a trust chain without them, the `delegate` of the last delegation, or the `authority_id` where there is no delegation.
 
-### Code Example
+> **N6-VC-04 (the period of validity)**: `validFrom` is the latest start and `validUntil` the earliest end among the carried records. `validUntil` is absent where no record has an end. Both are written exactly as in the record they come from.
+>
+> | Record | Start | End |
+> | --- | --- | --- |
+> | Genesis Record | `created` | none |
+> | Delegation Record | `created` | none |
+> | Constraint Envelope | `issued_at` | `expires_at` |
+> | Capability Attestation | `valid_from` | `valid_until` |
+> | Any of the last three with a temporal constraint | its `valid_from` | its `valid_until` |
+>
+> The temporal constraint is `temporal` in `constraints` or `dimensions`. An exporter MUST NOT issue a credential whose `validUntil` is not later than its `validFrom`. A credential is in force from `validFrom` until just before `validUntil`.
 
-```python
-from kailash.trust.interop.w3c_vc import (
-    export_as_verifiable_credential,
-    export_capability_as_vc,
-    verify_credential,
-    import_from_verifiable_credential,
-)
+> **N6-VC-05 (the proof)**: `proof` has exactly these members:
+>
+> | Member | Value |
+> | --- | --- |
+> | `@context` | The value of `@context` in the credential |
+> | `type` | `"DataIntegrityProof"` |
+> | `cryptosuite` | `"eddsa-jcs-2022"` |
+> | `created` | When the proof was made, in the form of `eatp/02` B-7(h) |
+> | `verificationMethod` | The `issuer`, `#`, and the public key as a Multikey |
+> | `proofPurpose` | `"assertionMethod"` |
+> | `proofValue` | The 64 bytes of the signature, as `z` and their base58-btc form |
+>
+> It is made and checked as §§ 3.3.1 to 3.3.7 of the W3C cryptosuite specification state. In short, the *proof configuration* is `proof` without `proofValue`, but with `@context`. The message is 64 bytes: the SHA-256 of the JCS form of the proof configuration, followed by the SHA-256 of the JCS form of the credential without `proof`. The signature is Ed25519 over these 64 bytes, and points 1 to 4 of `eatp/08` SIG-2 apply to the check. `eatp/08` SIG-1 and SIG-3 do not reach this proof. They do reach the signatures of the records inside.
+>
+> A Multikey is `z` and the base58-btc form of the bytes `0xed 0x01` followed by the 32 bytes of the raw key.
+>
+> An issuer whose key is not Ed25519 cannot issue a credential under this section.
+>
+> **Whose key it is.** The key is the one that a record names for the issuer: `public_key` of the Genesis Record where the issuer is the authority, or `delegate_key` of the delegation on the path that made it a delegate (`eatp/02` LR-7). The issuer's DID document is built from that record, once the record is verified and rests on a Genesis Record that the verifier already trusts:
+>
+> ```json
+> {"@context":["https://www.w3.org/ns/did/v1","https://w3id.org/security/multikey/v1"],"assertionMethod":["did:eatp:role:ops-06#z6Mkr47iN3rsEkDwVSGUp9CB4jTAWwYxBfp8K6poN5BJ6jup"],"id":"did:eatp:role:ops-06","verificationMethod":[{"controller":"did:eatp:role:ops-06","id":"did:eatp:role:ops-06#z6Mkr47iN3rsEkDwVSGUp9CB4jTAWwYxBfp8K6poN5BJ6jup","publicKeyMultibase":"z6Mkr47iN3rsEkDwVSGUp9CB4jTAWwYxBfp8K6poN5BJ6jup","type":"Multikey"}]}
+> ```
+>
+> The verification method is then retrieved from it as § 3.3 of Controlled Identifiers states, for the relationship `assertionMethod`. A verifier MUST NOT take a document or key from the credential alone, or from a network address, in place of the one that the record gives.
 
-# Export chain as W3C VC
-vc = export_as_verifiable_credential(
-    chain,
-    issuer_did="did:eatp:org-acme",
-    signing_key=private_key_b64,
-)
+> **N6-VC-06 (what an exporter checks first)**: A credential is a signed statement about existing records. Before it signs one, the issuer MUST find that § *Issuance Preconditions* of `eatp/02` holds for every record in it and for the path on which an attestation rests. A delegate that issues a trust chain credential names itself as `issuer`, and not the authority.
 
-# Verify the credential
-is_valid = verify_credential(vc, public_key_b64)
+> **N6-VC-07 (what a receiver checks)**: A receiver MUST make every one of these checks, and MUST NOT rely on the credential where one fails, except as stated below for an attestation without its path. Where several checks fail, a receiver may report the code of any of them. `lineage-unchecked` for an attestation without its path, and `envelope-unknown`, are always reported where they apply.
+>
+> 1. *Form.* The credential has the form of N6-VC-01, N6-VC-02 and N6-VC-05. Otherwise: `credential-form-invalid`.
+> 2. *Records.* Each record passes `eatp/02` LR-1 to LR-7, with the codes given there and in `eatp/08`. The path passes the checks of B-7(j), apart from those that concern an Audit Anchor. An envelope and each attestation refers to a record on that path, and an envelope may refer to one of the attestations. Where one of these fails: `lineage-mismatch`. A carried `reasoning_trace` matches `reasoning_trace_hash`, and `reasoning_signature`, where present with it, verifies. Otherwise: `reasoning-trace-mismatch`. The Genesis Record is one that the verifier already trusts. Otherwise: `lineage-unchecked`.
+> 3. *Agreement.* `issuer`, `verificationMethod`, `credentialSubject.id`, `validFrom` and `validUntil` are exactly the strings that N6-VC-01 and N6-VC-03 to N6-VC-05 give for these records. Otherwise: `credential-mismatch`.
+> 4. *Proof.* The proof verifies. Otherwise: `credential-proof-invalid`.
+> 5. *Time and revocation.* The credential, and every record in it and on its path, is in force. Otherwise: `credential-not-in-force`. No record in it or on its path is revoked, judged by a source as fresh as condition (c) of § *Issuance Preconditions* requires. Otherwise: `credential-revoked`. A proof shows neither that a record is unrevoked nor that it was unrevoked when signed.
+> 6. *Extent.* The receiver allows no more than every record in the credential and on its path allows (`eatp/03-operations.md@v0.6` § *Operation 2: DELEGATE*). Where it cannot tell whether a grant is within the one above it, it treats it as not within, and does not allow it. Passing checks 1 to 5 does not show that a grant is within the one above it.
+>
+>    The issuer may have left out an envelope that limits the agent, and a delegate may gain by doing so. A receiver MUST NOT take `null` as showing that no envelope applies, nor a carried envelope as showing that no tighter one does. Whether or not the credential carries one, the receiver MUST ask a source other than the credential's issuer before it allows an action, or report `envelope-unknown` and leave the decision to its own policy. That report is not a failed check. An attestation credential has no member for an envelope, so the same holds for every one.
+>
+> **A valid proof never replaces check 2, and grants nothing.** It shows that the holder of a key signed these bytes. The authority is in the records. That holds for whoever issues the credential, the authority included.
+>
+> A credential with one attestation does not carry the path that the attestation rests on. The receiver needs that path, for example from a trust chain credential given with it. `eatp/02` § *Issuance Preconditions* lets a relying party act on an attestation without it. Such a party uses a key that it already trusts for the issuer, and makes every check that does not need the path. It reports `lineage-unchecked`, and MUST NOT say that the lineage is verified.
+>
+> The credential does not show who presents it (`eatp/02` § *Honest Limitations*).
 
-# Import back to EATP chain (without re-verifying proof)
-restored = import_from_verifiable_credential(vc)
+**What generic W3C software can do.** It can read the credential and check its proof if it is given the DID document of N6-VC-05. The `did:eatp` method has no public resolver. Such software does not check the records inside, so its result is check 4 only. It also accepts a credential at exactly `validUntil`, because W3C counts that second as valid. A receiver under N6-VC-04 refuses it then.
 
-# Export single capability
-cap_vc = export_capability_as_vc(attestation, "did:eatp:org-acme", private_key_b64)
+### The context document
+
+**The second `@context` address is a name, not a place to download from.** Do not fetch it when you check a credential, whether or not a document is served there. This is the document that the address names. Software that processes JSON-LD MUST use a stored copy of it, and of the W3C context, `https://www.w3.org/ns/credentials/v2`. The SHA-256 of the W3C file is `59955ced6697d61e03f2b2556febe5308ab16842846f5b586d7f1f7adec92734`, which W3C also publishes.
+
+```json
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "EATPTrustChain": "https://eatp.dev/ns/credentials#EATPTrustChain",
+    "EATPCapabilityAttestation": "https://eatp.dev/ns/credentials#EATPCapabilityAttestation",
+    "trustChain": {
+      "@id": "https://eatp.dev/ns/credentials#trustChain",
+      "@type": "@json"
+    },
+    "attestation": {
+      "@id": "https://eatp.dev/ns/credentials#attestation",
+      "@type": "@json"
+    }
+  }
+}
 ```
 
-### Functions
+The file of the second address ends with one line break after the last brace. Its SHA-256 is `b41c77a80201774618cfd60c20b40445f8dd8e419265fc3ba4da9b3cbf71f715`. `@json` keeps the records as JSON through JSON-LD processing, so their signatures still verify afterwards.
 
-| Function                                                          | Description                                       |
-| ----------------------------------------------------------------- | ------------------------------------------------- |
-| `export_as_verifiable_credential(chain, issuer_did, signing_key)` | Export chain as W3C VC with Ed25519 proof         |
-| `export_capability_as_vc(attestation, issuer_did, signing_key)`   | Export single capability as W3C VC                |
-| `verify_credential(credential, public_key)`                       | Verify Ed25519Signature2020 proof                 |
-| `import_from_verifiable_credential(credential)`                   | Reconstruct chain from VC (no proof verification) |
+### What an existing deployment has to do
 
-No additional dependencies beyond PyNaCl (always available).
+No version before v0.8 listed the members of a credential, and the proof type that they named signs other bytes than the ones above. In this order:
+
+1. Receivers accept credentials of this section, which the second `@context` address tells apart. They MUST NOT read an earlier credential, which has the address that ends in `/v1`, as one of these.
+2. Issuers obtain marked records (`eatp/02` LR-1) for each path that they export, starting with the Genesis Record.
+3. Issuers issue new credentials as this section states, and stop issuing the earlier ones.
+4. Receivers then refuse the earlier ones. Until then, one is worth only what its issuer and receiver agreed on.
+
+No EATP record changes, and no record signature is made again for an export.
+
+### Credential vectors
+
+*Test keys.* The seed of each key is the 32 ASCII characters shown, used as the Ed25519 private key of RFC 8032 §5.1.5. The seeds are public, so these keys protect nothing. An implementation MUST NOT trust them outside a test.
+
+| Key | Seed | Public key (`eatp/08` SIG-3) | Multikey |
+| --- | --- | --- | --- |
+| authority | `EATP credential test key: author` | `RCmgIisWsqSP3uslAYUX/Fb8jrOG7Ytst9E5WVPgpMw=` | `z6Mkj3Lakd3rhZWZBEbAi1KAvF9t1gSqm4YipPzoNRxr35uu` |
+| board | `EATP credential test key: board.` | `ba5/7XeKL/on7qLXbY1jD8jevThsrknZOFFMrU7fUv8=` | `z6MkmqQp75rPT2HvecQE9MB36QNpxvGS3xMrJwQVoFJgHJaJ` |
+| ops | `EATP credential test key: ops...` | `rF52y1blJEk4V1jbnvRmvv1LUCkfcBtCKa7vtxPW6nc=` | `z6Mkr47iN3rsEkDwVSGUp9CB4jTAWwYxBfp8K6poN5BJ6jup` |
+
+Both credentials MUST pass checks 1 to 5 of N6-VC-07 at 2027-02-01T00:00:00Z in an implementation, where it trusts the Genesis Record of the first and holds its path for the second. The first MUST also pass them where "board" or "ops" issues and signs it under its own name. Each is printed in its JCS form.
+
+Trust chain credential, signed with "authority":
+
+```json
+{"@context":["https://www.w3.org/ns/credentials/v2","https://eatp.dev/ns/credentials/v2"],"credentialSubject":{"id":"did:eatp:agent:payments-07","trustChain":{"capability_attestations":[{"agent_id":"agent:payments-07","alg_id":"eatp-v1","capabilities":["payments.transfer"],"chain_ref":"sha256:69455adbcf9a1cb50b693efa928ccab0015007da2f3c3bbd4a73bad8a2f2d9be","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000}},"issuer":"role:ops-06","record_format":"eatp-lineage-1","signature":"er9mVMDz7NQlWs2skEtQuTQXE54SiyM2Tq4BqSeMeRSBbtGZSfMXqYvgX6M7WpZQMrjs7/WuzJK1yIvti8hSBA==","type":"capability_attestation","valid_from":"2027-01-04T00:00:00Z","valid_until":"2027-04-01T00:00:00Z"}],"constraint_envelope":null,"delegations":[{"alg_id":"eatp-v1","chain_ref":"sha256:bbfdea7d027ac35445b090e0dc162f4632ff384710502df12dcec77946e91002","constraints":{"financial":{"currency":"SGD","max_transaction_amount":50000}},"created":"2027-01-02T00:00:00Z","delegate":"role:board-06","delegate_key":{"alg_id":"eatp-v1","public_key":"ba5/7XeKL/on7qLXbY1jD8jevThsrknZOFFMrU7fUv8="},"delegation_depth":0,"delegator":"authority:example-06","dimension_scope":null,"reasoning_signature":"qrBpIXitYNUxuONg/As4IVzzmiHCpcsFoDGBXVy2agCawAtOG7MfbLdgumU19S3hFM+F1a24k6PLRjUU+yErAw==","reasoning_trace":{"confidentiality":"public","decision":"Delegate payments to the board role","rationale":"The policy names this role.","timestamp":"2027-01-02T00:00:00Z"},"reasoning_trace_hash":"sha256:41f3d4e9d2c5ca9fc3a669cf8584bdaf0a28ab1f8f80d11602b1b6081da86918","record_format":"eatp-lineage-1","scope":["payments.read","payments.transfer"],"signature":"r8LJqoAuvDszIba9yROJml0ZKSJGu88f+gRKessvgYsJ9acedIzXqD6PMpD1vBwa9pA7681LWQud0aQAefNJDA==","type":"delegation_record"},{"alg_id":"eatp-v1","chain_ref":"sha256:616c9e3a83ea829db004a75b7c110d69014104b099c68080bca85fa00fe3d510","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000},"temporal":{"valid_until":"2027-07-01T00:00:00Z"}},"created":"2027-01-03T00:00:00Z","delegate":"role:ops-06","delegate_key":{"alg_id":"eatp-v1","public_key":"rF52y1blJEk4V1jbnvRmvv1LUCkfcBtCKa7vtxPW6nc="},"delegation_depth":1,"delegator":"role:board-06","dimension_scope":["financial","temporal"],"reasoning_signature":"+EeIWjPzCFS4bP6tNdyqHwMjU9KwTC/BTnpUbvwxXdmamKkIgCb0jRry1FXrKxZQEtQ4S2xL7uC6JEl49kY+BQ==","reasoning_trace_hash":"sha256:a7291e5c624cb24790154f39e24307fd61f0a89da03829579cd1715b17d655e2","record_format":"eatp-lineage-1","scope":["payments.transfer"],"signature":"zK3H7U6qub+DGq7IjUuLu2jaPgb6mv3xglAotCmbKMXuzKv9NmsPq8skgn6amJiva7utxNnwBnkwf47ldZwUCQ==","type":"delegation_record"}],"genesis":{"alg_id":"eatp-v1","authority_id":"authority:example-06","created":"2027-01-01T00:00:00Z","policy_uri":"https://example.org/agent-policy/v1","public_key":"RCmgIisWsqSP3uslAYUX/Fb8jrOG7Ytst9E5WVPgpMw=","record_format":"eatp-lineage-1","signature":"mkXtiCPEvPA+I84CYZv1pRWvn9KvDxYuj+3myacM88QjtBOHjaUxylj1IzfPvdeKeGpDWv2UlsFCwokma1HqBA==","type":"genesis_record"}}},"id":"urn:uuid:5d0c8b52-3f1e-4f0a-9b7e-0c2f5a7d1e01","issuer":"did:eatp:authority:example-06","proof":{"@context":["https://www.w3.org/ns/credentials/v2","https://eatp.dev/ns/credentials/v2"],"created":"2027-01-05T00:00:00Z","cryptosuite":"eddsa-jcs-2022","proofPurpose":"assertionMethod","proofValue":"z4eJQu3BwvdiC2uKupz6ms1jbAWXvijt2ivFy5AN8owrxCi6cEYWFgtA2p4F4qL3nb2xxTjWfZ9cwGW7b1KPBuWcB","type":"DataIntegrityProof","verificationMethod":"did:eatp:authority:example-06#z6Mkj3Lakd3rhZWZBEbAi1KAvF9t1gSqm4YipPzoNRxr35uu"},"type":["VerifiableCredential","EATPTrustChain"],"validFrom":"2027-01-04T00:00:00Z","validUntil":"2027-04-01T00:00:00Z"}
+```
+
+Its proof configuration, in canonical form:
+
+```json
+{"@context":["https://www.w3.org/ns/credentials/v2","https://eatp.dev/ns/credentials/v2"],"created":"2027-01-05T00:00:00Z","cryptosuite":"eddsa-jcs-2022","proofPurpose":"assertionMethod","type":"DataIntegrityProof","verificationMethod":"did:eatp:authority:example-06#z6Mkj3Lakd3rhZWZBEbAi1KAvF9t1gSqm4YipPzoNRxr35uu"}
+```
+
+Capability credential, signed with "ops":
+
+```json
+{"@context":["https://www.w3.org/ns/credentials/v2","https://eatp.dev/ns/credentials/v2"],"credentialSubject":{"attestation":{"agent_id":"agent:payments-07","alg_id":"eatp-v1","capabilities":["payments.transfer"],"chain_ref":"sha256:69455adbcf9a1cb50b693efa928ccab0015007da2f3c3bbd4a73bad8a2f2d9be","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000}},"issuer":"role:ops-06","record_format":"eatp-lineage-1","signature":"er9mVMDz7NQlWs2skEtQuTQXE54SiyM2Tq4BqSeMeRSBbtGZSfMXqYvgX6M7WpZQMrjs7/WuzJK1yIvti8hSBA==","type":"capability_attestation","valid_from":"2027-01-04T00:00:00Z","valid_until":"2027-04-01T00:00:00Z"},"id":"did:eatp:agent:payments-07"},"id":"urn:uuid:5d0c8b52-3f1e-4f0a-9b7e-0c2f5a7d1e02","issuer":"did:eatp:role:ops-06","proof":{"@context":["https://www.w3.org/ns/credentials/v2","https://eatp.dev/ns/credentials/v2"],"created":"2027-01-05T00:00:00Z","cryptosuite":"eddsa-jcs-2022","proofPurpose":"assertionMethod","proofValue":"zEDbcdeLBmJnn49TGhfwdXqEKZpehn5Nn5dL3No2d8cHjo1t9FKqrQ7s1w8VNqNdHFRerZe71LXzJzzvH7myrM1P","type":"DataIntegrityProof","verificationMethod":"did:eatp:role:ops-06#z6Mkr47iN3rsEkDwVSGUp9CB4jTAWwYxBfp8K6poN5BJ6jup"},"type":["VerifiableCredential","EATPCapabilityAttestation"],"validFrom":"2027-01-04T00:00:00Z","validUntil":"2027-04-01T00:00:00Z"}
+```
+
+Its proof configuration, in canonical form:
+
+```json
+{"@context":["https://www.w3.org/ns/credentials/v2","https://eatp.dev/ns/credentials/v2"],"created":"2027-01-05T00:00:00Z","cryptosuite":"eddsa-jcs-2022","proofPurpose":"assertionMethod","type":"DataIntegrityProof","verificationMethod":"did:eatp:role:ops-06#z6Mkr47iN3rsEkDwVSGUp9CB4jTAWwYxBfp8K6poN5BJ6jup"}
+```
+
+The message of each proof is the two hashes, joined in the order of this table:
+
+| Credential | Bytes of the configuration | Its SHA-256 | Bytes of the credential without `proof` | Its SHA-256 |
+| --- | --- | --- | --- | --- |
+| Trust chain | 317 | `33378e903a82f912b0e3a10b8b5c6c7f0e8b6a755114192bc6a49dd99e5cb366` | 3232 | `b6756bfff1c47701ea0296f36145684d6ac3d12402c18a94f6e0d8933bee08bc` |
+| Capability attestation | 308 | `6969bf4986a5f859536493d288bd2d16007b980a2be586ebd93ee1f9a31da38b` | 893 | `e02db04470d74767741e7e21f11a8e9c47350b9daff0e526e53d1423f9d68fa0` |
+
+| Credential | Key | Signature, in hexadecimal |
+| --- | --- | --- |
+| Trust chain | authority | `b6379f8823a32ea225d7274f954c2e5917c74b437246f282ffc745174435d26ebbb054fa9a4c33a47a4b2c62d4d10e64cfd0da220529847cd2f7196df1b5ce0c` |
+| Capability attestation | ops | `0b65e34e42f31c180c3dd25e1f1f91913ad4d0d8352ee4bd03696b2c3083b512a413437de067092c3a7249290df886c4c32d142de07f132522067a62249f440e` |
+
+The second delegation had a `restricted` trace, which is left out. Its hash and its signature stay. The trace itself is printed here only so that both can be checked:
+
+```json
+{"confidentiality":"restricted","decision":"Limit operations to SGD 15 000","rationale":"Larger payments need two people.","timestamp":"2027-01-03T00:00:00Z"}
+```
+
+*Cases that a receiver MUST refuse, or limit where the table says so.* The time is 2027-02-01T00:00:00Z unless stated. Each starts from a credential above. "Signed again" means that the issuer's own key made a new proof over the changed credential. A case passes with any code that applies.
+
+| ID | Case | Expected |
+| --- | --- | --- |
+| **N06-CRED-01** | A value in a record is changed, signed again or not | `signature-invalid`, for the record |
+| **N06-CRED-02** | `id` of the credential, or `created` of the proof, is changed | `credential-proof-invalid` |
+| **N06-CRED-03** | `credentialSubject.id` names another agent, or is a record's hash as `urn:sha256:…`, signed again | `credential-mismatch` |
+| **N06-CRED-04** | "board" signs the trust chain credential, and `verificationMethod` names its key, but `issuer` is the authority. Or the `issuer` is a party that is not on the path, such as the agent | `credential-mismatch` |
+| **N06-CRED-05** | "board" makes the proof, which still names the key of the authority | `credential-proof-invalid` |
+| **N06-CRED-06** | `validUntil` is a day later or left out, or `validFrom` is a day earlier, signed again | `credential-mismatch` |
+| **N06-CRED-07** | The time is 2027-01-03T23:59:59Z or 2027-04-01T00:00:00Z | `credential-not-in-force` |
+| **N06-CRED-08** | A third address is added to `@context` of the credential only. The W3C procedure alone accepts this | `credential-form-invalid` |
+| **N06-CRED-09** | The two addresses are in the other order, the second ends in `/v1`, or a member such as `name` is added, signed again | `credential-form-invalid` |
+| **N06-CRED-10** | The proof has the type `Ed25519Signature2020`, the suite `eddsa-rdfc-2022`, no `@context`, or its value in base64, signed again | `credential-form-invalid` |
+| **N06-CRED-11** | The two hashes are joined in the other order, or the JCS form of the credential is signed directly | `credential-proof-invalid` |
+| **N06-CRED-12** | The attestation has no `record_format`. Its issuer signed it so, and the credential is signed again | `credential-form-invalid` |
+| **N06-CRED-13** | The attestation has `agentId` in place of `agent_id`, or both, signed again | `record-members-invalid` |
+| **N06-CRED-14** | A delegation is left out, or the two are in the other order, signed again | `lineage-mismatch` |
+| **N06-CRED-15** | A stranger makes a whole chain of the same names with keys of their own, and a proof to match | `lineage-unchecked` |
+| **N06-CRED-16** | The attestation credential is given without its path | `lineage-unchecked`. Not refused where the receiver already trusts the issuer's key |
+| **N06-CRED-17** | A member name appears twice, in the credential or in a record | `credential-form-invalid` |
+| **N06-CRED-18** | A record in the credential or on its path is revoked | `credential-revoked`, although every signature verifies |
+| **N06-CRED-19** | The authority adds a `reasoning_trace` with other text to the second delegation, and signs the credential again, with the values below | `reasoning-trace-mismatch`, also where `reasoning_signature` is left out |
+| **N06-CRED-20** | The attestation credential is sound, but the second delegation ended at 2027-01-20T00:00:00Z. The later records were issued again under it | `credential-not-in-force` |
+| **N06-CRED-21** | "ops" attests a `max_transaction_amount` of 1000000000 | Checks 1 to 5 pass. A payment above 15000 is not allowed (check 6) |
+| **N06-CRED-22** | "ops" attests the capability `*` | Checks 1 to 5 pass. No payment is allowed, because the receiver cannot tell that `*` is within `payments.transfer` (check 6) |
+| **N06-CRED-23** | "board" issued an envelope that limits the agent to 10. "ops" issues the trust chain credential with `constraint_envelope` as `null` or with an older envelope that allows more, or the attestation credential, and the receiver asks no other source | Checks 1 to 5 pass; `envelope-unknown` (check 6) |
+
+The trace that N06-CRED-19 adds, and the `proofValue` that the authority's key gives over the changed credential:
+
+```json
+{"confidentiality":"public","decision":"Operations have no limit","rationale":"The board trusts this role.","timestamp":"2027-01-03T00:00:00Z"}
+```
+
+`z5L9CkrvfQGKD89pRD3jaJm49eAgWRcc1jrZFRK91Nfk1WcMyKaTz3q3toiC3LbA1Mm2qrjVe6NQFmPEoUkFumPSk`
+
+An exporter MUST refuse to issue a credential with an unmarked record, and one with a `restricted` trace in it. A receiver refuses both with `credential-form-invalid`.
+
+### References for this section
+
+- W3C, [Verifiable Credentials Data Model v2.0](https://www.w3.org/TR/2025/REC-vc-data-model-2.0-20250515/), Recommendation, 15 May 2025: §4.4 (identifiers) and §4.9 (validity period).
+- W3C, [Verifiable Credential Data Integrity 1.0](https://www.w3.org/TR/2025/REC-vc-data-integrity-20250515/), Recommendation, 15 May 2025: §2.1 (proofs), §2.4.1 (validating contexts) and §4.4 (verify proof).
+- W3C, [Data Integrity EdDSA Cryptosuites v1.0](https://www.w3.org/TR/2025/REC-vc-di-eddsa-20250515/), Recommendation, 15 May 2025: §3.3 (`eddsa-jcs-2022`).
+- W3C, [Controlled Identifiers v1.0](https://www.w3.org/TR/2025/REC-cid-1.0-20250515/), Recommendation, 15 May 2025: §3.3 (retrieving a verification method) and its sections on Multibase and Multikey.
+- W3C, [Decentralized Identifiers v1.0](https://www.w3.org/TR/2022/REC-did-core-20220719/), Recommendation, 19 July 2022: §3.1 (syntax).
 
 ## DID (Decentralized Identifiers)
 
@@ -245,7 +425,25 @@ did:eatp:<authority_id> e.g., did:eatp:org-acme
 did:key:z6Mk...         (derived from Ed25519 public key)
 ```
 
-DID documents follow W3C DID Core and use `Ed25519VerificationKey2020` for verification methods.
+> **N6-DID-01 (an identifier in a `did:eatp`)**: DID syntax allows letters, digits, `.`, `-`, `_`, `:` and percent-encoded bytes, and does not allow a `:` at the end. The DID of an EATP identifier is therefore `did:eatp:` followed by its UTF-8 bytes, where:
+>
+> - an ASCII letter or digit, `.`, `-`, `_` and `:` stand as they are, except a `:` that is the last character; and
+> - every other byte, that last `:` and `%` included, is written as `%` and two hexadecimal digits in upper case.
+>
+> Each identifier has exactly one such form, and the form gives the identifier back. A verifier computes the DID from the identifier in the record and compares the two as exact bytes. It MUST NOT decode, normalize or change case to make them match. The empty identifier has no DID. A `:` separates nothing: it is part of the name.
+>
+> | Identifier | DID |
+> | --- | --- |
+> | `org-acme` | `did:eatp:org-acme` |
+> | `agent:payments-07` | `did:eatp:agent:payments-07` |
+> | `team/ops 1` | `did:eatp:team%2Fops%201` |
+> | `café` (`é` as U+00E9) | `did:eatp:caf%C3%A9` |
+> | `50%25` | `did:eatp:50%2525` |
+> | `agent:` | `did:eatp:agent%3A` |
+
+A `did:eatp` is registered nowhere. Two chains may use the same identifier for different parties, so a DID names a party only together with the Genesis Record that the verifier trusts (`eatp/02` LR-7).
+
+DID documents follow W3C DID Core. A key that verifies a credential is given in them as a `Multikey` (N6-VC-05). The older `Ed25519VerificationKey2020` does not serve for that proof.
 
 ### Code Example
 
@@ -268,16 +466,9 @@ _, pub_key = generate_keypair()
 did_key = generate_did_key(pub_key)
 # -> "did:key:z6Mk..."
 
-# Create full DID document
+# Create a DID document
 doc = create_did_document("agent-001", pub_key, authority_id="org-acme")
 doc_dict = did_document_to_dict(doc)
-# {
-#   "@context": ["https://www.w3.org/ns/did/v1", "https://w3id.org/security/suites/ed25519-2020/v1"],
-#   "id": "did:eatp:agent-001",
-#   "controller": "did:eatp:org-acme",
-#   "verificationMethod": [{"id": "did:eatp:agent-001#key-1", ...}],
-#   ...
-# }
 
 # Generate DID from authority
 did = did_from_authority(authority)
@@ -308,8 +499,8 @@ UCAN (User Controlled Authorization Networks) is a decentralized authorization p
 
 | UCAN Claim           | EATP Mapping                                                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `iss` (issuer)       | `did:eatp:<delegator_id>`                                                                                              |
-| `aud` (audience)     | `did:eatp:<delegatee_id>`                                                                                              |
+| `iss` (issuer)       | `did:eatp:<delegator_id>`, written as N6-DID-01 states                                                                 |
+| `aud` (audience)     | `did:eatp:<delegatee_id>`, written as N6-DID-01 states                                                                 |
 | `att` (attenuations) | Capabilities as `{with: "eatp:task:<task_id>", can: "eatp/<capability>"}`                                              |
 | `exp` (expiration)   | Delegation `expires_at` as POSIX timestamp                                                                             |
 | `nnc` (nonce)        | Cryptographic nonce for replay protection                                                                              |
@@ -539,7 +730,7 @@ VerificationBundles are complementary to the individual credential formats above
 
 | Field                   | Type                  | Description                                                                                                                                                                                                              |
 | ----------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bundle_format`         | string                | Format discriminator. MUST be `"eatp-verification-bundle/0.7"` for a bundle built to this version of this document.                                                                                                      |
+| `bundle_format`         | string                | Format discriminator. MUST be `"eatp-verification-bundle/0.7"` for a bundle built to v0.7 or v0.8 of this document, which define the same bundle.                                                                                                      |
 | `bundle_id`             | string (UUID)         | Unique identifier for this bundle                                                                                                                                                                                        |
 | `created_at`            | datetime (ISO 8601)   | When the bundle was created                                                                                                                                                                                              |
 | `eatp_version`          | string                | EATP protocol version (e.g., `"2.2"`)                                                                                                                                                                                    |
@@ -907,7 +1098,7 @@ All export/import pairs preserve EATP semantics. A chain exported to JWT and imp
 
 ### No External Dependencies
 
-The DID, W3C VC, UCAN, SD-JWT, and Biscuit modules are implemented directly using standard library primitives and PyNaCl. No external interop libraries are required.
+The DID, UCAN, SD-JWT, and Biscuit modules are implemented directly using standard library primitives and PyNaCl. No external interop libraries are required.
 
 ### Cryptographic Consistency
 
