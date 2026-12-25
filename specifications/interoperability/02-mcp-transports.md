@@ -1,9 +1,9 @@
 # MCP-02: MCP Transport Surface (Foundation MCP Alignment Profile, Transports Section)
 
-**Status**: Published; v1.3 erratum (supersedes v1.2)
-**Version**: 1.3
-**Date**: 2026-12-23
-**Supersedes**: v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0 (2026-04-26)
+**Status**: Published; v1.4 amendment (supersedes v1.3)
+**Version**: 1.4
+**Date**: 2026-12-25
+**Supersedes**: v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0 (2026-04-26)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -17,7 +17,7 @@ Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`
 
 This spec is the **transport-surface section** of the Foundation MCP Alignment Profile registered among the Foundation's standards categories ("Core Protocols → MCP Alignment Profile"; see `interoperability/01-mcp-alignment-profile.md` §2). It does not re-specify the upstream Model Context Protocol wire format; it specifies which upstream transports a Foundation-conformant MCP server MUST/SHOULD/MAY support, and the Foundation-side governance hook surface those transports MUST expose. Upstream MCP is cited at version-dated URL `modelcontextprotocol.io/specification/2025-06-18` (the latest stable revision at adoption time of this draft).
 
-This spec is **paired** with PACT-04 (`pact/04-mcp-governance-enforcer.md@v1.9`) under the paired-spec rule (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.0`). The two specs share a single hook contract artefact (`interoperability/shared-hook-contract.md@v1.0`); both cite that artefact at the same version, and an amendment that changes the contract forces a paired re-draft. This spec inherits D7 (fail-closed under unavailability; FailAudited sub-conformance) co-owned with PACT-04, plus D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier carriage in audit anchors emitted at hook fire-points, and the legacy-corpus acceptance discipline for chained parents) and D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchors that include transport-tagged audit anchors). Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
+This spec is **paired** with PACT-04 (`pact/04-mcp-governance-enforcer.md@v1.10`) under the paired-spec rule (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`). The two specs share a single hook contract artefact (`interoperability/shared-hook-contract.md@v1.1`); both cite that artefact at the same version, and an amendment that changes the contract forces a paired re-draft. This spec inherits D7 (fail-closed under unavailability; FailAudited sub-conformance) co-owned with PACT-04, plus D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier carriage in audit anchors emitted at hook fire-points, and the legacy-corpus acceptance discipline for chained parents) and D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchors that include transport-tagged audit anchors). Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
 
 ## 0.1 Errata summary (v1.1)
 
@@ -31,7 +31,7 @@ A MINOR erratum over v1.0. It is not documentation-grade: it changes the tier a 
 
 **Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation: `eatp/00-suite-conformance.md` (binding D7 co-owned) and `pact/05-envelope-schema.md` (the pre-invocation hook surface consumed by its N7-T-01). E1 amends neither D7 (§3.2 N6) nor the hook surface, so a **suffix-only re-pin** to `@v1.1` is sufficient for both.
 
-**Paired-spec note.** PACT-04 carries the identical defect (`verification`) from the same source and is amended to v1.1 in the same change set, satisfying the §0 paired-spec rule. Both specs keep `interoperability/shared-hook-contract.md@v1.0`, so the co-pin holds and PACT-04 N4-15 sees no drift.
+**Paired-spec note.** PACT-04 carries the identical defect (`verification`) from the same source and is amended to v1.1 in the same change set, satisfying the §0 paired-spec rule. Both specs keep the shared hook contract at v1.0, so the co-pin holds and PACT-04 N4-15 sees no drift.
 
 ### 0.1.1 Errata summary (v1.2)
 
@@ -58,6 +58,19 @@ A MINOR erratum over v1.2. It fits N4 to the signed layout of an Audit Anchor th
 | **E5** (names and places in the new layout) | N4, V1 and V2 use field names, and one place for `alg_id`, that an anchor carrying `record_format` does not have. | N4 states the corresponding members, where `alg_id` sits, and what a comparison leaves out. |
 
 **Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation: `eatp/00-suite-conformance.md`, `eatp/08-algorithm-identifier.md`, `pact/02-operating-envelope.md`, `pact/04-mcp-governance-enforcer.md`, `pact/05-envelope-schema.md` and `interoperability/01-mcp-alignment-profile.md`. **D7** and the hook surface are unchanged.
+
+### 0.1.3 Amendment summary (v1.4)
+
+A MINOR amendment over v1.3. No conformance vector changes.
+
+| Change | Gap in v1.3 | Resolution in v1.4 |
+| --- | --- | --- |
+| **E6** (who is calling) | §6 Q2, under Open questions, required a Capability Attestation when a connection opens. It did not say that an attestation does not prove who presents it. | New **N7** (§3.2) states the requirement, and requires the caller to show possession as well, by a fresh proof made for this server. It covers legacy SSE too, so that a client cannot avoid it by choosing SSE. Q2 is resolved and points to it. |
+| **E7** (payloads) | The hook contract gave no members or types. | Version 1.1 of the contract gives them (N2, §5). |
+
+**What an existing deployment must do.** A server on Streamable HTTP or legacy SSE requires an attestation when a connection opens, asks the caller for a fresh proof of possession made for that server, and ties every later request to that caller (N7). A client that cannot give both can no longer connect to it. Every server uses the member names and types of the hook contract.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation: `eatp/00-suite-conformance.md`, `eatp/08-algorithm-identifier.md`, `pact/02-operating-envelope.md`, `pact/04-mcp-governance-enforcer.md`, `pact/05-envelope-schema.md` and `interoperability/01-mcp-alignment-profile.md`. **D7** and N1 to N6 require what they did.
 
 ### 0.2 Pin register
 
@@ -145,6 +158,10 @@ _`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-2
 
 _`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which has N3-A-02 take the lineage hash of an anchor that carries `record_format` from `eatp/02` B-7(j). **Basis:** D5 and N3-A-03 are unchanged. N3 here reads the posture in force, and not the anchor that records it._
 
+_`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.9` → `@v1.10` on 2026-12-25. **Reviewed against** v1.10, which defines invalidation events (N4-19) and cites version 1.1 of the hook contract. **Basis:** the paired specification. The list of N4-19, the zones, the tiers and D7 are unchanged. Both specifications cite the hook contract at v1.1, as N4-15 requires._
+
+_`pact/05-envelope-schema.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which has a tool that issues or compiles an envelope refuse a limit name that the schema does not define (N7-S-04), and says whom a change to an ancestor's envelope reaches (§6.6.1). **Basis:** the composition of `mcp:<server-name>` (N7-T-01) is unchanged._
+
 ## 1. Scope
 
 The registration of the Foundation MCP Alignment Profile (`interoperability/01-mcp-alignment-profile.md` §2) declares four Profile sections: capability mapping, EATP trust overlay for MCP, context portability via MCP, and governance integration. The Profile presupposes that MCP servers exist and speak MCP; it does not specify which transports a Foundation-conformant server must speak, and before this spec no published normative MCP content existed under `interoperability/`. This spec is the **first** normative section of the Profile, scoped strictly to transports.
@@ -152,13 +169,13 @@ The registration of the Foundation MCP Alignment Profile (`interoperability/01-m
 This specification fills the transport gap. It defines:
 
 1. The set of upstream MCP transports a Foundation-conformant MCP server MUST support, SHOULD support, and MAY support, and the conditions under which legacy SSE is permitted.
-2. The transport-side hook surface that any governance middleware (notably PACT-04 `McpGovernanceEnforcer`) MUST be able to compose with, by reference to `interoperability/shared-hook-contract.md@v1.0`.
+2. The transport-side hook surface that any governance middleware (notably PACT-04 `McpGovernanceEnforcer`) MUST be able to compose with, by reference to `interoperability/shared-hook-contract.md@v1.1`.
 3. The cross-transport equivalence requirements: posture, audit anchor identity, and verdict semantics MUST NOT depend on which transport carried a tool call.
 4. The fail-closed default for transport-failure scenarios (stdio pipe break, HTTP connection reset, SSE stream drop), inherited from suite-level D7 and made specific to the transport boundary.
 5. The conformance label scoping rule: a server that claims the "MCP/A2A Compatible" label, whose subject is protocol bridge compliance, MUST disclose which transport floors it meets.
 6. Six conformance vectors (V1–V6) covering cross-transport blocked-action parity, audit anchor identity, middleware composability, fail-closed under transport failure, posture mutation propagation, and algorithm-id transport-agnostic carriage.
 
-This spec is paired with PACT-04 and depends transitively on `eatp/08-algorithm-identifier.md@v1.5`, `eatp/09-tiered-audit-dispatcher.md@v1.7`, `eatp/11-posture-store.md@v1.5`, and `pact/05-envelope-schema.md@v1.6` through PACT-04's middleware semantics.
+This spec is paired with PACT-04 and depends transitively on `eatp/08-algorithm-identifier.md@v1.5`, `eatp/09-tiered-audit-dispatcher.md@v1.7`, `eatp/11-posture-store.md@v1.5`, and `pact/05-envelope-schema.md@v1.7` through PACT-04's middleware semantics.
 
 ### 1.1 Relationship to MCP Alignment Profile
 
@@ -182,7 +199,7 @@ This spec's scope is **transports only**. Capability mapping, trust overlay, and
 - Re-specification of upstream MCP wire formats (JSON-RPC 2.0 framing, message envelope, request/response/notification semantics, initialization handshake, capability negotiation, tool/resource/prompt method dispatch). All such mechanics remain delegated to upstream `modelcontextprotocol.io/specification/2025-06-18`.
 - A Foundation-specific transport that competes with upstream MCP. This spec selects from the upstream-defined transports; it does not invent new ones.
 - Transport-layer encryption details. TLS for HTTP-based transports is delegated to operator policy and IETF; stdio inherits OS-level isolation.
-- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation; the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.7` (Element 4, Capability Attestation).
+- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation (N7); the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.7` (Element 4, Capability Attestation).
 - The governance middleware itself. Hook semantics, decision evaluation, envelope lookup, audit emission, and verdict dispatch are owned by PACT-04. This spec specifies only the transport-side handshake against which the middleware composes.
 - Deployment topology. A stdio server tunneled over SSH is a stdio server for conformance purposes; the deployment is invisible to the wire format.
 
@@ -216,7 +233,7 @@ A Foundation-conformant MCP server MUST be a conforming implementation of upstre
 
 ### 3.2 Normative on the Foundation side
 
-The following six normative requirements (N1–N6) are the Foundation-side surface. They scope which upstream transports a Foundation-conformant server MUST/SHOULD/MAY offer, what the transports MUST expose to a governance middleware, and what equivalence the transports MUST preserve across the call lifecycle.
+The following seven normative requirements (N1–N7) are the Foundation-side surface. They scope which upstream transports a Foundation-conformant server MUST/SHOULD/MAY offer, what the transports MUST expose to a governance middleware, and what equivalence the transports MUST preserve across the call lifecycle.
 
 #### N1 — Transport support floors
 
@@ -230,11 +247,11 @@ A server that claims the conformance label "MCP/A2A Compatible" MUST disclose wh
 
 Every transport offered by a Foundation-conformant MCP server **MUST** expose the same governance hook surface to any composed middleware. The hook surface is **transport-independent**: the same hook signatures fire on stdio, on Streamable HTTP, and on SSE (if offered).
 
-The normative hook contract is **cited from** `interoperability/shared-hook-contract.md@v1.0` and is **not duplicated in this spec**. Both this spec and PACT-04 cite that artefact at the same version. The artefact specifies six hook points (`pre-invocation`, `pre-response`, `pre-resource-read`, `pre-prompt-render`, `stream-frame`, `post-decision`), four invariants (synchronous transport blocking, fail-closed on middleware timeout, transport-uniform signatures, frame-scope HTTP/SSE-only), and the version pin.
+The normative hook contract is **cited from** `interoperability/shared-hook-contract.md@v1.1` and is **not duplicated in this spec**. Both this spec and PACT-04 cite that artefact at the same version. The artefact specifies six hook points (`pre-invocation`, `pre-response`, `pre-resource-read`, `pre-prompt-render`, `stream-frame`, `post-decision`), the payload of each, four invariants (synchronous transport blocking, fail-closed on middleware timeout, transport-uniform signatures, frame-scope HTTP/SSE-only), and the version pin.
 
 A transport that does not expose every hook in the cited table is non-conformant. The `stream-frame` hook is HTTP/SSE-only per invariant I4; stdio servers MAY emit it as a no-op for parity but MUST NOT pretend stdio carries streamed frames if it does not.
 
-> Cross-spec citation form: `binding the hook contract from interoperability/shared-hook-contract.md@v1.0`. Amendments to the cited artefact force a paired re-draft of this spec and PACT-04 per the paired-spec rule.
+> Cross-spec citation form: `binding the hook contract from interoperability/shared-hook-contract.md@v1.1`. Amendments to the cited artefact force a paired re-draft of this spec and PACT-04 per the paired-spec rule.
 
 #### N3 — Posture parity across transports
 
@@ -254,7 +271,7 @@ Specifically:
 - The transport tag (`stdio` / `streamable-http` / `sse`) **MUST** appear as a transport-metadata field on the anchor and **MUST NOT** be incorporated into the canonical-form bytes that the chain hashes. It is carried in `transport_metadata`, an unsigned top-level member of the anchor.
 - The anchor's `alg_id` (per `eatp/08-algorithm-identifier.md@v1.5` §3.1 and D3) is a **top-level JSON string token drawn from that spec's §3.3 registry**, sitting at the head of the anchor's JCS canonical form — not nested inside a sub-object, not carried under a differently-named key, and not in transport headers (see N6 for algorithm-id transport-agnosticism). A nested-object carriage, or the algorithm in unsigned `algorithm` metadata, is a **non-conformant emission** at every conformance level; those two shapes are acceptance-side transitional forms only, under D2d (EATP-08 §4.5).
 
-**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.7` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.9` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
+**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.7` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.10` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
 
 This requirement is what V2 (§4) tests via two-transport replay.
 
@@ -278,17 +295,25 @@ An invocation interrupted by transport failure (stdio pipe break, HTTP connectio
 
 Auto-approval on transport failure — even with a high-severity audit anchor recording the failure — is **non-conforming at the Conformant level**. This is a strict reading of suite-level D7 (`eatp/00-suite-conformance.md@v1.2` §2.7).
 
-The "FailAudited Operator Override" sub-conformance defined in suite-level D7 (`pact/04-mcp-governance-enforcer.md@v1.9` §6.2) MAY be enabled by a deployment, with the constraints listed there (HIGH-severity audit anchor, rate-limit per principal at 10 events/hour default, automatic escalation to held after rate-limit fires, explicit operator-level opt-in per deployment). FailAudited is **not** the default; it is a sub-conformance available only when the operator has accepted the security trade-off in writing.
+The "FailAudited Operator Override" sub-conformance defined in suite-level D7 (`pact/04-mcp-governance-enforcer.md@v1.10` §6.2) MAY be enabled by a deployment, with the constraints listed there (HIGH-severity audit anchor, rate-limit per principal at 10 events/hour default, automatic escalation to held after rate-limit fires, explicit operator-level opt-in per deployment). FailAudited is **not** the default; it is a sub-conformance available only when the operator has accepted the security trade-off in writing.
 
 This requirement is what V4 (§4) tests via simulated transport failure on each supported transport.
 
+#### N7 — Who is calling over Streamable HTTP or legacy SSE
+
+A server on Streamable HTTP or legacy SSE **MUST** require an EATP Capability Attestation when a connection opens. Its format is that of `eatp/02-trust-lineage-chain.md@v0.7` (Element 4 and, where it carries `record_format`, LR-2). The server **MUST** check its signature and its validity period, and its chain where the server has the records, as § *Verification Process* there states. Where it carries `record_format`, LR-4 and LR-5 there apply. LR-7 there applies where the server has the records. Where it does not have them, it **MUST** take the issuer's key from a source it already trusts, and **MUST NOT** take it from the caller.
+
+An attestation proves what its issuer stated about the agent it names. It does not prove who presents it, and it names no key for that agent. The server **MUST NOT** take it alone as proof of who is calling. It **MUST** also require the caller to show possession of a key that the server can tie to the agent named in the attestation. The proof **MUST** be fresh and made for this server, so that one recorded earlier or made for another server is refused. The server **MUST** tie every later request to the caller so proven. The `agent_id` it passes to the middleware **MUST** be the one in the attestation.
+
+The form of that proof, and how a key is tied to an agent, are not yet fixed. Until they are, two conformant servers may ask for different proofs, and no vector tests this requirement.
+
 ### 3.3 Suite-level inheritance
 
-In addition to N1–N6, this spec inherits the following suite-level decisions, each stated in the spec named beside it:
+In addition to N1–N7, this spec inherits the following suite-level decisions, each stated in the spec named beside it:
 
 - **D1, D3** from `eatp/08-algorithm-identifier.md@v1.5` — the audit anchor emitted at the `post-decision` hook (per the cited hook contract) is a signed record. Its `alg_id` is a **top-level JSON string** and is therefore the first field of the JCS canonical form (that spec's §3.1 and §3.2); the `chain_ref` to its tier predecessor is computed under the parent's algorithm and canonical form. A verifier that finds `alg_id` present but not a top-level string emits `alg-id-shape-mismatch` unless the record qualifies for D2d transitional acceptance (§5.1 step 1).
 - **D2a/b/c/d** from `eatp/08-algorithm-identifier.md@v1.5` — backward compatibility for audit anchors emitted by transports that observed pre-adoption-date sessions, and for the legacy chained parents such anchors reference. The legacy corpus is **two** populations, sunset jointly: the **no-field implicit-v1** record (D2a/b/c, §4.1–§4.3) and the **pre-registry explicit form** (D2d, §4.5 — the deprecated literal `ed25519+sha256` carried either as a signed nested-object `alg_id` value or in unsigned `algorithm` metadata). Both are bounded by the same dated-and-witnessed constraints and the same §7.2 sunset; the suite-level restatement is `eatp/00-suite-conformance.md@v1.2` §2.3 and §4, and the schedule is owned by `eatp/08` §7.2.
-- **D4** from `eatp/09-tiered-audit-dispatcher.md@v1.7` — global anchor witness binding for the `verify` and `safety` tiers that receive transport-tagged audit anchors. These are the reference tiers of that spec's §4.1: a transport-tagged verdict anchor lands on `verify` when the zone is Auto-approved, Flagged or Held, and on `safety` when the zone is Blocked, or when a transport failure returned Held (see `pact/04-mcp-governance-enforcer.md@v1.9` §3.3 N4-8a and the overrides it names). A tier name outside the §4.1 reference set is rejected by the dispatcher with `unknown-tier` (N9-D-02). Conformant requires global anchor emission; Complete requires external witness binding.
+- **D4** from `eatp/09-tiered-audit-dispatcher.md@v1.7` — global anchor witness binding for the `verify` and `safety` tiers that receive transport-tagged audit anchors. These are the reference tiers of that spec's §4.1: a transport-tagged verdict anchor lands on `verify` when the zone is Auto-approved, Flagged or Held, and on `safety` when the zone is Blocked, or when a transport failure returned Held (see `pact/04-mcp-governance-enforcer.md@v1.10` §3.3 N4-8a and the overrides it names). A tier name outside the §4.1 reference set is rejected by the dispatcher with `unknown-tier` (N9-D-02). Conformant requires global anchor emission; Complete requires external witness binding.
 - **D7** (co-owned with PACT-04) — fail-closed under unavailability; FailAudited is a sub-conformance. N6 is the transport-side instantiation.
 
 ## 4. Conformance vectors
@@ -416,13 +441,14 @@ A server that surfaces algorithm identification at the transport layer (e.g., as
 
 ## 5. Hook contract reference
 
-The transport-side hook surface is specified in `interoperability/shared-hook-contract.md@v1.0`, jointly owned by this spec and PACT-04. The artefact at v1.0 specifies:
+The transport-side hook surface is specified in `interoperability/shared-hook-contract.md@v1.1`, jointly owned by this spec and PACT-04. The artefact at v1.1 specifies:
 
 - Six hook points: `pre-invocation`, `pre-response`, `pre-resource-read`, `pre-prompt-render`, `stream-frame` (HTTP/SSE-only), and `post-decision`.
+- The payload of each hook: its members, their types, and what is not yet fixed.
 - Four invariants (I1–I4): synchronous transport blocking on middleware verdict; fail-closed on middleware timeout (cross-references suite-level D7); transport-uniform hook signatures across stdio, Streamable HTTP, and SSE; `stream-frame` scoped to HTTP/SSE only.
 - Per-hook responsibilities split: which side (transport or middleware) is responsible for which behaviour.
 
-This spec **cites** the hook contract; it does **not** duplicate the hook table. Implementations MUST consult `interoperability/shared-hook-contract.md@v1.0` directly for the binding hook list and invariants. Future amendments to the cited artefact bump the version and force a paired re-draft of this spec and PACT-04, as that artefact states under *Paired specifications*.
+This spec **cites** the hook contract; it does **not** duplicate the hook table. Implementations MUST consult `interoperability/shared-hook-contract.md@v1.1` directly for the binding hook list and invariants. Future amendments to the cited artefact bump the version and force a paired re-draft of this spec and PACT-04, as that artefact states under *Paired specifications*.
 
 A Foundation-conformant MCP server MUST expose every hook in the cited table on every supported transport, subject to the `stream-frame` HTTP/SSE-only scope rule. Transports that omit a hook are non-conformant; transports that re-name or re-shape a hook are non-conformant.
 
@@ -434,13 +460,9 @@ The transport-spec authoring loop has resolved most of the structural questions 
 
 Resolved. The transport spec is filed as `interoperability/02-mcp-transports.md` (this document), and the parent `interoperability/01-mcp-alignment-profile.md` references it as a sibling. Decision: **split**. Rationale: the conformance label needs to reference the transport spec independently of capability mapping, trust overlay, and governance integration content that has not been authored.
 
-### Q2 — Streamable HTTP authentication binding
+### Q2 — Streamable HTTP and SSE authentication binding
 
-The transport spec MUST cross-reference EATP for caller identity. Should Streamable HTTP servers be required to validate EATP Capability Attestations on the connection-open handshake, or is attestation validation deferred to the per-call hook?
-
-**Default resolution**: cross-reference only. The transport spec states that Streamable HTTP servers MUST require an EATP Capability Attestation presented at connection open. The format is delegated to `eatp/02-trust-lineage-chain.md@v0.7` (Element 4, Capability Attestation). The validation mechanics (which fields the server checks, how stale attestations are rejected) live in EATP. This avoids re-specifying token format here and keeps the transport spec focused on transport mechanics.
-
-This is logged as a deferred-to-EATP question; if the EATP spec does not surface validation requirements clearly, this draft amends to cite the relevant section explicitly.
+Resolved per **N7** (§3.2). The server requires a Capability Attestation when a connection opens, and fresh proof that the caller possesses a key tied to the agent it names. The form of that proof is not yet fixed.
 
 ### Q3 — Stdio in remote-deployment scenarios
 
@@ -461,30 +483,30 @@ Resolved. This spec was filed first, because transports are the most audit-relev
 - **SSE deprecation lag**. Deployments offering legacy SSE create a longer attack window for downgrade-style behaviour: a client requesting SSE explicitly may receive different verdicts than the same client requesting Streamable HTTP. N3 (posture parity) closes the verdict-level lag; operators SHOULD nonetheless monitor for SSE-vs-HTTP verdict-divergence rates as a downgrade signal, and SHOULD plan SSE retirement aligned with upstream.
 - **Stream-frame hook latency**. The `stream-frame` hook fires on every outbound frame; high-frequency streaming tools incur a per-frame middleware round-trip. Operators MUST configure middleware timeouts that fail closed within a bound that does not silently lose enforcement under load. The fail-closed default (N6, D7) means a middleware overload state results in HELD/BLOCKED outcomes, not in approved-with-no-enforcement.
 - **Witness availability for transport-failure anchors**. V4 at the Complete level requires witness binding on the audit anchor emitted for transport failures. Witness-service compromise weakens the Complete property without compromising the Conformant property; operators relying on Complete labels MUST monitor witness-service availability and SHOULD have a fallback dispatcher path that downgrades the conformance claim rather than silently accepting unwitnessed anchors.
-- **Cross-spec citation versioning**. Per `eatp/00-suite-conformance.md@v1.2` §3, downstream consumers such as PACT-04 cite this spec at `interoperability/02-mcp-transports.md@v1.3`. Amendments to N1–N6, to the cited hook contract, or to the conformance vectors MUST emit a follow-up amendment-issue listing every citing artefact for re-validation. The paired-spec rule with PACT-04 (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.0`) means an amendment that changes the shared hook contract forces a paired re-draft of the other.
+- **Cross-spec citation versioning**. Per `eatp/00-suite-conformance.md@v1.2` §3, downstream consumers such as PACT-04 cite this spec at `interoperability/02-mcp-transports.md@v1.4`. Amendments to N1–N7, to the cited hook contract, or to the conformance vectors MUST emit a follow-up amendment-issue listing every citing artefact for re-validation. The paired-spec rule with PACT-04 (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`) means an amendment that changes the shared hook contract forces a paired re-draft of the other.
 
 ## 8. Cross-references
 
 - **Upstream MCP**: `modelcontextprotocol.io/specification/2025-06-18` — JSON-RPC framing, message lifecycle, transport mechanics. Pinned at draft adoption time; subsequent upstream revisions trigger amendment review.
 - **Foundation parent profile**: `interoperability/01-mcp-alignment-profile.md` §2 — records the registration of the parent profile this spec extends ("Core Protocols → MCP Alignment Profile").
 - **Foundation conformance label**: "MCP/A2A Compatible" (protocol bridge compliance) — the label this spec gives normative transport content to (N5).
-- **Paired spec**: `pact/04-mcp-governance-enforcer.md@v1.9` — the middleware that consumes the transport-side hook surface specified here.
-- **Shared hook contract**: `interoperability/shared-hook-contract.md@v1.0` — jointly owned hook table, cited by both this spec and PACT-04 at the same version.
+- **Paired spec**: `pact/04-mcp-governance-enforcer.md@v1.10` — the middleware that consumes the transport-side hook surface specified here.
+- **Shared hook contract**: `interoperability/shared-hook-contract.md@v1.1` — jointly owned hook table, cited by both this spec and PACT-04 at the same version.
 - **Inherited bindings**:
   - `eatp/08-algorithm-identifier.md@v1.5` — D1 (parent's algorithm and canonical form for chained hashes), D2a/b/c/d (implicit-v1 and pre-registry explicit-form backward compatibility), D3 (`alg_id` top-level-string first-field precedence) for audit anchors emitted at hook points.
   - `eatp/09-tiered-audit-dispatcher.md@v1.7` — D4 (global anchor witness binding) for V4 Complete-level conformance.
   - `eatp/11-posture-store.md@v1.5` — D5 (effective posture function) for N3 cross-transport posture parity and V5 posture mutation propagation.
-  - `pact/05-envelope-schema.md@v1.6` — `mcp:<server-name>` permission row's transitive trust composition (referenced by PACT-04 at the middleware layer; this spec exposes the hook surface that composition consumes).
+  - `pact/05-envelope-schema.md@v1.7` — `mcp:<server-name>` permission row's transitive trust composition (referenced by PACT-04 at the middleware layer; this spec exposes the hook surface that composition consumes).
 - **Suite conformance**: `eatp/00-suite-conformance.md@v1.2` — the conformance levels (§5), the suite statement of D7 (§2.7), the citation rule (§3) and the migration schedule (§4).
 - **Precedent**: `eatp/05-standalone-sdk.md` §MCP Server — the EATP SDK uses JSON-RPC over stdio; this spec elevates that single-SDK choice to a Foundation-wide floor.
 - **Normative conventions**: RFC 2119, RFC 8174 — keyword interpretation.
 
 ## 9. Appendix A — Cross-suite inheritance
 
-The following downstream spec MUST cite this spec at version v1.3:
+The following downstream spec MUST cite this spec at version v1.4:
 
 | Downstream spec               | Inherits                                                                                                 | Citation                                                                                                                                                       |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PACT-04 McpGovernanceEnforcer | N2 (hook surface), N3 (posture parity expected by middleware), N4 (audit anchor identity), D7 (co-owned) | `binding N2, N3, N4 from interoperability/02-mcp-transports.md@v1.3` plus `binding the shared hook contract from interoperability/shared-hook-contract.md@v1.0` |
+| PACT-04 McpGovernanceEnforcer | N2 (hook surface), N3 (posture parity expected by middleware), N4 (audit anchor identity), D7 (co-owned) | `binding N2, N3, N4 from interoperability/02-mcp-transports.md@v1.4` plus `binding the shared hook contract from interoperability/shared-hook-contract.md@v1.1` |
 
 Future Profile siblings (capability mapping, trust overlay, context portability) MAY also cite this spec when their content depends on transport-surface guarantees. Citation versioning per `eatp/00-suite-conformance.md@v1.2` §3 applies.

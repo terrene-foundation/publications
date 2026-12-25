@@ -25,7 +25,7 @@ The Foundation MCP Alignment Profile is registered among the Foundation's standa
 
 - **[01-mcp-alignment-profile.md](./01-mcp-alignment-profile.md)** — The index of the Profile: its registered sections and which are filed.
 - **[02-mcp-transports.md](./02-mcp-transports.md)** — Transport surface (stdio MUST, Streamable HTTP SHOULD, SSE MAY) and the governance hook contract, paired with [`../pact/04-mcp-governance-enforcer.md`](../pact/04-mcp-governance-enforcer.md). It scopes the "MCP/A2A Compatible" conformance label (N5). The implementer declares this label; the Foundation does not certify servers.
-- **[shared-hook-contract.md](./shared-hook-contract.md)** — The hook points and invariants that the transport surface and the PACT-04 middleware share. Both specifications cite it at the same version.
+- **[shared-hook-contract.md](./shared-hook-contract.md)** — The hook points, their payloads and the invariants that the transport surface and the PACT-04 middleware share. Both specifications cite it at the same version.
 
 Future Profile sections (capability mapping, EATP trust overlay, context portability) are reserved as siblings in this directory per the layout note in `02-mcp-transports.md` §1.1.
 
@@ -34,8 +34,8 @@ Future Profile sections (capability mapping, EATP trust overlay, context portabi
 | Specification | Version | Date |
 | --- | --- | --- |
 | [01-mcp-alignment-profile.md](./01-mcp-alignment-profile.md) | v1.0 | 2026-06-15 |
-| [02-mcp-transports.md](./02-mcp-transports.md) | v1.3 | 2026-12-23 |
-| [shared-hook-contract.md](./shared-hook-contract.md) | v1.0 | 2026-04-25 |
+| [02-mcp-transports.md](./02-mcp-transports.md) | v1.4 | 2026-12-25 |
+| [shared-hook-contract.md](./shared-hook-contract.md) | v1.1 | 2026-12-25 |
 
 ### Schemas
 

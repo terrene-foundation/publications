@@ -37,7 +37,9 @@ CO's Layer 3 (Guardrails) enforces organizational rules deterministically. The c
 
 ## Extensibility
 
-The schema supports domain-specific extensions via `additionalProperties` on the `dimensions` object. Domain applications may define additional constraint dimensions beyond the five canonical ones. Extension dimensions should be namespaced to avoid collisions (e.g., `healthcare_hipaa`, `finance_mas`).
+The schema supports domain-specific extensions via `additionalProperties` on the `dimensions` object. Domain applications may define additional constraint dimensions beyond the five canonical ones. The name of an extension starts with the publishing organization's domain in reverse order, to avoid collisions (e.g., `com.example.healthcare_records`). The rule is N7-S-03 in `pact/05-envelope-schema.md`.
+
+The schema accepts names it does not define, so it does not find a misspelt limit. A tool that issues or compiles an envelope checks for one (N7-S-04).
 
 ## License
 

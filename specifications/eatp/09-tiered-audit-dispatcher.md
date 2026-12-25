@@ -220,6 +220,10 @@ _`eatp/07-conformance.md` re-pinned `@v0.9` → `@v0.10` on 2026-12-25. **Review
 
 _`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which has N3-A-02 take the lineage hash of an anchor that carries `record_format` from `eatp/02` B-7(j). **Basis:** N3-A-02 changes how one signed value is computed and adds no anchor, tier or member. The tiers that N3-A-01, N3-A-04 and N3-A-05 use are unchanged. §3.5 already says that a chain walk does not check that value._
 
+_`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.9` → `@v1.10` on 2026-12-25. **Reviewed against** v1.10, which defines invalidation events as the list in item 2 of N4-19 and cites version 1.1 of the hook contract. **Basis:** this spec cites it as a source of audit events. No subtype, tier, severity or signed member changes, and N4-8a and N4-11 read as before._
+
+_`pact/05-envelope-schema.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which has a tool that issues or compiles an envelope refuse a limit name that the schema does not define (N7-S-04), limits N7-Y-01 to extension keys, and says whom a change to an ancestor's envelope reaches (§6.6.1). **Basis:** this spec cites it only as a source of audit events. v1.7 adds one code, `envelope-member-unrecognized`, to the body of `pact_skill_install_rejected`, which the dispatcher does not read. No subtype, tier or fixture changes._
+
 ## 1. Scope
 
 EATP `02-trust-lineage-chain.md@v0.7` Element 5 specifies the **content** of an Audit Anchor (`transaction_id`, `lineage_hash`, `outcome`, `timestamp`, `log_ref`, `witnesses`), its signed layout (B-0 to B-7) and the chain property: each anchor hashes the previous anchor. EATP `03-operations.md@v0.6` AUDIT specifies the **lifecycle**: collect lineage, hash, create anchor, sign, submit to immutable log, verify acceptance. Neither specifies **how** anchors are dispatched into one or more chains, how chains are isolated by class of event, how retention varies by class, how sealed-rotation works, or how tier isolation is reconciled with the global tamper-evidence guarantee.
@@ -1039,8 +1043,8 @@ This vector tests N9-D-06, N9-X-01 and `eatp/02` B-7(i) and (j).
 - `eatp/05-standalone-sdk.md` — SDK surface (informative).
 - `eatp/10-shamir-recovery.md@v1.4` — recovery ritual events dispatched to the `recovery` tier (downstream consumer of D4); coupled v1.1 erratum (paired `wrong-tier` strike).
 - `eatp/11-posture-store.md@v1.5` — posture transitions dispatched to the `posture` tier (downstream consumer of D4).
-- `pact/04-mcp-governance-enforcer.md@v1.9` — decision audit anchors dispatched via this dispatcher (downstream consumer of D4 transitively).
-- `pact/05-envelope-schema.md@v1.6` — envelope evaluation outcomes dispatched as audit events.
+- `pact/04-mcp-governance-enforcer.md@v1.10` — decision audit anchors dispatched via this dispatcher (downstream consumer of D4 transitively).
+- `pact/05-envelope-schema.md@v1.7` — envelope evaluation outcomes dispatched as audit events.
 - RFC 2119, RFC 8174 — normative keyword conventions.
 - RFC 3339 — Date and Time on the Internet (timestamp format).
 - RFC 8785 — JSON Canonicalization Scheme (JCS), inherited via EATP-08.

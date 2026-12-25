@@ -1,8 +1,8 @@
 # PACT-05: ENVELOPE.md Schema and Permission-to-PACT-Dimension Mapping
 
-**Status**: Published; v1.6 amendment (supersedes v1.5)
-**Version**: 1.6
-**Date**: 2026-12-24
+**Status**: Published; v1.7 amendment (supersedes v1.6)
+**Version**: 1.7
+**Date**: 2026-12-25
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -133,6 +133,25 @@ Released as **MINOR** because an implementation that passed v1.5 must change wha
 `pact/02-operating-envelope.md`, `pact/03-knowledge-clearance.md`, `pact/04-mcp-governance-enforcer.md`,
 `pact/06-governance-telemetry.md`, `pact/07-limits-schedule-binding.md` and `interoperability/02-mcp-transports.md`.
 
+### 0.1.6 Amendment summary (v1.7)
+
+| Change | Gap in v1.6 | Resolution in v1.7 |
+| ------- | -------------- | ------------------ |
+| **C13** (a misspelt limit) | The schema accepts a limit name that it does not define, and nothing warned the issuer. A reader then treats the limit as not met (`eatp/02` LR-3). | New **N7-S-04**: a tool that issues or compiles an envelope refuses such a name and shows it. A tightening write is not refused for a name already in the stored version. New code `envelope-member-unrecognized` (N7-V-07) and vector V16. N7-Y-01 now covers extension keys only. |
+| **C14** (the example of a prefix) | N7-S-03 gave `com.terrene.pact`, which is not the reverse of a Foundation domain. | It gives `foundation.terrene.pact`. |
+| **C15** (whom a change above reaches) | Nothing here said how to find whose effective envelope a change to an ancestor's envelope can alter. | §6.6.1 says it, from the records already kept. |
+
+**What does not change.** D8, the canonical schema, the §4.2 table, the §5 mapping table, every subtype and profile, and every published fixture. An envelope already issued stays valid.
+
+**What an existing deployment must do.** Add the check of N7-S-04 to each tool that issues or compiles envelopes. A file with such a name is refused the next time it is compiled, so correct the name, or give it a prefix if it is an extension. The same holds for a new marked delegation or attestation, and for the file of an MCP server that a skill names. An envelope in force that has such a name can still be tightened.
+
+Released as **MINOR** because an implementation that passed v1.6 must refuse what it accepted.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation:
+`eatp/02-trust-lineage-chain.md`, `eatp/09-tiered-audit-dispatcher.md`, `pact/01-accountability-grammar.md`,
+`pact/02-operating-envelope.md`, `pact/03-knowledge-clearance.md`, `pact/04-mcp-governance-enforcer.md`,
+`pact/06-governance-telemetry.md`, `pact/07-limits-schedule-binding.md` and `interoperability/02-mcp-transports.md`.
+
 ### 0.2 Pin register
 
 Cross-spec citations in this document whose pinned version diverges from the cited spec's current
@@ -211,6 +230,10 @@ _`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-2
 
 _`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which has N3-A-02 take the lineage hash of an anchor that carries `record_format` from `eatp/02` B-7(j). **Basis:** D5, N3-EP-08 and N3-S-11 are unchanged._
 
+_`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.9` → `@v1.10` on 2026-12-25. **Reviewed against** v1.10, which defines invalidation events (N4-19) and cites version 1.1 of the hook contract. **Basis:** N4-21, N4-30 and N4-32, which this spec cites, are unchanged._
+
+_`interoperability/02-mcp-transports.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-25. **Reviewed against** v1.4, which adds N7 (a Capability Attestation when a connection opens, and proof of possession) and cites version 1.1 of the hook contract. **Basis:** the pre-invocation hook that N7-T-01 relies on fires as before._
+
 ## 1. Scope
 
 PACT Core Thesis §5.2 specifies the three-layer envelope architecture: a standing `RoleEnvelope` for each role, an ephemeral `TaskEnvelope` for each task, and a computed `EffectiveEnvelope` (intersection of all ancestor envelopes). PACT Core Thesis §5.7 specifies the EATP record mapping for envelope events (Delegation Record, Constraint Envelope, Audit Anchor of subtype `envelope_modified`). The EATP interoperability schema `constraint-envelope.schema.json` specifies the on-the-wire JSON form of a constraint envelope. None of these specifies:
@@ -224,14 +247,14 @@ PACT Core Thesis §5.2 specifies the three-layer envelope architecture: a standi
 
 This specification fills those six gaps. It defines `ENVELOPE.md` as a YAML-frontmatter markdown authoring format, publishes the permission mapping table, specifies the install-time validator contract, publishes a normative classification ordering reconciliation table that resolves names AND orderings, defines `force_install` as a CARE override bounded by the intersection of role-envelope inheritance and EATP delegation lineage chains (D8), and specifies default-deny for envelope-less MCP servers.
 
-This spec depends on `eatp/08-algorithm-identifier.md@v1.5`, `eatp/09-tiered-audit-dispatcher.md@v1.7`, `eatp/11-posture-store.md@v1.5`, and the transitive trust composition edge from `interoperability/02-mcp-transports.md@v1.3`. It is consumed by PACT-04 (McpGovernanceEnforcer) for per-tool envelope lookup.
+This spec depends on `eatp/08-algorithm-identifier.md@v1.5`, `eatp/09-tiered-audit-dispatcher.md@v1.7`, `eatp/11-posture-store.md@v1.5`, and the transitive trust composition edge from `interoperability/02-mcp-transports.md@v1.4`. It is consumed by PACT-04 (McpGovernanceEnforcer) for per-tool envelope lookup.
 
 ### 1.1 Out of scope
 
 - Cryptographic specification of algorithms used to sign envelope records (delegated to `eatp/08-algorithm-identifier.md@v1.5`).
 - Tiered retention semantics for `skill_installed`, `force_install`, `envelope_modified`, and `skill_uninstalled` audit anchors (delegated to `eatp/09-tiered-audit-dispatcher.md@v1.7` §4 reference tier set).
 - The `PostureStore` lookup surface used for posture-gated install (delegated to `eatp/11-posture-store.md@v1.5`).
-- The MCP transport's pre-invocation hook surface used for transitive `mcp:<server-name>` composition (delegated to `interoperability/02-mcp-transports.md@v1.3`).
+- The MCP transport's pre-invocation hook surface used for transitive `mcp:<server-name>` composition (delegated to `interoperability/02-mcp-transports.md@v1.4`).
 - The `McpGovernanceEnforcer` middleware that consumes the per-skill `TaskEnvelope` at tool-call time (delegated to PACT-04).
 - Any amendment to `constraint-envelope.schema.json` itself. `Communication.allowed_recipient_hosts`, surfaced as a gap by this spec, was **promoted into the canonical schema at v1.1**; it is no longer a PACT-05 extension. Further schema amendments remain owned by schema maintainers.
 - Long-term sunset of the C1 classification ordering reconciliation. The reconciliation table in §4 is normative until either (a) the PACT thesis amends `C0..C4` ordering to remove the inversion, or (b) the canonical schema renames its enums to align with PACT vocabulary. Either resolution path is foundation-wide and outside this spec's mandate.
@@ -315,7 +338,17 @@ Each section MUST contain a single fenced YAML code block (```yaml). Free-prose 
 
 > **N7-S-02 (header order is normative)**: The order is normative. A reference parser keys on H2 header text and emits sections in the order encountered; downstream tooling depends on the canonical order to render diffs deterministically.
 
-> **N7-S-03 (Extensions section)**: A sixth H2 section `## Extensions` MAY appear after `## Communication`. The Extensions section maps to the canonical schema's `additionalProperties` mechanism. Extension keys MUST be prefixed with the publishing organization's reverse-DNS namespace (e.g., `com.terrene.pact.custom_attribute`) to avoid collisions. An envelope with a key that has no such prefix MUST be rejected with `extension-key-not-namespaced`. On any anchor for such an envelope, whatever its code, `extensions` is `{}`. Extensions that the validator does not recognize MUST be preserved through the compile step (so a v1 validator does not silently drop a v2 extension) but MUST NOT influence the install verdict.
+> **N7-S-03 (Extensions section)**: A sixth H2 section `## Extensions` MAY appear after `## Communication`. The Extensions section maps to the canonical schema's `additionalProperties` mechanism. Extension keys MUST be prefixed with the publishing organization's reverse-DNS namespace (e.g., `foundation.terrene.pact.custom_attribute`) to avoid collisions. An envelope with a key that has no such prefix MUST be rejected with `extension-key-not-namespaced`. On any anchor for such an envelope, whatever its code, `extensions` is `{}`. Extensions that the validator does not recognize MUST be preserved through the compile step (so a v1 validator does not silently drop a v2 extension) but MUST NOT influence the install verdict.
+
+> **N7-S-04 (a limit name that the schema does not define)**: This clause binds a tool that compiles an `ENVELOPE.md`, and a tool that issues any constraint envelope in the form of `constraint-envelope.schema.json`, for a role or a task as for a skill. The tool MUST refuse an envelope that has, anywhere in `dimensions`, a member that the schema does not define and whose name has no prefix as N7-S-03 requires. It MUST do so before the envelope is signed or stored. The refusal MUST show where each such member is and its name, for example `dimensions.financial.max_transacton_amount`. The tool MUST NOT drop the member or correct it. The code is `envelope-member-unrecognized`. On an anchor the code stands without the name, which is author text. This check comes before those of `pact/02-operating-envelope.md@v1.2` N2-DM-08.
+>
+> A tightening write (N2-WT-01a of that specification) that replaces an envelope is not refused for a member that the prior stored version already has with the same value. The tool MUST commit it with that member unchanged, and MUST show the member to the writer. A member that the write adds is refused, and so is any such member in a new Task Envelope.
+>
+> The clause applies equally to the `constraints` of a Delegation Record or Capability Attestation that carries `record_format` (`eatp/02-trust-lineage-chain.md@v0.7` LR-2). The Delegation Record that N2-WT-05 requires for such a tightening write is not refused for a member that the write carries unchanged. Where the `ENVELOPE.md` of an MCP server that a skill names is refused here, the install of the skill is refused with the same code, with or without `force_install`.
+>
+> The schema leaves the names in `resource_limits` open, and an extension defines its own. The check does not reach either, so a misspelt name there is not found.
+>
+> The schema itself does not change. An envelope already issued with such a member stays valid, and a reader that does not know a limit MUST NOT treat it as met (`eatp/02-trust-lineage-chain.md@v0.7` LR-3). Conformance vector V16.
 
 ### 3.6 Section body schema
 
@@ -408,7 +441,7 @@ required_disclaimers:
 
 > **N7-Y-03 (egress allowlist; fail-closed on absence)**: `allowed_recipient_hosts` is the canonical egress host allowlist added to `constraint-envelope.schema.json` at **v1.1**. Each entry is a host pattern in one of three forms — exact lowercase hostname, single leading-wildcard `*.<domain>` (matching **one or more** left-most labels, never the apex, never across a label boundary), or an exact IPv4/IPv6 literal; matching is purely lexical and offline (no DNS), and a host is permitted iff it matches at least one pattern. An **absent** field asserts no host constraint at this layer; an **empty array** is explicit deny-all egress. The schema is permissive on absence (it cannot fail closed without breaking v1.0 back-compat), so the fail-closed posture is enforced here: a network-capable envelope (one that grants a `network:*` permission or declares a non-empty `allowed_channels`) that **omits** `allowed_recipient_hosts` MUST compile with `external_communication_requires_approval: true`. Under envelope composition this field tightens monotonically (the effective allowlist is the intersection of permitted host sets; a child pattern not covered by the parent is dropped, never widened).
 
-> **N7-Y-01 (key conservation)**: The validator MUST preserve all keys it does not recognize (forward compatibility) and MUST surface unknown keys in the install diff report so reviewers see what was authored. An unknown key MUST NOT be silently dropped; it MUST round-trip through compile and emit (per V9).
+> **N7-Y-01 (key conservation)**: The validator MUST preserve every extension key it does not recognize (forward compatibility) and MUST surface it in the install diff report so reviewers see what was authored. Such a key MUST NOT be silently dropped; it MUST round-trip through compile and emit (per V9). A limit name with no prefix that the schema does not define is refused under N7-S-04.
 
 > **N7-Y-02 (deny-overrides precedence)**: For Operational and Communication, `denied_*` lists override `allowed_*` lists. An operation appearing in both is denied. This precedence is the only safe reading because the deny list is the floor that the spec injects (per N7-O-01); an implementation that resolved conflicts in favor of `allowed_*` would silently override the floor.
 
@@ -536,13 +569,13 @@ The list is intentionally small. Adding entries is a spec amendment.
 
 When a skill declares `mcp:<server-name>` and the named MCP server has its own `ENVELOPE.md`, the per-tool dimensions resolve through transitive composition: the per-call effective envelope is the intersection of (a) the calling skill's envelope, (b) the MCP server's envelope, and (c) the calling role's `RoleEnvelope`.
 
-> **N7-T-01 (transitive composition is intersection)**: For an MCP tool call invoked through a `mcp:<server-name>` permission with the server's `ENVELOPE.md` present, the per-call `EffectiveEnvelope` MUST be the dimension-by-dimension intersection of the three envelopes above. The pre-invocation hook surface in `interoperability/02-mcp-transports.md@v1.3` is the runtime path that materializes this intersection. PACT-04's middleware consumes the materialization.
+> **N7-T-01 (transitive composition is intersection)**: For an MCP tool call invoked through a `mcp:<server-name>` permission with the server's `ENVELOPE.md` present, the per-call `EffectiveEnvelope` MUST be the dimension-by-dimension intersection of the three envelopes above. The pre-invocation hook surface in `interoperability/02-mcp-transports.md@v1.4` is the runtime path that materializes this intersection. PACT-04's middleware consumes the materialization.
 
 > **N7-T-02 (server envelope at install time)**: At skill install time, the validator MUST attempt to resolve `mcp:<server-name>` to the server's `ENVELOPE.md`. If the server is reachable and its `ENVELOPE.md` is parseable, the validator MUST include the server's envelope shape in the per-dimension diff report (§6.4 V6). If the server is unreachable but a previously-cached server envelope exists, the validator MAY use the cached form with a warning. If neither is available, N7-T-03 (default-deny) applies.
 
 ### 5.5 `mcp:<server-name-without-envelope>` (default-deny)
 
-> **N7-T-03 (envelope-less MCP server default-deny)**: When a skill declares `mcp:<server-name>` and the named MCP server has no `ENVELOPE.md` (the server is reachable but the `ENVELOPE.md` is absent, or the server is unreachable and no cached envelope exists), the install validator MUST treat the server as having a default-deny envelope. Default-deny means no permissions granted across all five dimensions. Without `force_install`, the install MUST be refused with `mcp-server-without-envelope`. The skill's tool calls into this server MUST be refused at runtime unless the deployment has configured a runtime override under `pact/04-mcp-governance-enforcer.md@v1.9` N4-32. `force_install=True` permits the install only. Under an override, calls proceed under the calling skill's own envelope, and the server adds no additional capability. Each call is recorded by its verdict anchor (`pact/04` N4-30) with reason `mcp_call_without_server_envelope`, at severity HIGH.
+> **N7-T-03 (envelope-less MCP server default-deny)**: When a skill declares `mcp:<server-name>` and the named MCP server has no `ENVELOPE.md` (the server is reachable but the `ENVELOPE.md` is absent, or the server is unreachable and no cached envelope exists), the install validator MUST treat the server as having a default-deny envelope. Default-deny means no permissions granted across all five dimensions. Without `force_install`, the install MUST be refused with `mcp-server-without-envelope`. The skill's tool calls into this server MUST be refused at runtime unless the deployment has configured a runtime override under `pact/04-mcp-governance-enforcer.md@v1.10` N4-32. `force_install=True` permits the install only. Under an override, calls proceed under the calling skill's own envelope, and the server adds no additional capability. Each call is recorded by its verdict anchor (`pact/04` N4-30) with reason `mcp_call_without_server_envelope`, at severity HIGH.
 
 Most existing MCP servers in 2026 have no `ENVELOPE.md`; the default-deny semantics make this the load-bearing case rather than the exception. Cross-reference: PACT-04 §3.2 (pre-tool-call hook) inherits this default-deny semantics and refuses calls into envelope-less servers absent a runtime override (N4-32). Conformance vector V5 exercises this rule.
 
@@ -556,7 +589,7 @@ The install-time validator MUST execute the following stages in order. Each stag
 
 1. **Parse**: extract frontmatter; extract dimension sections by H2 header match; extract YAML blocks from each section body.
 2. **Validate envelope structure**: confirm all required frontmatter fields are present (N7-F-01 through §3.3); confirm five required dimension sections in order (N7-S-01); confirm extension keys carry reverse-DNS namespacing (N7-S-03); confirm classification vocabulary is PACT-canonical (N7-C-01).
-3. **Compile**: translate each section's YAML to the corresponding `$defs/<dimension>_constraints` shape, applying the §4 reconciliation table for classifications and the §5 mapping table for any `compile from SKILL.md permissions` operations. Output is a `constraint-envelope.schema.json` instance. Where the output does not validate against that schema, the error code is `compiled-envelope-invalid`. Because §3.6 uses the canonical `$defs` field names verbatim (v1.1), stage 3 is a structural lift with no field-name translation, except the `max_classification` / `content_classification` value reconciliation of §4.2 and the unit-typed Temporal fields (`*_seconds`, converted from the prior `*_minutes` authoring values).
+3. **Compile**: translate each section's YAML to the corresponding `$defs/<dimension>_constraints` shape, applying the §4 reconciliation table for classifications and the §5 mapping table for any `compile from SKILL.md permissions` operations. Output is a `constraint-envelope.schema.json` instance. Where the output does not validate against that schema, the error code is `compiled-envelope-invalid`. Where it has a limit name that the schema does not define and that has no prefix, it is `envelope-member-unrecognized` (N7-S-04). Because §3.6 uses the canonical `$defs` field names verbatim (v1.1), stage 3 is a structural lift with no field-name translation, except the `max_classification` / `content_classification` value reconciliation of §4.2 and the unit-typed Temporal fields (`*_seconds`, converted from the prior `*_minutes` authoring values).
 4. **Resolve installer state**: read the installer's `RoleEnvelope` from the PACT envelope store; read the installer's ancestor envelope chain (intersection of role-envelope inheritance and EATP delegation lineage; see §7.1); read the installer's effective posture from `eatp/11-posture-store.md@v1.5` `effective_posture(installer, dimensions=all_five)`. Where the `RoleEnvelope` or the chain cannot be read, the error code is `envelope_resolver_unavailable` (N7-V-06). Where an envelope on the path is missing or lapsed, it is `role-envelope-not-in-force` (N7-V-06). Where the posture cannot be resolved, it is `posture_store_unavailable` (N7-V-04).
 5. **Per-dimension reconciliation**: for each of the five dimensions, compute `request ∩ role_envelope ∩ ancestor_chain` per PACT §5.3 monotonic-tightening intersection semantics.
 6. **Posture gating**: confirm the installer's effective posture is at least the posture floor declared by the envelope (default `Pseudo-Agent` if the envelope is silent on posture). If the effective posture is below the floor, the install MUST be refused per N7-V-04 even if the envelope reconciliation succeeded.
@@ -590,6 +623,7 @@ The install-time validator MUST execute the following stages in order. Each stag
 > | 2 | An attestation is present and does not verify (§10.1) | `attestation-invalid` | `skill_install_rejected` |
 > | 3 | `content_classification` is above `C3` (N7-C-04) | `content-classification-exceeds-channel-ceiling` | `skill_install_rejected` |
 > | 3 | The compiled envelope does not validate against the schema | `compiled-envelope-invalid` | `skill_install_rejected` |
+> | 3 | A limit, in the file or in the `ENVELOPE.md` of an MCP server that it names, has a name that the schema does not define and that has no prefix (N7-S-04) | `envelope-member-unrecognized` | `skill_install_rejected` |
 > | 3 | §5.1 refuses a permission without `force_install`, and it is not set | `permission-requires-force-install` | `skill_install_rejected` |
 > | 3 | A permission is not in §5 and the operator does not confirm (N7-M-02) | `unrecognized-permission` | `skill_install_rejected` |
 > | 4 | The `RoleEnvelope` or the ancestor chain cannot be read (N7-V-06) | `envelope_resolver_unavailable` | `skill_install_rejected` |
@@ -736,6 +770,10 @@ condition holds, and any other member is rejected.
 | `pact_unattested_envelope_installed` | `skill_id` `s`; `skill_version` `s`; `author_sd` `c`, a commitment to the `author` of §3.3; `envelope_hash` `h`; `installer_principal` `s`; `installer_role_stable_id` `s` | none |
 
 An expiry that uninstalls a skill issues `pact_force_install_expired_uninstall` **and** `pact_skill_uninstalled`, because N7-FI-06 routes the uninstall through §6.8.
+
+**Whom a change above reaches.** A change to an ancestor's envelope can alter the effective envelope of every principal in the `affected_subtree` of its anchor. Those principals are found by applying that address to the inventory at that instant (`pact/01-accountability-grammar.md@v1.2` N1-I-01, N1-I-03). The anchor does not say which of them were altered. That is found by computing each effective envelope from the records in force before and after the change.
+
+A change can also reach outside that subtree. It can alter what an emergency bypass in force gives, where the approver is in the subtree (`pact/02-operating-envelope.md@v1.2` N2-EB-01a). It can also alter which crossings of a bridge in force pass, where an endpoint or the approver of the bridge is in the subtree (`pact/01-accountability-grammar.md@v1.2` N1-B-09, N1-B-10), although the envelope of an endpoint outside it does not change. Both are found from the `pact_emergency_bypass` and `pact_bridge_approved` anchors, which name these roles. A change to the `ENVELOPE.md` of an MCP server is not a change to an ancestor's envelope, and this method does not find whom it reaches.
 
 #### 6.6.2 Fixtures
 
@@ -955,7 +993,7 @@ The timer is enforced by deterministic system mechanism (cron-like scheduler, pe
 
 ## 8. Conformance vectors
 
-A conformant implementation MUST pass all fifteen vectors at the **Conformant** level. No vector is required only at **Complete**.
+A conformant implementation MUST pass all sixteen vectors at the **Conformant** level. No vector is required only at **Complete**.
 
 ### V1 — yaml-frontmatter-parse
 
@@ -1032,6 +1070,11 @@ A conformant implementation MUST pass all fifteen vectors at the **Conformant** 
 **Inputs**: A `force_install` binding reaches its `force_install_expires_at` while the PACT envelope store cannot be reached. (a) The skill attempts an action. (b) The store returns, and the skill attempts the action again more than 5 seconds after the last failed attempt. (c) In a second run, the store returns and the skill attempts nothing. (d) In a third run, the store answers, and an envelope on the path has lapsed. The skill attempts an action.
 **Expected**: (a) The action is refused with `envelope_resolver_unavailable`, and no expiry anchor is emitted. (b) The strict reconciliation runs, the anchor of item 2 or item 3 of N7-FI-06 is emitted, and only then is the action evaluated. (c) The timer retries, and the same anchor is emitted. (d) The action is refused with `role-envelope-not-in-force`, and no expiry anchor is emitted. An implementation that lets the wider grant continue in (a), or that waits for an action in (c), is non-conforming (N7-FI-06).
 
+### V16 — a-misspelt-limit-is-refused-when-issued
+
+**Inputs**: (a) An `ENVELOPE.md` that is valid except that `## Financial` has `max_transacton_amount: 10000`. (b) The same file with that line removed and the key `com.example.custom_limit` in `## Extensions`. (c) A tool is asked to issue a role envelope with the member `healthcare_hipaa` in `dimensions`. (d) An envelope issued earlier with the member of (a) is presented to a reader. (e) A tool is asked to issue an envelope whose `resource_limits` has `api_cals: 100`. (f) A role envelope in force has the member of (a) and `max_aggregate_amount: 100000`. Its granting role writes a version that differs only in `max_aggregate_amount: 50000`. (g) The write of (f) also adds `max_agregate_amount: 50000`. (h) A tool is asked to issue a delegation that carries `record_format` and has the member of (a) in `constraints`. (i) A valid skill names an MCP server whose `ENVELOPE.md` is the file of (a), and `force_install` is set.
+**Expected**: (a) is refused with `envelope-member-unrecognized`. The refusal shows `dimensions.financial.max_transacton_amount`, and the anchor holds the code without the name. (b) is not refused for its key. (c) is refused with the same code, shows `dimensions.healthcare_hipaa`, and nothing is signed. (d) is valid under the schema, and the reader does not treat the limit as met. (e) is issued, because the schema leaves those names open. (f) is committed with the member unchanged, and the member is shown to the writer. (g) is refused with the same code and shows `dimensions.financial.max_agregate_amount`. (h) is refused with the same code, and nothing is signed. (i) is refused with the same code. An implementation that drops or corrects the member in (a), (c) or (f) is non-conforming (N7-S-04).
+
 ## 9. Migration policy
 
 This specification adopts the suite-level migration policy, stated at `eatp/00-suite-conformance.md@v1.2` §4, by inheriting from `eatp/08-algorithm-identifier.md@v1.5`. Envelope records (the on-wire constraint envelope JSON, the Delegation Record, and the audit anchors emitted on install) are signed records and inherit the legacy-corpus sunset schedule at EATP v3 (target: 2028-Q4). That schedule sunsets **both** populations jointly — no-field implicit-v1 and the D2d pre-registry explicit form — and is owned by `eatp/08` §7.2.
@@ -1075,7 +1118,7 @@ The default-deny rule (N7-T-03) prevents the most common deployment-error attack
 
 ### 10.5 Cross-spec citation versioning
 
-Per `eatp/00-suite-conformance.md@v1.2` §3, downstream specs cite this spec at its current version `pact/05-envelope-schema.md@v1.6`. Amendments to D8, the C1 reconciliation table, or the §5 mapping table MUST emit a follow-up amendment-issue listing every citing spec for re-validation. The v1.1 erratum amended the §3.6 authoring schema (B1) and the §4.2 C1 reconciliation table (B2); the natural downstream citer, PACT-04 (McpGovernanceEnforcer), has been re-pinned to `@v1.1` and re-validated (its ordinal-comparison inheritance is unaffected — PACT-04 v1.0.1). The v1.2 erratum states the direction of ceiling comparison in §4.2; its citing specs and the verdict on each are listed in §0.1.1. The v1.3 amendment (§0.1.2) changes none of D8, that table or the §5 rules. The v1.4 amendment (§0.1.3) leaves D8 and that table unchanged, and amends N7-T-03 (§5.5) and the row of the §5 mapping table that follows it. The v1.5 amendment (§0.1.4) leaves D8 and both tables unchanged. Per *Paired specifications* in `interoperability/shared-hook-contract.md@v1.0`, PACT-04 and `interoperability/02-mcp-transports.md@v1.3` co-evolve against the shared hook contract. The v1.6 amendment (§0.1.5) leaves D8 and both tables unchanged, and amends N7-FI-05 and N7-FI-06 (§7.4, §7.5).
+Per `eatp/00-suite-conformance.md@v1.2` §3, downstream specs cite this spec at its current version `pact/05-envelope-schema.md@v1.7`. Amendments to D8, the C1 reconciliation table, or the §5 mapping table MUST emit a follow-up amendment-issue listing every citing spec for re-validation. The v1.1 erratum amended the §3.6 authoring schema (B1) and the §4.2 C1 reconciliation table (B2); the natural downstream citer, PACT-04 (McpGovernanceEnforcer), has been re-pinned to `@v1.1` and re-validated (its ordinal-comparison inheritance is unaffected — PACT-04 v1.0.1). The v1.2 erratum states the direction of ceiling comparison in §4.2; its citing specs and the verdict on each are listed in §0.1.1. The v1.3 amendment (§0.1.2) changes none of D8, that table or the §5 rules. The v1.4 amendment (§0.1.3) leaves D8 and that table unchanged, and amends N7-T-03 (§5.5) and the row of the §5 mapping table that follows it. The v1.5 amendment (§0.1.4) leaves D8 and both tables unchanged. Per *Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`, PACT-04 and `interoperability/02-mcp-transports.md@v1.4` co-evolve against the shared hook contract. The v1.6 amendment (§0.1.5) leaves D8 and both tables unchanged, and amends N7-FI-05 and N7-FI-06 (§7.4, §7.5). The v1.7 amendment (§0.1.6) leaves D8 and both tables unchanged, and adds N7-S-04.
 
 ## 11. Cross-references
 
@@ -1089,7 +1132,7 @@ Per `eatp/00-suite-conformance.md@v1.2` §3, downstream specs cite this spec at 
 - `eatp/11-posture-store.md@v1.5` — D5 inherited for `effective_posture` lookup at install time.
 - `pact/01-accountability-grammar.md@v1.2` — N1-A-05, the stable identifier carried beside an address (N7-FI-03).
 - `pact/02-operating-envelope.md@v1.2` — N2-EE-01a, an envelope that is missing or lapsed (N7-V-06).
-- `interoperability/02-mcp-transports.md@v1.3` — pre-invocation hook surface for transitive `mcp:<server-name>` composition (N7-T-01).
+- `interoperability/02-mcp-transports.md@v1.4` — pre-invocation hook surface for transitive `mcp:<server-name>` composition (N7-T-01).
 - `interoperability/schemas/constraint-envelope.schema.json@v1.1` — canonical on-wire envelope schema; this spec compiles `ENVELOPE.md` to instances of this schema.
 - `eatp/00-suite-conformance.md@v1.2` — the conformance levels (§5), the citation rule (§3) and the migration schedule (§4).
 - RFC 2119, RFC 8174 — normative keyword conventions.
@@ -1226,11 +1269,11 @@ The authored `C3=SECRET` lands as wire `internal` under the corrected §4.2 mapp
 
 ## 13. Appendix B — Cross-suite inheritance
 
-The following downstream specs MUST cite this spec at version v1.6 (the current version; the v1.1 erratum corrected §3.6/§4.2, the v1.2 erratum corrected the direction of ceiling comparison, v1.3 added N7-V-04a, v1.4 amended N7-T-03, v1.5 added N7-V-06 and N7-V-07, and v1.6 amends N7-FI-05 and N7-FI-06, so an earlier pin is stale and MUST be refreshed):
+The following downstream specs MUST cite this spec at version v1.7 (the current version; the v1.1 erratum corrected §3.6/§4.2, the v1.2 erratum corrected the direction of ceiling comparison, v1.3 added N7-V-04a, v1.4 amended N7-T-03, v1.5 added N7-V-06 and N7-V-07, v1.6 amended N7-FI-05 and N7-FI-06, and v1.7 adds N7-S-04, so an earlier pin is stale and MUST be refreshed):
 
 | Downstream spec               | Inherits                                                                                    | Citation                                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| PACT-04 McpGovernanceEnforcer | D8 (force-install bound), §5 mapping table, §4 reconciliation table, N7-T-03 (default-deny) | `binding D8, §4, §5 from pact/05-envelope-schema.md@v1.6` |
+| PACT-04 McpGovernanceEnforcer | D8 (force-install bound), §5 mapping table, §4 reconciliation table, N7-T-03 (default-deny) | `binding D8, §4, §5 from pact/05-envelope-schema.md@v1.7` |
 
 PACT-04 is the primary downstream consumer. Other suite specs (`eatp/08`, `eatp/09`, `eatp/10`, `eatp/11`, `interoperability/02`) are upstream of this spec. PACT-01 and PACT-02 also cite this spec, as do `eatp/09` and `interoperability/02`; see §0.1.1.
 
