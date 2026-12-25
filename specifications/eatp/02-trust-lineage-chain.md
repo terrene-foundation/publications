@@ -1,8 +1,8 @@
 # Trust Lineage Chain: The Five Elements
 
 **Status**: Working Draft
-**Version**: 0.6
-**Date**: 2026-12-24
+**Version**: 0.7
+**Date**: 2026-12-25
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -29,6 +29,16 @@ listed was ever published.
 | Element 5 fixes the signed layout of an Audit Anchor (B-0 to B-7): every anchor states its format, tier, subtype, severity and depth, and names the principal on whose authority the action was taken. It adds the profile conventions, which bar names and contact details from the members of a profile, and two profiles, and narrows the rule on unknown fields. Anchors issued before v0.4 keep their layout | v0.4 | 2026-12-23 |
 | B-0b says which positions cannot be proven, and has a verifier report them as `position-unproven`. An export carries every adoption marker, and no anchor without `record_format` may follow its emitter's adoption anchor in a tier, even after a purge. B-0b also says whose an earlier anchor is, and how emitters that share a key adopt. The signed bytes of an anchor do not change | v0.5 | 2026-12-23 |
 | The table after B-0 and *Profiles* list `pact/03`, `pact/06` and `pact/07`, and the table lists the new versions of `eatp/09` and `pact/04`. Type `c` may commit to another value where a profile says so. B-0b lets the walk cross a compacted run through its block, and says that emitters whose native anchors one dispatcher key signs adopt together. No other clause changes, and no record already issued changes. A verifier accepts the new subtypes only once it knows their profiles | v0.6 | 2026-12-24 |
+| B-7(i) names the member that carries an anchor's signature, and takes from `eatp/08` SIG-1 to SIG-3 what is signed and how it is written. B-7(j) fixes the input of `lineage_hash`. New vectors give keys, signatures and a lineage (N02-LIN-01 to N02-LIN-16). § *What each signature covers* states the same for every other signed record. LR-1 to LR-6 close the member lists of the records of Elements 1 to 4 under a format marker of their own (N02-REC-01 to N02-REC-11). A marked delegation names its delegate's key, and a marked attestation names its source grant. Unmarked records stay valid. The Timestamp of a Genesis Record is carried in `created`. No member is added to an anchor, and no published hash or byte count changes | v0.7 | 2026-12-25 |
+
+**What an existing deployment must do for v0.7.** `record_format` on an anchor stays `eatp-record-1`. In this order:
+
+1. Verifiers accept the form of SIG-3 beside the form they read today, and marked records (LR-1) beside unmarked ones. They apply the other rules of `eatp/08` §3.5 and B-7(j).
+2. Emitters correct any signer that signs a digest, write SIG-3, compute `lineage_hash` as B-7(j) states on new anchors, and publish how `principal_ref` resolves. Issuers mark new records, starting with the Genesis Record or the highest delegation that is issued again, and first obtain proof of each key they name (LR-7).
+3. Holders of anchors that carry `record_format` write each stored `signature` and `reasoning_signature` in the form of SIG-3. This changes no signed byte and no hash. An anchor already issued keeps its `lineage_hash`, and an unmarked record stays unmarked.
+4. Verifiers then refuse every other form of a signature on those anchors, and pass V10 to V12 of `eatp/08`, N02-LIN-01 to N02-LIN-16 and N02-REC-01 to N02-REC-11. They go on accepting unmarked records, and report them (LR-6).
+
+Earlier versions did not say plainly that the signed bytes themselves are the message (`eatp/08` SIG-4). Anchors signed over a digest cannot be signed again (B-7(e)), and their signatures do not verify. An emitter whose adoption anchor was signed over a digest MUST adopt again (B-0b), after it has corrected its signer.
 
 ---
 
@@ -49,7 +59,7 @@ The foundational trust anchor that establishes the root of authority for an agen
 - **Authority Identifier**: Unique identifier for the governing entity
 - **Public Key**: Cryptographic key for verification
 - **Policy Reference**: Link to governance policies
-- **Timestamp**: Creation time with tamper-evident properties
+- **Timestamp**: Creation time with tamper-evident properties, carried in the member `created`. Where a record issued before v0.7 carries it in `timestamp`, a reader takes it from there. A record that has both, with different values, MUST be rejected
 - **Signature**: Self-signed root credential
 
 ### Purpose
@@ -151,7 +161,7 @@ When the delegator documents WHY authority was transferred:
     "timestamp": "2025-01-15T09:30:00Z"
   },
   "reasoning_trace_hash": "sha256:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
-  "reasoning_signature": "Ed25519:..."
+  "reasoning_signature": "..."
 }
 ```
 
@@ -229,11 +239,11 @@ A signed declaration of what capabilities an agent possesses and what constraint
 
 ### Issuance Preconditions
 
-A Capability Attestation is a **portable** signed claim: a relying party MAY verify its signature and act on it without access to the trust chain from which it was derived, and its `valid_from` records the moment of issuance — so the attestation asserts a capability the agent holds **as of issuance**. (Bare interop exports — JWT / W3C VC / SD-JWT, `eatp/06-interoperability.md@v0.6` — sever the chain entirely; a VerificationBundle, `eatp/06-interoperability.md@v0.6`, is the exception that ships the chain.) To keep that assertion sound, an issuing authority MUST NOT sign a Capability Attestation — nor assemble a Trust Lineage Chain that embeds one — unless, at the moment of issuance, ALL of the following hold for the **source grant**.
+A Capability Attestation is a **portable** signed claim: a relying party MAY verify its signature and act on it without access to the trust chain from which it was derived, and its `valid_from` records the moment of issuance — so the attestation asserts a capability the agent holds **as of issuance**. (Bare interop exports — JWT / W3C VC / SD-JWT, `eatp/06-interoperability.md@v0.7` — sever the chain entirely; a VerificationBundle, `eatp/06-interoperability.md@v0.7`, is the exception that ships the chain.) To keep that assertion sound, an issuing authority MUST NOT sign a Capability Attestation — nor assemble a Trust Lineage Chain that embeds one — unless, at the moment of issuance, ALL of the following hold for the **source grant**.
 
 **Source grant (definition — walked to Genesis, never a bare attestation).** The source grant is the agent's authority resolved as the **backing chain walked to a Genesis Record**: the Genesis Record and the Delegation / capability record(s) that confer the capability being attested. An issuer MUST NOT treat a bare, previously-issued Capability Attestation as the source of truth; if the capability is presented as a portable attestation, the issuer MUST resolve and verify that attestation's **own backing chain to Genesis** before relying on it. This is what makes the precondition **transitive**: every issuance re-verifies the full backing chain, so a defect minted into any intermediate artifact cannot be laundered forward.
 
-1. **(a) Integrity (FULL).** The source grant verifies at the **FULL** verification level (§ "EATP Conformant" in `eatp/07-conformance.md@v0.9`; `eatp/03-operations.md@v0.6` § Verification Levels) executed over the § Verification Process walk: every signature valid, hash-linkage intact across the walked chain (per `eatp/08-algorithm-identifier.md@v1.4` binding D1), with no truncation or field tampering.
+1. **(a) Integrity (FULL).** The source grant verifies at the **FULL** verification level (§ "EATP Conformant" in `eatp/07-conformance.md@v0.10`; `eatp/03-operations.md@v0.6` § Verification Levels) executed over the § Verification Process walk: every signature valid, hash-linkage intact across the walked chain (per `eatp/08-algorithm-identifier.md@v1.5` binding D1), with no truncation or field tampering.
 2. **(b) In force (per artifact type).** Every record on the walked chain is within its validity window at issuance time, evaluated per the record's actual time semantics, because the elements differ:
    - a **Genesis Record** carries no expiry (it is the root of trust) — "in force" reduces to present-and-verifying under (a) and not-revoked under (c);
    - a **Delegation Record** is time-bounded by its **Time Bounding** constraint — the `constraints.temporal.valid_from` / `valid_until` fields pinned in `eatp/03-operations.md@v0.6` § Constraint Types — which MUST have begun and not lapsed; an elapsed `valid_until` is the DELEGATE failure the spec already names, "Expired parent delegation";
@@ -248,7 +258,7 @@ This precondition is distinct from, and complementary to, the consumer-side § V
 
 **Generalization — projections of existing state.** The same verify-before-sign discipline applies to every issuance path that emits a signed artifact **attesting to, or projecting, EXISTING chain state** (e.g. Genesis Record projection into an initial Capability Attestation, Audit Anchor assembly), not only to lone Capability Attestations: an authority MUST NOT sign such an artifact over state it has not verified as intact, in force, and not revoked.
 
-**Scope boundary — DELEGATE is excluded (by design).** This precondition does NOT extend to DELEGATE (creating a Delegation Record). A delegation ESTABLISHES new authority _within_ the delegator's envelope and is governed by monotonic constraint tightening (§ "EATP Conformant" in `eatp/07-conformance.md@v0.9`: "delegations can only narrow authority, never expand it") and signer prerogative (§ Honest Limitations: "an authorized signer can always create a new delegation record — not a vulnerability"), not by verify-before-attest. The precondition governs attestation/projection _of existing state_, not the creation of new authority.
+**Scope boundary — DELEGATE is excluded (by design).** This precondition does NOT extend to DELEGATE (creating a Delegation Record). A delegation ESTABLISHES new authority _within_ the delegator's envelope and is governed by monotonic constraint tightening (§ "EATP Conformant" in `eatp/07-conformance.md@v0.10`: "delegations can only narrow authority, never expand it") and signer prerogative (§ Honest Limitations: "an authorized signer can always create a new delegation record — not a vulnerability"), not by verify-before-attest. The precondition governs attestation/projection _of existing state_, not the creation of new authority.
 
 **Redaction note.** A source chain may carry a `confidential`/`secret` reasoning trace **redacted to hash-only** for an issuer not cleared to see its content (§ Redaction). FULL verification of a hash-only-redacted trace validates the preserved `reasoning_trace_hash` and `reasoning_signature` over the original content; a redacted trace is therefore **present, not absent**, and MUST NOT be treated as a missing `REASONING_REQUIRED` trace. Issuance is not blocked by a legitimately-redacted source trace.
 
@@ -256,7 +266,7 @@ This precondition is distinct from, and complementary to, the consumer-side § V
 
 #### Conformance vectors (N02-ISS-01 .. N02-ISS-12)
 
-A conformant implementation MUST pass the following issuance vectors. The `N02-ISS-*` IDs are owned by this section; `eatp/07-conformance.md@v0.9` § "EATP Conformant" references them via its fail-closed-on-issuance MUST. Every "REFUSED" outcome means **no signed artifact is emitted** (fail-closed); a "flagged" or "unverified-but-signed" artifact does not satisfy refusal.
+A conformant implementation MUST pass the following issuance vectors. The `N02-ISS-*` IDs are owned by this section; `eatp/07-conformance.md@v0.10` § "EATP Conformant" references them via its fail-closed-on-issuance MUST. Every "REFUSED" outcome means **no signed artifact is emitted** (fail-closed); a "flagged" or "unverified-but-signed" artifact does not satisfy refusal.
 
 | ID              | Vector                                                                                                                                                   | Expected                                                                                   |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -293,6 +303,83 @@ A conformant implementation MUST pass the following issuance vectors. The `N02-I
 }
 ```
 
+## Elements 1 to 4: signed layout (LR-1 to LR-7)
+
+These clauses close the member lists of a Genesis Record, a Delegation Record, a Constraint Envelope and a Capability Attestation, as B-0 to B-7 do for an Audit Anchor. In them, `eatp/08` is v1.5 and `eatp/13` is v1.2.
+
+> **LR-1 (the format marker)**: A record of these four kinds is **marked** where it carries `record_format` as a top-level signed member. This version defines one value, the same for all four: `"eatp-lineage-1"`. From the date on which it adopts this version, an issuer SHOULD mark every such record it issues. A verifier MUST reject a record of these kinds whose `record_format` has any other value, with `record-format-unknown`. `"eatp-record-1"` is for Audit Anchors only (B-0). The value changes only when signed bytes or the meaning of a member change.
+
+> **LR-2 (the signed members)**: What is signed is the JCS form of one object. It has the three members of the first table and those of the table for its kind, and no other. Full RFC 8785 is required.
+>
+> | Every kind | Type | Content |
+> | --- | --- | --- |
+> | `alg_id` | string | `eatp/08` D3 |
+> | `record_format` | string | `"eatp-lineage-1"` |
+> | `type` | string | `"genesis_record"`, `"delegation_record"`, `"constraint_envelope"` or `"capability_attestation"` |
+>
+> | Genesis Record | Type | Content |
+> | --- | --- | --- |
+> | `authority_id` | string | Authority Identifier |
+> | `public_key` | string | The raw public key of the authority, as `eatp/08` SIG-3 writes it |
+> | `policy_uri` | string or `null` | Policy Reference. `null` where there is none |
+> | `created` | time | Timestamp |
+>
+> | Delegation Record | Type | Content |
+> | --- | --- | --- |
+> | `delegator`, `delegate` | string | The two parties |
+> | `scope` | array of strings | What is delegated |
+> | `constraints` | object | The constraints, in the shape of `dimensions` in the [constraint envelope schema](../interoperability/schemas/constraint-envelope.schema.json) v1.1. `{}` where there are none |
+> | `dimension_scope` | array of strings, or `null` | Dimension Scope, by the names of the schema. `null` where the delegator's full scope is inherited |
+> | `delegate_key` | object or `null` | Exactly `alg_id` and `public_key`, a string as `eatp/08` SIG-3 writes it: the key with which the delegate signs its own records (LR-7). `null` where the delegate signs no record of Elements 1 to 4 |
+> | `delegation_depth` | integer | 0 under the Genesis Record, and one more than the parent's otherwise |
+> | `chain_ref` | hash | The hash of the parent delegation, or of the Genesis Record |
+> | `created` | time | When the record was signed |
+> | `reasoning_trace_hash` | hash or `null` | § *Signing Strategy* |
+> | `override` | `true` | Only on the delegation that `pact/05` §6.6 marks so |
+>
+> | Constraint Envelope | Type | Content |
+> | --- | --- | --- |
+> | `version` | string | `"1.1"`, the version of the schema |
+> | `envelope_id`, `subject`, `dimensions`, `issued_at`, `issuer` | as in the schema | `envelope_id` is in lower case. `subject` has exactly `type` and `id`, and `name` where there is one |
+> | `chain_ref` | hash | The hash of the record under which the envelope was issued: a Genesis Record, a Delegation Record or a Capability Attestation |
+> | `context` | object | Only where a context is stated |
+> | `expires_at` | time | Only where the envelope expires |
+>
+> | Capability Attestation | Type | Content |
+> | --- | --- | --- |
+> | `agent_id` | string | Agent Identifier |
+> | `capabilities` | array of strings | Capability List |
+> | `constraints` | object | As on a Delegation Record |
+> | `issuer` | string | Issuer Reference |
+> | `chain_ref` | hash | The hash of the Genesis Record or Delegation Record that confers the capabilities: the source grant of § *Issuance Preconditions* |
+> | `valid_from`, `valid_until` | time | Validity Period |
+>
+> The last three kinds also have `reasoning_required`, with the value `true`, only where the constraint `REASONING_REQUIRED` applies. Every kind has `origin` only where `eatp/13` applies.
+>
+> The Constraint Envelope takes the layout of the shared schema, which PACT uses too. The operation that the example in Element 3 names is the `subject`, of type `operation`, and its runtime constraints are in `dimensions`.
+
+> **LR-3 (one spelling for each value)**: Each member of LR-2 is always present, except one marked "only". `null` is allowed only where a table says so, and nowhere inside an object. Hashes and times are written as B-7(h) states. `constraints`, `dimensions` and `context` MUST be valid under the schema. A number in them is a JSON number, as the schema has it, with at most 15 significant digits. The decimal strings of B-7(h) are for anchors. An array keeps the order in which it was signed. A reader that does not know a constraint MUST NOT treat it as met.
+
+> **LR-4 (the signature, and what it does not cover)**: `eatp/08` SIG-1 to SIG-5 apply in full. The unsigned members of a marked record are `signature`, `declared_origin` (`eatp/13` OA4) and, on a Delegation Record, `reasoning_trace` and `reasoning_signature`. A Genesis Record is signed with the key it names, a Delegation Record and its trace with the key of its `delegator`, and the other two with the key of their `issuer`. The signature of a Genesis Record shows only that the holder of that key made the record. Whoever relies on it MUST trust the record from another source. The hash of a marked record covers its signed bytes, under its own `alg_id` (`eatp/08` D1).
+
+> **LR-5 (strict reading)**: Before it canonicalizes, a verifier MUST reject a marked record with a duplicate member name at any depth, a missing member, a member that this version lists neither as signed nor as unsigned, or a value of the wrong type or spelling. The code is `record-members-invalid`. An unlisted member is refused, and not only ignored, because a limit that the signature does not cover would mislead whoever reads it. The rule that unknown fields are accepted does not reach a marked record.
+
+> **LR-6 (records without the marker)**: A record without `record_format` stays as valid as it was. It is read as § *What each signature covers* states. A verifier MUST report `record-format-unmarked` beside its result, and the report does not change the result. An issuer MUST NOT add the marker to a record already issued. A verifier MUST read a record by what it carries, and MUST NOT try the other reading where a signature fails.
+>
+> No adoption record is needed, as B-0b needs one for anchors. The marker is signed, so a signature fails where someone removes or adds it.
+
+> **LR-7 (the keys that marked records name)**: Where the `chain_ref` of a record refers to a marked Genesis Record, Delegation Record or Capability Attestation, the record is checked with keys that the records on its path name, whether it is marked itself or not, and no other source replaces them. The path of a record runs from the Genesis Record to the record that its `chain_ref` names or, where that is an attestation, to the one that the attestation names. A Delegation Record MUST verify under the parent's `delegate_key`, or under the `public_key` of the Genesis Record where that is the parent. Its `delegator` MUST be the parent's `delegate`, or the `authority_id` of that Genesis Record. An envelope or attestation MUST verify under the key that its path names for its `issuer`: the `public_key` of the Genesis Record, marked or not, or the `delegate_key` of a marked delegation. Only where the issuer is the delegate of an unmarked delegation does the key come from another source. The `alg_id` of the record MUST be the one named with the key. A delegate whose `delegate_key` is `null` MUST NOT delegate or issue. A record that fails is not verified, and a check of `lineage_hash` reports `lineage-mismatch`. The key of the delegate of an unmarked delegation comes from another source, as `eatp/09` N9-X-03 clause 5 states. That clause also governs the keys of anchors, receipts and markers. Before it names a key, a delegator MUST obtain proof that the delegate holds it.
+>
+> **The names on a path.** No identifier may occur twice on a path, whether as the authority or as a delegate. A delegator MUST NOT name one that is already on it. Otherwise a delegate could name the authority above it, with a key of its own, and then issue records as the authority. On a path that has a marked record, the delegation that repeats an identifier is not verified, and neither is any record below it. On any path, a check of `lineage_hash` reports `lineage-mismatch`.
+>
+> Identifiers are compared as exact bytes, in UTF-8. A verifier MUST NOT change case, normalize Unicode or trim spaces, neither to compare two of them nor to look one up. Two that differ in any byte name two parties. A delegator SHOULD NOT name one that differs from another on the path only in case, in Unicode form or in characters that look alike, because a person who reads it may take one for the other.
+>
+> A key that a record names for an identifier holds only for records on a path through that record. Another path may name the same identifier with another key. A verifier MUST NOT carry a key or an authority from one path to the other, and MUST NOT take the shared name as proof that both are one party.
+>
+> **Replacing a delegate's key.** The delegator issues a new Delegation Record that names the new key. Every live record below the old one is issued again under the new one, because each refers to the record above it by hash. The old one is then revoked, and with it all that is still below it (`eatp/03` § *Cascade Revocation*). Where the key was stolen, the old one is revoked first, and at once: its thief chooses what `created` says, so only the revocation protects. An anchor already issued keeps its lineage, and the records it cites can still be checked. A marked record MUST NOT be signed again under another key or algorithm.
+>
+> **Replacing the key of a Genesis Record.** Nothing in the chain can vouch for the new key. The authority signs a new Genesis Record that names it, everyone who relies on the chain comes to trust that record as they came to trust the first (LR-4), and the live records below are issued again. The verifier then accepts no new record under the old one. It keeps trusting the old one only to check the lineage of an anchor whose position is proven to be before the change. Where the key was stolen, it keeps that trust only for an anchor proven to be before the theft. Where the same key is recovered (`eatp/10` N8-R-03), no key changes. The existing Genesis Record and all below it stay valid. A fresh one signed with the recovered key starts a new chain beside it.
+
 ## Element 5: Audit Anchor
 
 ### Definition
@@ -302,7 +389,7 @@ An immutable record that anchors a complete trust lineage to a tamper-evident lo
 ### Components
 
 - **Transaction ID**: Unique identifier for this audit record
-- **Lineage Hash**: Hash of complete trust lineage chain
+- **Lineage Hash**: Hash of the trust lineage on which the action rested (B-7(j))
 - **Outcome**: Result of the operation
 - **Timestamp**: When operation completed
 - **Log Reference**: Pointer to immutable audit log
@@ -321,9 +408,9 @@ An immutable record that anchors a complete trust lineage to a tamper-evident lo
 
 ### Signed layout (B-0 to B-7)
 
-These clauses govern every Audit Anchor issued under this version. Cite each by its label, for example `eatp/02-trust-lineage-chain.md@v0.6` B-7(c). In this Element, a specification cited by a short name, such as `eatp/09`, is cited at the version in the table after B-0.
+These clauses govern every Audit Anchor issued under this version. Cite each by its label, for example `eatp/02-trust-lineage-chain.md@v0.7` B-7(c). In this Element, a specification cited by a short name, such as `eatp/09`, is cited at the version in the table after B-0.
 
-> **B-0 (an Audit Anchor MUST carry its format)**: Every Audit Anchor issued under this version of this specification, or a later one, MUST carry `record_format`, a string, inside its signed pre-image, as `event_payload.record_format`. This version defines `"eatp-record-1"`. This specification lists, for each value, the specification versions it denotes. The value changes only when signed bytes or the meaning of a field change, so an editorial release does not alter it. Once an emitter has adopted this version, a later anchor from it without `record_format` MUST be rejected. The adoption date MUST be witnessed (B-0b). A verifier that does not know a subtype's profile MUST NOT accept the anchor, and reports it as `profile-unknown` (`eatp/09` §3.5). This clause covers no other kind of record.
+> **B-0 (an Audit Anchor MUST carry its format)**: Every Audit Anchor issued under this version of this specification, or a later one, MUST carry `record_format`, a string, inside its signed pre-image, as `event_payload.record_format`. This version defines `"eatp-record-1"`. This specification lists, for each value, the specification versions it denotes. The value changes only when signed bytes or the meaning of a field change, so an editorial release does not alter it. Once an emitter has adopted this version, a later anchor from it without `record_format` MUST be rejected. The adoption date MUST be witnessed (B-0b). A verifier that does not know a subtype's profile MUST NOT accept the anchor, and reports it as `profile-unknown` (`eatp/09` §3.5). This clause covers no other kind of record. LR-1 covers those of Elements 1 to 4.
 >
 > Without `record_format`, a verifier holding an anchor cannot tell which version's rules apply to it, and would have to infer them from the fields present, which B-0a forbids.
 
@@ -334,19 +421,20 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 - `eatp/12` v1.3 adds six denial subtypes (N12-AU-03), and a bound of the window in `vault_denial_summary` may be `null` (N12-AU-04). On a denial, `missing_capability_or_scope` names a failed scope only as `tenant` or `domain`; earlier records keep their value.
 - `pact/05` v1.5 adds the conditional member `envelope_not_in_force_role` and new values of `error_code` to `pact_skill_install_rejected` (§6.6.1, N7-V-07), and says which of its members are `null` when an install is refused early.
 - `pact/04` v1.8 adds values of `reason.code` to `pact_verdict`, for a deployment that has adopted `pact/07`. On such a block `gradient_owner` is `null`, and `first_verdict_anchor_hash` is present where the block refuses the approval or the confirmation of a held action (N4-43).
+- `lineage_hash` is the hash of the lineage object that v0.7 defines (B-7(j)). No earlier version said what it was the hash of. v0.7 also names the member that carries the signature, which is not a signed member (B-7(i)).
 
 | Short name | Version denoted by `eatp-record-1` |
 | --- | --- |
-| `eatp/02` | `02-trust-lineage-chain.md@v0.6` (this document); also v0.5 and v0.4 |
+| `eatp/02` | `02-trust-lineage-chain.md@v0.7` (this document); also v0.6, v0.5 and v0.4 |
 | `eatp/03` | `03-operations.md@v0.6`; also v0.5 |
 | `eatp/05` | `05-standalone-sdk.md`, as published on 2026-12-23 (informative, not versioned) |
-| `eatp/06` | `06-interoperability.md@v0.6`; also v0.5 and v0.4 |
-| `eatp/08` | `08-algorithm-identifier.md@v1.4`; also v1.3 and v1.2 |
-| `eatp/09` | `09-tiered-audit-dispatcher.md@v1.6`; also v1.5, v1.4 and v1.3 |
+| `eatp/06` | `06-interoperability.md@v0.7`; also v0.6, v0.5 and v0.4 |
+| `eatp/08` | `08-algorithm-identifier.md@v1.5`; also v1.4, v1.3 and v1.2 |
+| `eatp/09` | `09-tiered-audit-dispatcher.md@v1.7`; also v1.6, v1.5, v1.4 and v1.3 |
 | `eatp/10` | `10-shamir-recovery.md@v1.4` |
-| `eatp/11` | `11-posture-store.md@v1.4`; also v1.3 |
+| `eatp/11` | `11-posture-store.md@v1.5`; also v1.4 and v1.3 |
 | `eatp/12` | `12-trust-vault-key-binding.md@v1.3`; also v1.2 |
-| `eatp/13` | `13-origin-authentication.md@v1.1` |
+| `eatp/13` | `13-origin-authentication.md@v1.2`; also v1.1 |
 | `pact/01` | `01-accountability-grammar.md@v1.2`; also v1.1 |
 | `pact/02` | `02-operating-envelope.md@v1.2`; also v1.1 |
 | `pact/03` | `03-knowledge-clearance.md@v1.0` |
@@ -445,7 +533,7 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 >
 > **(c) `event_payload`, in both framings**, MUST carry `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` (B-0, B-1, B-5) and `tier` (see (g)), then the members its subtype's profile requires, and those the profile conditionally permits when their stated condition holds. In substrate framing it also carries `alg_id` and `anchor`. Any other member MUST be rejected. Every anchor under `"eatp-record-1"` MUST have a named subtype with a published profile, and each profile MUST pin the members of `outcome`.
 >
-> **(d) Outside the signature**: the signature itself, `reasoning_trace`, `reasoning_signature`, any detachable disclosure, the declared-origin object, which is used only as `eatp/13` OA4 states, the transport metadata that `interoperability/02` N4 keeps out of the hashed bytes (`transport_metadata`, as `pact/04` V10 names it) and, in substrate framing, `previous_anchor_hash`, which is relied on only through the chain. A trace or disclosure whose signed hash is `null`, or that is neither the redaction sentinel (§ *Privacy Model*, **Redaction**) nor a match, MUST be rejected. Where the hash is present and the content is absent or a sentinel, a verifier MUST report the content as withheld or removed. A verifier that finds any other unsigned member MUST report it as unsigned and MUST NOT rely on it.
+> **(d) Outside the signature**: the signature itself, `reasoning_trace`, `reasoning_signature`, any detachable disclosure, the declared-origin object (`declared_origin`), which is used only as `eatp/13` OA4 states, the transport metadata that `interoperability/02` N4 keeps out of the hashed bytes (`transport_metadata`, as `pact/04` V10 names it) and, in substrate framing, `previous_anchor_hash`, which is relied on only through the chain. A trace or disclosure whose signed hash is `null`, or that is neither the redaction sentinel (§ *Privacy Model*, **Redaction**) nor a match, MUST be rejected. Where the hash is present and the content is absent or a sentinel, a verifier MUST report the content as withheld or removed. A verifier that finds any other unsigned member MUST report it as unsigned and MUST NOT rely on it.
 >
 > **(e) Earlier anchors** keep the layout they were signed under. A verifier MUST NOT re-serialize one into this layout.
 >
@@ -454,6 +542,47 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 > **(g) The tier is signed.** `event_payload.tier` is REQUIRED in both framings. `dispatch()` MUST refuse an anchor whose `tier` differs from its tier argument, and a verifier MUST reject an anchor found in another tier's chain. Otherwise a genesis or substrate anchor could be moved from `delegation` to `verify`, where it would be purged after 90 days instead of being kept for years.
 >
 > **(h) One spelling for each value.** Hashes are `sha256:` followed by 64 lowercase hexadecimal digits under `eatp-v1`, except where `eatp/12` pins bare hexadecimal, and except `evidence_ref` and `config_ref`, which are `<alg_id>:<hex>` (`eatp/11` N3-E-03 and N3-S-08), and except the keyed hashes `transport_uniform_id` and `result_hash`, which are `hmac-sha256:<key_id>:<hex>` (`pact/04` §3.4 and N4-11). A number in a constraint value, or in a value compared with one, is a decimal string with no exponent, plus sign, leading zeros or trailing fractional zeros; a number between 0 and 1 is written `0.5`, a negative number takes a leading `-`, and zero is `0`. Times are RFC 3339 UTC in whole seconds with `Z`, except the `eatp/12` value `"unverified"`. Inside `outcome.transition_result` every time, including `metadata.ended_at`, has exactly three fractional digits instead (`eatp/11` N3-E-07), and so has `effective_at` on the two subtypes of `eatp/11` N3-S-08. A date without a time is written at `00:00:00Z`. In substrate framing `event_type` is `external_side_effect` (`eatp/12` N12-AU-03). `witnesses` is sorted bytewise. Durations round down to whole seconds. Full RFC 8785 is required; sorted keys without whitespace are not enough in general.
+>
+> **(i) The signature.** An anchor is signed, verified and written as `eatp/08` SIG-1 to SIG-5 state, with the key of `signer_delegate_id`. The message is the JCS bytes of the object that (a) or (b) defines. It is not a digest of them, and not the hash of (b-bis). The signature is carried in `signature`, a top-level member of the anchor in both framings. An anchor without it MUST be rejected. A verifier builds the signed object from the members that (a) or (b) lists, and from no other member. `reasoning_signature`, where present, is made with the same key and written in the same way. Its message is the JCS bytes of the `reasoning_trace` object (§ *Signing Strategy*), with `origin` inserted where `eatp/13` OA5 applies. To write a stored signature in the form of SIG-3 changes no signed byte and no hash, so neither (e) nor B-4a bars it.
+>
+> **(j) `lineage_hash`** is the hash, under the anchor's own `alg_id`, of the JCS form of a **lineage object**, which has exactly these members, every one always present:
+>
+> | Member | Type | Content |
+> | --- | --- | --- |
+> | `type` | string | `"trust_lineage"` |
+> | `genesis` | string or `null` | The hash of the Genesis Record |
+> | `delegations` | array of strings | The hash of each Delegation Record on the path from that Genesis Record to the principal, in that order. Empty where the principal is the Genesis authority itself |
+> | `constraint_envelope` | string or `null` | The hash of the signed Constraint Envelope (Element 3) under which the action was evaluated. `null` where there was none |
+> | `capability_attestations` | array of strings | The hash of each Capability Attestation relied on for the action, sorted bytewise, without duplicates |
+> | `bound` | object | The values that another clause binds into `lineage_hash`, as the table below lists. `{}` on every other anchor |
+>
+> The principal is the one that `principal_ref` names. Where several paths give it authority, the path is the one on which the action was taken.
+>
+> *The hash of a record* covers the bytes that the record's own signature covers, under that record's own `alg_id` (`eatp/08` D1). It never covers the signature. Before it lists a record, the emitter MUST verify the record's signature and its link to the record before it. A record that has expired or been revoked is still listed, because the lineage states what the action rested on and not whether that was sufficient. Where `principal_ref` is `null`, or the path cannot be walked to a Genesis Record with every signature and link valid, no lineage is established: `genesis` and `constraint_envelope` are `null` and both arrays are empty. An anchor with that lineage MUST NOT be taken as evidence that the action was authorized.
+>
+> *Checking it.* A verifier MUST report `lineage-unchecked` where it does not hold every record, does not already trust the Genesis Record, cannot establish a key that it needs, or does not know how `principal_ref` resolves. That holds even if it has a lineage object with the right hash. Otherwise it MUST check each point below, and MUST report `lineage-mismatch` where one fails:
+>
+> - Each record is of the kind expected (`eatp/08` SIG-5), and its signature verifies. The key of a Genesis Record is the one it names. The key of a Delegation Record is that of its `delegator`. The key of the envelope and of each attestation is that of the Genesis authority or of a delegate on the path, and of the `issuer` where the record names one. LR-7 says which key that is under a marked record.
+> - The first delegation refers in `chain_ref` to the Genesis Record, and its `delegator` is the Genesis authority. Every later one refers to the delegation before it, and its `delegator` is the `delegate` of that one. The path ends at the principal.
+> - No identifier occurs twice on the path, as the authority or as a delegate (LR-7).
+> - The `delegation_depth` of each marked delegation (LR-1) is its position on the path, counted from 0.
+> - `chain_ref` of a marked envelope is the hash of a record of this lineage, and that of a marked attestation is the hash of the Genesis Record or a delegation on the path.
+> - No marked record is dated before the marked record that its `chain_ref` names. The dates are `created`, `issued_at` and `valid_from`.
+> - Each attestation names the agent that the anchor's payload names in `agent_id`, where it names one.
+> - The hash of the lineage object built from the records is `lineage_hash`.
+>
+> Where LR-7 names no key, keys are established as `eatp/09` N9-X-03 clause 5 states. The emitter MUST publish how a `principal_ref` resolves to the last `delegate`, or to the Genesis authority. A verifier MUST NOT treat records that fail as the lineage of the anchor. Where `genesis` is `null` in the lineage object, it reports `lineage-not-established`. None of these reports changes the result for the anchor's signature, hash or position.
+>
+> The algorithm of the lineage object is the anchor's own. That of the parent applies only to the hash of each record listed. `eatp/11` N3-A-02 says the same from its v1.5. Where an earlier version of it reads otherwise, this governs on an anchor that carries `record_format`.
+>
+> *Earlier anchors.* No version before v0.7 fixed this input, and nothing on an anchor shows which input its emitter used. The value on an anchor already issued MUST NOT be changed. Where it does not match, a verifier reports `lineage-mismatch` for it too, which then means only that the lineage is not proven. A verifier MAY check such an anchor against an input that its emitter has published, and MUST then say so in its report. An anchor without `record_format` is outside this clause.
+>
+> | Anchor | The principal, and the members of `bound` |
+> | --- | --- |
+> | `posture_transition` | The path is that of `subject_principal`, whose posture changed. Where `outcome.transition_result.evidence_ref` is not `null`, `bound` has `evidence_ref`, with that value (`eatp/11` N3-A-02) |
+> | An outcome anchor of `eatp/12` | `vault_id` and `kek_generation`, each as in the payload, `null` where it is `null` there (N12-AU-01a) |
+> | A denial anchor of `eatp/12` | `principal` and `target_handle_ref`, each as in the payload (N12-AU-01a) |
+> | `vault_denial_summary` of `eatp/12` | It covers many principals, so no lineage is established, and `bound` is `{}` |
 
 ### Profile conventions
 
@@ -591,6 +720,191 @@ Each row pins the bytes for one fixed input (B-3(d)). The text below the table i
 }
 ```
 
+#### Signature and lineage vectors
+
+These vectors add keys and signatures to the fixtures. An implementation MUST reproduce every byte count, hash and lineage object, and MUST accept every signature.
+
+*Test keys.* The seed of each key is the 32 ASCII characters shown, used as the Ed25519 private key of RFC 8032 §5.1.5. The seeds are public, so these keys protect nothing. An implementation MUST NOT trust them outside a test.
+
+| Key | Seed | Public key (SIG-3) |
+| --- | --- | --- |
+| authority | `EATP public test key: authority.` | `lSHwabTB4Z95BO2OkWfuKVkOVZSrgcNbyhNb1MqB8eY=` |
+| board | `EATP public test key: board.....` | `wP1NZkjubUhby2cL9VrwLITW4WY3nKIe9NAL9sxUEp8=` |
+| signer | `EATP public test key: signer....` | `UMDw43yG2qvpeSs6mSSa1D+NaH6ISjL9tNk478/U78Q=` |
+| dispatcher | `EATP public test key: dispatcher` | `WWlLdhZSKobKAlGnIhXsBSACXvhReHUwibliqCZrDZw=` |
+| verifier | `EATP public test key: verifier..` | `1ulL+GWf4D7NVGcfHTtW4gplb4vOYT5idb0M+BuEMTQ=` |
+
+*Signatures over fixtures already printed.* The signed bytes are the text above, or for a substrate anchor the object of B-7(b) with the same values. The key named "signer" is the key of `delegate:example-signer-00`.
+
+| Signed object | Key | Bytes | SHA-256 | Signature |
+| --- | --- | --- | --- | --- |
+| `action_outcome`, native | signer | 877 | `3cfbd2d8ea8f6e855f0dfdf7e928ce33fd1f6e340e9d144a3264d398c76e6b06` | `WAx26PYtQaRdif9PqlrT3PiBxZtxizhnLl2ImzGiYBLeyCEXvLHRz6cj6k+dn0B4BPuFc4BfXqMppvt6U1kMDA==` |
+| `action_outcome`, substrate | signer | 805 | `4de1bbe351219752849f3855479ec3176989d8a805c18685a1862cd61081d02d` | `2wMYWiZf+CijKd2u1epTzL0FFzCxWTkx71FpmoSg2n/PS9Ctpvl26qE6XIPSgsAvAmga3dCsGPU5SnYrCG6HCQ==` |
+| `record_format_adopted`, native | signer | 735 | `b8fae1da50afe912a4128f654fda77536d59215756d596c40bb8260ceccccd4c` | `ioKf+8KWatHDr8b4S+71gnW5KCyT71Iwbb42AbzjJs9dMlocoxGoDhHYqRSD+0SSrlQR1XjDnd05lrKNq1NOCg==` |
+| `record_format_adopted`, substrate | signer | 663 | `8d6fcac26f5af25540b7c853ccea9a33d442bdcc8170dd730a88124bb1d49fed` | `qN49mM8pOWpCB6NkuR/mtNES5vYCKHrYohhrf+d3sBe2x0z+hxNktkqb68ZnVeWDrs4qQVsNG16xRLYMR6dkAg==` |
+| The adoption marker, whose signature is `marker_sig` | verifier | 625 | `c84f8f675d539732d1bbb3beb21d8462b55459144f321203a290feab47807a7d` | `VnUDgxxFMX4UpdDWeQsEDPcnCQ97T1df+FRVD4JqsquMHJK8kVykd9FUgZrJqToX1K9YuvLpjhyMy0IfHiHkAg==` |
+
+*A lineage.* One Genesis Record, two delegations, a Constraint Envelope and a Capability Attestation, none of them marked (LR-6). Each text is the signed bytes. The member lists of these five records are examples. In every vector here, a `principal_ref` that ends in `delegation:ops-07` resolves to the delegate `role:ops-07`. The key "authority" is that of `authority:example-00`, and "board" that of `role:board-01`.
+
+Genesis Record:
+
+```json
+{"alg_id":"eatp-v1","authority_id":"authority:example-00","created":"2027-01-01T00:00:00Z","policy_uri":"https://example.org/agent-policy/v1","public_key":"-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAlSHwabTB4Z95BO2OkWfuKVkOVZSrgcNbyhNb1MqB8eY=\n-----END PUBLIC KEY-----\n","type":"genesis_record"}
+```
+
+First Delegation Record:
+
+```json
+{"alg_id":"eatp-v1","chain_ref":"sha256:38bc2edf84230e4f58275977f4e5ca7b6288370756ffcf3e0df6fb2dd5c603dc","constraints":{"financial":{"max_amount":"50000"}},"delegate":"role:board-01","delegation_depth":0,"delegator":"authority:example-00","reasoning_trace_hash":null,"scope":["payments"],"type":"delegation_record"}
+```
+
+Second Delegation Record:
+
+```json
+{"alg_id":"eatp-v1","chain_ref":"sha256:baeddb7b04f02f73e1553c65c0f80bb464b4cd59f51e5bde1d13f44623b12bad","constraints":{"financial":{"max_amount":"15000"}},"delegate":"role:ops-07","delegation_depth":1,"delegator":"role:board-01","reasoning_trace_hash":null,"scope":["payments.transfer"],"type":"delegation_record"}
+```
+
+Constraint Envelope:
+
+```json
+{"alg_id":"eatp-v1","context":{"budget_code":"OPS-2027-Q1"},"expires":"2027-01-16T00:00:00Z","operation":"payments.transfer","runtime_constraints":{"max_retries":1},"type":"constraint_envelope"}
+```
+
+Capability Attestation:
+
+```json
+{"agent_id":"agent:payments-07","alg_id":"eatp-v1","capabilities":["payments.transfer"],"constraints":{"payment_limit":"15000"},"issuer":"authority:example-00","type":"capability_attestation","valid_from":"2027-01-01T00:00:00Z","valid_until":"2027-04-01T00:00:00Z"}
+```
+
+| Record | Key | Bytes | SHA-256 | Signature |
+| --- | --- | --- | --- | --- |
+| Genesis Record | authority | 298 | `38bc2edf84230e4f58275977f4e5ca7b6288370756ffcf3e0df6fb2dd5c603dc` | `3J+dZg6IzTBt8qZrvZdI32zoSWEgWZER7KzCC03xXFVX3CyC3yy7/b1jbdHZi+/xiEL8k2N5YkVVEsHUHETlAg==` |
+| First Delegation Record | authority | 316 | `baeddb7b04f02f73e1553c65c0f80bb464b4cd59f51e5bde1d13f44623b12bad` | `bDMc8uRAqCkOStIsYPHXP6CV2wSPP24tfpmKXfonLemYUIruEm1SA1WriEqudZ1qkIkoVUZNQ8gIofVg65NpAw==` |
+| Second Delegation Record | board | 316 | `b3518b9d50e1c1111f2db30b040f9668a3faf6f3ee98c570b21fe4f072056be2` | `TTtULIBcwGHGkwU46Le2s3ZKjkV5P+055lvOeQY6zBIZ+HxppekCFHfAuyfIR8y/EFu7mniiwYj3lgdiOUS0AQ==` |
+| Constraint Envelope | authority | 194 | `17f2984bcec6b32b2d2e8d64fdab66141ffc83988b45393eb029d94e93b7e9e8` | `wIDURGItfg29+unYQecdBHJ1w+J1gu+1tnQt+OYoOG9RknwWoTgrBFmtf8PU6ENk3j8y8RziDY+5o7cv32OsDQ==` |
+| Capability Attestation | authority | 265 | `ce7da3371a4e34077a113ee17d9ccf852aba0f43cacbea1fbed85dd301682afc` | `dsPqJelqVT3zIjUx0RdD3DTeXOgSEB4au4QUNKb5gZcyxL6Omg6o3LqrNivIY9//nVt+SZ+ehH3DMdgClDOKAw==` |
+
+The lineage object of an action taken under the second delegation is 481 bytes. Its hash is `sha256:bab11f98dca61df04841a746051baf2373eb4b3ac7c003abb0975344441a9061`:
+
+```json
+{"bound":{},"capability_attestations":["sha256:ce7da3371a4e34077a113ee17d9ccf852aba0f43cacbea1fbed85dd301682afc"],"constraint_envelope":"sha256:17f2984bcec6b32b2d2e8d64fdab66141ffc83988b45393eb029d94e93b7e9e8","delegations":["sha256:baeddb7b04f02f73e1553c65c0f80bb464b4cd59f51e5bde1d13f44623b12bad","sha256:b3518b9d50e1c1111f2db30b040f9668a3faf6f3ee98c570b21fe4f072056be2"],"genesis":"sha256:38bc2edf84230e4f58275977f4e5ca7b6288370756ffcf3e0df6fb2dd5c603dc","type":"trust_lineage"}
+```
+
+With `bound` equal to `{"kek_generation":3,"vault_id":"vault:example-00"}`, as on an outcome anchor of `eatp/12`, the hash is `sha256:589e63eb61fd8923c324c4524e15c8a787443668ea641414225ac01d6a8e8b7f`. The lineage object where no lineage is established is the text below, and its hash is `sha256:c9727cf0bb34cb639b42a7355cc493c19a34c1add32a4c430a0049b0d47f408b`:
+
+```json
+{"bound":{},"capability_attestations":[],"constraint_envelope":null,"delegations":[],"genesis":null,"type":"trust_lineage"}
+```
+
+*An anchor with that lineage and a reasoning trace.* The trace was given with a `confidence` of 1.0, which JCS writes as `1`, and holds a character outside ASCII, which JCS writes as itself. Both texts are the signed bytes.
+
+```json
+{"confidence":1,"confidentiality":"restricted","decision":"Pay invoice 0042","rationale":"Within the limit of €15 000. Order, receipt and invoice match.","timestamp":"2027-01-15T14:31:58Z"}
+```
+
+```json
+{"alg_id":"eatp-v1","event_payload":{"action":"payments.transfer","agent_id":"agent:payments-07","principal_ref":"genesis:example-00/delegation:board-01/delegation:ops-07","record_format":"eatp-record-1","severity":null,"subtype":"action_outcome","tier":"verify","verdict_anchor_hash":"sha256:2222222222222222222222222222222222222222222222222222222222222222","verification_level":null},"lineage_hash":"sha256:bab11f98dca61df04841a746051baf2373eb4b3ac7c003abb0975344441a9061","log_ref":"audit-log://example.org/2027/01/15/00001","outcome":{"result":"payment_processed","status":"completed"},"previous_anchor_hash":"sha256:4444444444444444444444444444444444444444444444444444444444444444","reasoning_trace_hash":"sha256:bae0e639c9dc8ce91ccad0cee019e9621f11e87600d27a60dcbfb638a722bd60","signer_delegate_id":"delegate:example-signer-00","timestamp":"2027-01-15T14:32:00Z","transaction_id":"txn-2027-01-15-00002","type":"audit_anchor","witnesses":[]}
+```
+
+| Signed object | Key | Bytes | SHA-256 | Signature |
+| --- | --- | --- | --- | --- |
+| The trace, whose signature is `reasoning_signature` | signer | 191 | `bae0e639c9dc8ce91ccad0cee019e9621f11e87600d27a60dcbfb638a722bd60` | `oX76NaClOljQNRFlUnOrS/ltvw2GWj9AU2YurpLykgwPP4pDZmnuDmJX/9I0yqh4RKQE+p5pcwSjXLhSdyNtDw==` |
+| The anchor, native | signer | 946 | `4ceb47d75087fc720e3cf6bec8b8d76edb755e065869f3da8ded5da1d321b2bc` | `mCkZYSw+NhxUtJyGXAEosx0rOD3UrqtUT29e0RCsgQYuWVH3jJMI9/yEWo1bfnZ9FWHEAQjO4NGWLU145SA5Dg==` |
+| The anchor, substrate | signer | 874 | `c61f070cba6d87f07c7e0fb4c4ef74ac1f328d68db705a90eb2ecf84fa8f8cd6` | `pD/OFmGp/9dkTiFlrbhPsXM6qr8l7sc+QDPV3Z/vJGkINuoz2GXs8VxPE+4U9V9vW0fL5H8GCFGrdP70PP1GDg==` |
+
+In substrate framing the hash of this anchor is `sha256:b93c1638b5dfa810cccf0644e01084b2e5acb2a0681c065428962de31a265405`.
+
+*Marked records.* The same lineage with the format marker of LR-1. Each text is the signed bytes.
+
+Marked Genesis Record:
+
+```json
+{"alg_id":"eatp-v1","authority_id":"authority:example-00","created":"2027-01-01T00:00:00Z","policy_uri":"https://example.org/agent-policy/v1","public_key":"lSHwabTB4Z95BO2OkWfuKVkOVZSrgcNbyhNb1MqB8eY=","record_format":"eatp-lineage-1","type":"genesis_record"}
+```
+
+First marked Delegation Record:
+
+```json
+{"alg_id":"eatp-v1","chain_ref":"sha256:9e900221121bc979252ba6d232b410f4df61516ab04da63ff4be42040ff3f9bc","constraints":{"financial":{"currency":"SGD","max_transaction_amount":50000}},"created":"2027-01-02T00:00:00Z","delegate":"role:board-01","delegate_key":{"alg_id":"eatp-v1","public_key":"wP1NZkjubUhby2cL9VrwLITW4WY3nKIe9NAL9sxUEp8="},"delegation_depth":0,"delegator":"authority:example-00","dimension_scope":null,"reasoning_trace_hash":null,"record_format":"eatp-lineage-1","scope":["payments"],"type":"delegation_record"}
+```
+
+Second marked Delegation Record:
+
+```json
+{"alg_id":"eatp-v1","chain_ref":"sha256:2ed67c0c2972afdd230ae8f81927163b6ba531e78d94167700ba45b0afcf429f","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000},"temporal":{"valid_until":"2027-07-01T00:00:00Z"}},"created":"2027-01-03T00:00:00Z","delegate":"role:ops-07","delegate_key":null,"delegation_depth":1,"delegator":"role:board-01","dimension_scope":["financial","temporal"],"reasoning_required":true,"reasoning_trace_hash":null,"record_format":"eatp-lineage-1","scope":["payments.transfer"],"type":"delegation_record"}
+```
+
+Marked Constraint Envelope:
+
+```json
+{"alg_id":"eatp-v1","chain_ref":"sha256:e7fec5618bfe6f382ae4336f2dca9cf6c42da5bf8fcf8ce48abc6dc11ff0d6a4","context":{"environment":"production"},"dimensions":{"financial":{"currency":"SGD","max_transaction_amount":15000,"requires_approval_above":7500.5},"operational":{"max_retries":1}},"envelope_id":"3f0c2a5e-7b1d-4c55-9a63-0d5d1c1f7a10","expires_at":"2027-01-16T00:00:00Z","issued_at":"2027-01-15T00:00:00Z","issuer":"role:board-01","record_format":"eatp-lineage-1","subject":{"id":"payments.transfer","type":"operation"},"type":"constraint_envelope","version":"1.1"}
+```
+
+Marked Capability Attestation:
+
+```json
+{"agent_id":"agent:payments-07","alg_id":"eatp-v1","capabilities":["payments.transfer"],"chain_ref":"sha256:e7fec5618bfe6f382ae4336f2dca9cf6c42da5bf8fcf8ce48abc6dc11ff0d6a4","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000}},"issuer":"authority:example-00","record_format":"eatp-lineage-1","type":"capability_attestation","valid_from":"2027-01-04T00:00:00Z","valid_until":"2027-04-01T00:00:00Z"}
+```
+
+| Record | Key | Bytes | SHA-256 | Signature |
+| --- | --- | --- | --- | --- |
+| Marked Genesis Record | authority | 259 | `9e900221121bc979252ba6d232b410f4df61516ab04da63ff4be42040ff3f9bc` | `/pqE+nNetvY+44WLgLM/jsXYrBuGilkSpT0gBv0RTyz7FMdN7IUbklxHx0lMR5V8ecO0cUx+t54noOW3s7NYBQ==` |
+| First marked Delegation Record | authority | 528 | `2ed67c0c2972afdd230ae8f81927163b6ba531e78d94167700ba45b0afcf429f` | `9zCAoyj51xJ++ue3fyz0g5ZUhzbeIOKh7aDT2hfb923ViRKXUAO3Bb6dP6++6QhOEp917aVS0utZvSm4+HYwAw==` |
+| Second marked Delegation Record | board | 548 | `e7fec5618bfe6f382ae4336f2dca9cf6c42da5bf8fcf8ce48abc6dc11ff0d6a4` | `deG9bGhMP8ylwTzzc9jAvedzNKMgeZr14OahrZ963s4QVFW9b6nOwVRcddMPv0ujyubQETIQmNBj6iNkOjr2Cw==` |
+| Marked Constraint Envelope | board | 570 | `5935232fd94d431c41fa121fe137fed4945f2f0af348cd171a4237aafb99058b` | `VkBGniwyLHHoPrpMoMIY9guv3KXqGX4oMEAcH61c3vpoMAc90KDuNf8qP+HCDxPWwP4HFyI2uuY5Wd89gdDPBg==` |
+| Marked Capability Attestation | authority | 422 | `0ea285a245bde217a09b6a66b3f824eac0463928c9924a48b693a1ade3600f6e` | `hxORp8Zfa42iMTkKypJ6kKiU5XSO//7Tmtz+XM4TVNt7/rvsNOfBQJvn+jgK2JZ2YZkukOL8rTUkxaDM+aGHAg==` |
+
+The hash of the lineage object of these five records, with an empty `bound`, is `sha256:c275627213b5d1c5b286f4664a5fafba5b2363acd05a1c72ce0624a68c09736b`:
+
+```json
+{"bound":{},"capability_attestations":["sha256:0ea285a245bde217a09b6a66b3f824eac0463928c9924a48b693a1ade3600f6e"],"constraint_envelope":"sha256:5935232fd94d431c41fa121fe137fed4945f2f0af348cd171a4237aafb99058b","delegations":["sha256:2ed67c0c2972afdd230ae8f81927163b6ba531e78d94167700ba45b0afcf429f","sha256:e7fec5618bfe6f382ae4336f2dca9cf6c42da5bf8fcf8ce48abc6dc11ff0d6a4"],"genesis":"sha256:9e900221121bc979252ba6d232b410f4df61516ab04da63ff4be42040ff3f9bc","type":"trust_lineage"}
+```
+
+*Cases for marked records.* Each starts from the records above. "Signed again" means that the issuer's key signed the changed record.
+
+| ID | Case | Expected |
+| --- | --- | --- |
+| **N02-REC-01** | The five records, also with their members in another order, or with 15000 written `15000.0` | Valid, and the lineage above is proven |
+| **N02-REC-02** | `record_format` is removed | `signature-invalid`, read as an unmarked record |
+| **N02-REC-03** | `record_format` is `"eatp-lineage-2"` or `"eatp-record-1"`, signed again | `record-format-unknown` |
+| **N02-REC-04** | A member `expires` is added to the Genesis Record, signed again or not | `record-members-invalid` |
+| **N02-REC-05** | `dimension_scope` is left out, or `valid_until` of the attestation is `null`, signed again | `record-members-invalid` |
+| **N02-REC-06** | A limit is written `"15000"`, a time has a fraction of a second, `public_key` is in PEM form, or `override` is `false`, signed again | `record-members-invalid` |
+| **N02-REC-07** | Any value is changed to another valid one | `signature-invalid` |
+| **N02-REC-08** | The signature is in hexadecimal, or has no padding | `signature-encoding` |
+| **N02-REC-09** | One of the five records above without the marker | Valid, with the report `record-format-unmarked` |
+| **N02-REC-10** | A record of one kind is given where another kind is expected | `record-kind-mismatch` (`eatp/08` SIG-5) |
+| **N02-REC-11** | The delegation below, whose limit has a misspelt name | Valid. The reader does not know the constraint `max_transacton_amount`, so it does not treat it as met (LR-3), and allows no payment on this delegation |
+
+The delegation of N02-REC-11 is signed by "authority". The schema allows names that it does not define, so it does not catch this one:
+
+```json
+{"alg_id":"eatp-v1","chain_ref":"sha256:9e900221121bc979252ba6d232b410f4df61516ab04da63ff4be42040ff3f9bc","constraints":{"financial":{"currency":"SGD","max_transacton_amount":50000}},"created":"2027-01-02T00:00:00Z","delegate":"role:board-01","delegate_key":{"alg_id":"eatp-v1","public_key":"wP1NZkjubUhby2cL9VrwLITW4WY3nKIe9NAL9sxUEp8="},"delegation_depth":0,"delegator":"authority:example-00","dimension_scope":null,"reasoning_trace_hash":null,"record_format":"eatp-lineage-1","scope":["payments"],"type":"delegation_record"}
+```
+
+It has 527 bytes, the SHA-256 `078bc50bea63bb28100522a3811f43d32ca661776c61bc1453ea51f132443957` and the signature `JXeFGN2+MdNWeD5zSfWgUtWcva9a+mAoT0oLSGZqitUVFYRjzr9TuytIigsMskjRUR7vTE0b5N0GjFzit22xBg==`.
+
+*Cases for a lineage.* A verifier that checks `lineage_hash` MUST pass these. Each starts from the native anchor above. The verifier trusts the Genesis Record and the test keys, except where a case says otherwise.
+
+| ID | Case | Expected |
+| --- | --- | --- |
+| **N02-LIN-01** | The five records are given | The signature is valid and the lineage is proven |
+| **N02-LIN-02** | The records of another chain, all validly signed, are given, and the verifier trusts its Genesis Record too | The signature is valid; `lineage-mismatch` |
+| **N02-LIN-03** | The two delegations are listed in the reverse order, or one is left out | `lineage-mismatch` |
+| **N02-LIN-04** | Only the lineage object is given, or nothing | The signature is valid; `lineage-unchecked` |
+| **N02-LIN-05** | A member of a record other than the Genesis Record is altered, with or without a lineage object made to match it | `lineage-mismatch`. Where the Genesis Record is altered: `lineage-unchecked`, because it is no longer the one the verifier trusts |
+| **N02-LIN-06** | `lineage_hash` on the anchor is replaced by that of another chain, whose records are given | `signature-invalid` (`eatp/08` §5.3) |
+| **N02-LIN-07** | A validly signed anchor carries the hash of the lineage object above in which nothing is established | The signature is valid; `lineage-not-established`. The anchor is not accepted as evidence of authority |
+| **N02-LIN-08** | An anchor carries the hash of a lineage whose Genesis Record someone invented and signed with a key of their own, and all its records are given | The anchor's own signature is judged as before; `lineage-unchecked` |
+| **N02-LIN-09** | The lineage lists an attestation for another agent, or one signed by an issuer that is not on the path | `lineage-mismatch` |
+| **N02-LIN-10** | The second delegation is signed with a key other than its `delegator`'s, or its `delegator` is not the delegate before it | `lineage-mismatch` |
+| **N02-LIN-11** | With the marked records and an anchor that carries the hash of their lineage: the second delegation has `delegation_depth` 7, or is dated before the first, signed again | `lineage-mismatch` |
+| **N02-LIN-12** | As N02-LIN-11, but the second delegation is signed with a key that is not the `delegate_key` of the first, and another source gives that key for `role:board-01` | `lineage-mismatch` |
+| **N02-LIN-13** | As N02-LIN-11, but the second delegate, whose `delegate_key` is `null`, delegates further, or issues the envelope | `lineage-mismatch` |
+| **N02-LIN-14** | As N02-LIN-11, but `chain_ref` of the attestation names a grant that is not on the path | `lineage-mismatch` |
+| **N02-LIN-15** | As N02-LIN-11, but the second delegation names a key for `role:ops-07`, which delegates to `authority:example-00` with a key of its own. The new delegate signs the envelope and an attestation with that key, as `issuer` `authority:example-00` | `lineage-mismatch`, also where the path has no marked record. With `Authority:example-00` as the new delegate: `lineage-mismatch` where the `issuer` is still `authority:example-00`, and proven where it is `Authority:example-00`, which is another party |
+| **N02-LIN-16** | As N02-LIN-11, but the Genesis Record is unmarked and issues the envelope, or `chain_ref` of the envelope names the attestation | Proven. Where another key signs the envelope, even one that another source gives for its `issuer`: `lineage-mismatch` |
+
 ### Example
 
 This example shows the layout used before `eatp-record-1`. A worked anchor in the new layout is in `pact/04` B-8.
@@ -646,7 +960,7 @@ This example shows the layout used before `eatp-record-1`. A worked anchor in th
     "timestamp": "2025-01-15T14:31:58Z"
   },
   "reasoning_trace_hash": "sha256:4d7a214614ab238672af8e0b3c6d8c1ff30dba6c0a30e4b0e5a5b8e5c2a83f01",
-  "reasoning_signature": "Ed25519:..."
+  "reasoning_signature": "..."
 }
 ```
 
@@ -714,7 +1028,7 @@ Design properties:
 - Confidentiality is a **first-class field**, not metadata. It is included in the reasoning signature computation.
 - **Confidentiality cannot be downgraded** after signing. Because the level is included in the `reasoning_signature` computation, changing the level invalidates the signature — any downgrade attempt is cryptographically detectable.
 - Enterprises may extend with custom levels (the field is a string, not a closed enum), but the five standard levels define interoperable baseline behavior.
-- Classification drives: SD-JWT disclosure policy, encryption requirements, redaction defaults, and retention policy. See [06-interoperability.md@v0.6](./06-interoperability.md) for SD-JWT integration details.
+- Classification drives: SD-JWT disclosure policy, encryption requirements, redaction defaults, and retention policy. See [06-interoperability.md@v0.7](./06-interoperability.md) for SD-JWT integration details.
 
 ### Signing Strategy
 
@@ -735,7 +1049,7 @@ Key design properties:
 - New SDKs verify both: the record signature (which now covers the reasoning trace hash) and the `reasoning_signature` (independent verification of reasoning content).
 - The `reasoning_trace_hash` enables integrity verification even when the full reasoning trace has been redacted.
 - The `reasoning_signature` is computed over the canonical JSON serialization of the `reasoning_trace` object, including the `confidentiality` field — preventing confidentiality downgrade attacks.
-- **Canonical serialization**: The canonical form for hashing and signing uses JSON Canonicalization Scheme (JCS, RFC 8785). This ensures deterministic byte-level output across implementations regardless of key ordering, whitespace, or Unicode normalization differences. **Implementation note**: EATP reasoning traces use only string, integer, boolean, null, array, and object types — no floating-point values. For this subset of JSON, sorted-key serialization with no whitespace (e.g., `json.dumps(obj, sort_keys=True, separators=(',', ':'))`) produces output identical to JCS. Implementations MAY use sorted-key serialization as a conformant shortcut, provided the JSON content remains within this subset. The shortcut does not extend to an Audit Anchor that carries `record_format`, which requires full RFC 8785 (B-7(h)).
+- **Canonical serialization**: The canonical form for hashing and signing uses JSON Canonicalization Scheme (JCS, RFC 8785). This ensures deterministic byte-level output across implementations regardless of key ordering or whitespace. JCS does not normalize Unicode, and an implementation MUST NOT do so before it hashes or signs: two texts that differ only in normalization are different texts. **Implementation note**: EATP reasoning traces use only string, integer, boolean, null, array, and object types — no floating-point values. For this subset of JSON, sorted-key serialization with no whitespace (e.g., `json.dumps(obj, sort_keys=True, separators=(',', ':'))`) produces output identical to JCS. Implementations MAY use sorted-key serialization as a conformant shortcut, provided the JSON content remains within this subset and the output is UTF-8 with no escape that JCS does not use. A `confidence` can fall outside it, because JCS writes `1.0` as `1`. The shortcut does not extend to an Audit Anchor or another record that carries `record_format`, which requires full RFC 8785 (B-7(h) and LR-2).
 
 ### Privacy Model
 
@@ -778,7 +1092,8 @@ The `REASONING_REQUIRED` constraint type mandates that a reasoning trace must be
 - `reasoning_trace` and `reasoning_signature` default to absent (not null).
 - The signing payload change (`reasoning_trace_hash` always present) is a breaking change for pre-v2.2 implementations. Pre-v2.2 records that were signed without `reasoning_trace_hash` in the payload must be re-signed to include the updated payload structure — this affects all Delegation Records and Audit Anchors, not only those with reasoning traces. An Audit Anchor that is already in a chain when the emitter adopts v0.4 is not re-signed. It keeps the layout it was signed under (B-4a, B-7(e)).
 - Old SDKs encountering new fields: schemas use `additionalProperties: true`, so unknown fields are accepted without validation errors.
-- This does not apply to the signed members of an Audit Anchor that carries `record_format`. An unlisted signed member MUST be rejected (B-7(c) and (f)).
+- This does not apply to the signed members of an Audit Anchor that carries `record_format`. An unlisted signed member MUST be rejected (B-7(c) and (f)). Nor does it apply to a marked record of Elements 1 to 4 (LR-5).
+- A reasoning trace may have further members, but not those that `eatp/08` SIG-5 bars.
 - New SDKs encountering old records: if the record was signed under v2.2 (includes `reasoning_trace_hash` in payload), verification proceeds normally. Pre-v2.2 records that do not include `reasoning_trace_hash` in their signing payload will fail v2.2 signature verification.
 
 ## Chain Linkage
@@ -810,6 +1125,27 @@ The five elements link together to form verifiable trust chains. Reasoning trace
 [ ] = optional attachment
 ```
 
+### What each signature covers
+
+For every signed record: the message of an Ed25519 signature is the signed bytes themselves and never a digest of them (`eatp/08` SIG-1), and the signed bytes are the JCS form of one object that includes `alg_id` where the record has one.
+
+| Signature | The object that is signed | Where it is fixed |
+| --- | --- | --- |
+| Audit Anchor that carries `record_format`, global anchors and receipts of a rotation, seal, purge, compaction or termination included | The object of B-7(a) or (b). A global anchor is signed with the dispatcher's key | B-7(i) |
+| Earlier Audit Anchor or global anchor | Whatever its signer canonicalized (B-7(e)). No version fixed it | Open, and will stay so |
+| `reasoning_signature` | The whole `reasoning_trace` object, with `origin` where `eatp/13` OA5 applies | § *Signing Strategy* |
+| `DispatchReceipt` | The six members of `eatp/09` N9-D-06 | N9-D-06 |
+| Marker of B-0b | Every member of the marker except `marker_sig` | B-0b |
+| Genesis Record, Delegation Record, Constraint Envelope, Capability Attestation, each with the marker of LR-1 | The members that LR-2 lists | LR-1 to LR-7 |
+| `bundle_signature` | The fields that `eatp/06` N6-VB-06 lists | N6-VB-06 and N6-VB-09 |
+| The same four records without the marker | The members of the record, without the signature. A Delegation Record always includes `reasoning_trace_hash` | Open, as below |
+
+**Records without the marker of LR-1.** For the last row of the table no version closed the list of members, and such a record carries no mark of the layout it was signed under. So:
+
+- An issuer that does not mark its records SHOULD sign the whole record as it publishes it: every member except `signature`, `reasoning_trace` and `reasoning_signature`. It SHOULD carry the signature in `signature`, in the form of `eatp/08` SIG-3. The unmarked records in § *Signature and lineage vectors* are signed in this way.
+- An issuer that signs anything else MUST publish which members it signs.
+- A verifier that cannot rebuild the signed bytes MUST treat the record as not verified. It MUST NOT try one selection after another.
+
 ## Verification Process
 
 1. **Resolve Genesis**: Find and verify root authority
@@ -830,6 +1166,7 @@ Reasoning traces extend the trust chain's traceability, but they have real limit
 - **Confidentiality levels are classification, not cryptographic enforcement.** PUBLIC through CONFIDENTIAL are disclosure policies enforced by cooperating systems. SECRET and TOP_SECRET add encryption, but enforcement depends on correct key management at the deployment level — the protocol defines the classification, not the key infrastructure.
 - **Reasoning traces are bound to the parent record at signing time.** The `reasoning_trace_hash` is included in the parent record's signing payload, so replacing a reasoning trace invalidates the parent signature. This prevents same-signer substitution. However, an authorized signer can always create a _new_ delegation record with different reasoning — this is not a vulnerability but a property of any system where authorized parties can issue records.
 - **REASONING_REQUIRED mandates presence, not quality.** A minimal reasoning trace with trivial content satisfies the protocol-level presence check. Content quality enforcement (minimum field lengths, substantive rationale, non-empty evidence) is a deployment responsibility.
+- **An identifier does not prove who presents a record.** A Capability Attestation names its agent in `agent_id` and names no key for it. It proves what the issuer stated about that agent, and not that whoever presents it is that agent. A relying party needs separate proof of that. Nor does the protocol detect two identifiers that only look alike. They name two parties (LR-7).
 - **Cross-organizational confidentiality conflicts are unresolved.** When trust chains cross organizational boundaries, conflicting confidentiality policies may apply to reasoning traces. For example, Organization A may classify reasoning as `confidential` while Organization B's compliance policy requires disclosure for all incoming delegations. The protocol's design principle is that confidentiality can only be tightened at import, never relaxed — consistent with the "constraints can only tighten" principle governing delegation chains. The issuing organization's classification is sovereign; the receiving organization decides whether to accept hash-only verification, request disclosure through a governance channel, or reject the delegation. A full cross-organizational confidentiality negotiation protocol is deferred to the multi-organization federation specification.
 
 ### Input Validation

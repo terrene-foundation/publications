@@ -13,11 +13,11 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.9` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 This spec is the **transport-surface section** of the Foundation MCP Alignment Profile registered among the Foundation's standards categories ("Core Protocols → MCP Alignment Profile"; see `interoperability/01-mcp-alignment-profile.md` §2). It does not re-specify the upstream Model Context Protocol wire format; it specifies which upstream transports a Foundation-conformant MCP server MUST/SHOULD/MAY support, and the Foundation-side governance hook surface those transports MUST expose. Upstream MCP is cited at version-dated URL `modelcontextprotocol.io/specification/2025-06-18` (the latest stable revision at adoption time of this draft).
 
-This spec is **paired** with PACT-04 (`pact/04-mcp-governance-enforcer.md@v1.9`) under the paired-spec rule (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.0`). The two specs share a single hook contract artefact (`interoperability/shared-hook-contract.md@v1.0`); both cite that artefact at the same version, and an amendment that changes the contract forces a paired re-draft. This spec inherits D7 (fail-closed under unavailability; FailAudited sub-conformance) co-owned with PACT-04, plus D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.4` (algorithm identifier carriage in audit anchors emitted at hook fire-points, and the legacy-corpus acceptance discipline for chained parents) and D4 from `eatp/09-tiered-audit-dispatcher.md@v1.6` (witness binding for global anchors that include transport-tagged audit anchors). Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
+This spec is **paired** with PACT-04 (`pact/04-mcp-governance-enforcer.md@v1.9`) under the paired-spec rule (*Paired specifications* in `interoperability/shared-hook-contract.md@v1.0`). The two specs share a single hook contract artefact (`interoperability/shared-hook-contract.md@v1.0`); both cite that artefact at the same version, and an amendment that changes the contract forces a paired re-draft. This spec inherits D7 (fail-closed under unavailability; FailAudited sub-conformance) co-owned with PACT-04, plus D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier carriage in audit anchors emitted at hook fire-points, and the legacy-corpus acceptance discipline for chained parents) and D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchors that include transport-tagged audit anchors). Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
 
 ## 0.1 Errata summary (v1.1)
 
@@ -135,6 +135,16 @@ _`pact/05-envelope-schema.md` re-pinned `@v1.5` → `@v1.6` on 2026-12-24. **Rev
 
 _`eatp/00-suite-conformance.md@v1.2` is cited since 2026-12-24 for the conformance levels (§5), D7 (§2.7) and the citation rule (§3), as well as for §2.3 and §4. The cited sections state these rules. The hook contract is the same contract at the same version, now at `interoperability/shared-hook-contract.md`. Under its *Paired specifications*, a paired re-draft now follows only from an amendment that changes the contract; any other amendment needs the other specification to be re-validated and re-pinned. No requirement on an implementation changes, so this document's version does not move._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.6` → `@v0.7` on 2026-12-25. **Reviewed against** v0.7, which says how an anchor's signature is made and written (B-7(i)) and what `lineage_hash` covers (B-7(j)), and closes the signed members of Genesis, Delegation, Constraint Envelope and Capability Attestation records that carry its new format marker (LR-1 to LR-7). **Basis:** the layout that N4 follows is unchanged, and so are the fields of Element 4. That specification now says that a Capability Attestation does not prove who presents it. The default resolution of Q2 still has a server require one when a connection opens. Checking it shows what the issuer stated about the named agent, and a server that must know who is calling needs separate proof of it._
+
+_`eatp/07-conformance.md` re-pinned `@v0.9` → `@v0.10` on 2026-12-25. **Reviewed against** v0.10, which names SIG-1 to SIG-5 of `eatp/08`, and B-7(j) and the format marker of `eatp/02`, at Levels 1 and 2. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which says what an Ed25519 signature covers, how it is checked and how it is written (§3.5, SIG-1 to SIG-5), adds three error codes and vectors V10 to V12, and has D2a read the date of a Genesis Record from `created`. **Basis:** D1, D2b to D2d, D3 and the top-level string of §3.1, which N4 and V6 use, are unchanged._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which applies the signature rules of `eatp/08` §3.5 to receipts and global anchors (§3.2, §5.2), lets an export carry the lineage object (N9-X-01) and adds V13. **Basis:** the tiers of §4.1, N9-D-02 and D4 are unchanged._
+
+_`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which has N3-A-02 take the lineage hash of an anchor that carries `record_format` from `eatp/02` B-7(j). **Basis:** D5 and N3-A-03 are unchanged. N3 here reads the posture in force, and not the anchor that records it._
+
 ## 1. Scope
 
 The registration of the Foundation MCP Alignment Profile (`interoperability/01-mcp-alignment-profile.md` §2) declares four Profile sections: capability mapping, EATP trust overlay for MCP, context portability via MCP, and governance integration. The Profile presupposes that MCP servers exist and speak MCP; it does not specify which transports a Foundation-conformant server must speak, and before this spec no published normative MCP content existed under `interoperability/`. This spec is the **first** normative section of the Profile, scoped strictly to transports.
@@ -148,7 +158,7 @@ This specification fills the transport gap. It defines:
 5. The conformance label scoping rule: a server that claims the "MCP/A2A Compatible" label, whose subject is protocol bridge compliance, MUST disclose which transport floors it meets.
 6. Six conformance vectors (V1–V6) covering cross-transport blocked-action parity, audit anchor identity, middleware composability, fail-closed under transport failure, posture mutation propagation, and algorithm-id transport-agnostic carriage.
 
-This spec is paired with PACT-04 and depends transitively on `eatp/08-algorithm-identifier.md@v1.4`, `eatp/09-tiered-audit-dispatcher.md@v1.6`, `eatp/11-posture-store.md@v1.4`, and `pact/05-envelope-schema.md@v1.6` through PACT-04's middleware semantics.
+This spec is paired with PACT-04 and depends transitively on `eatp/08-algorithm-identifier.md@v1.5`, `eatp/09-tiered-audit-dispatcher.md@v1.7`, `eatp/11-posture-store.md@v1.5`, and `pact/05-envelope-schema.md@v1.6` through PACT-04's middleware semantics.
 
 ### 1.1 Relationship to MCP Alignment Profile
 
@@ -172,7 +182,7 @@ This spec's scope is **transports only**. Capability mapping, trust overlay, and
 - Re-specification of upstream MCP wire formats (JSON-RPC 2.0 framing, message envelope, request/response/notification semantics, initialization handshake, capability negotiation, tool/resource/prompt method dispatch). All such mechanics remain delegated to upstream `modelcontextprotocol.io/specification/2025-06-18`.
 - A Foundation-specific transport that competes with upstream MCP. This spec selects from the upstream-defined transports; it does not invent new ones.
 - Transport-layer encryption details. TLS for HTTP-based transports is delegated to operator policy and IETF; stdio inherits OS-level isolation.
-- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation; the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.6` (Element 4, Capability Attestation).
+- Authentication tokens carried by the transport. The transport carries the EATP Capability Attestation; the transport does not mint it. Attestation format is delegated to `eatp/02-trust-lineage-chain.md@v0.7` (Element 4, Capability Attestation).
 - The governance middleware itself. Hook semantics, decision evaluation, envelope lookup, audit emission, and verdict dispatch are owned by PACT-04. This spec specifies only the transport-side handshake against which the middleware composes.
 - Deployment topology. A stdio server tunneled over SSH is a stdio server for conformance purposes; the deployment is invisible to the wire format.
 
@@ -228,7 +238,7 @@ A transport that does not expose every hook in the cited table is non-conformant
 
 #### N3 — Posture parity across transports
 
-A server's posture (looked up via `PostureStore` per `eatp/11-posture-store.md@v1.4` D5) **MUST** evaluate identically across all supported transports for the same tool invocation. A tool that is BLOCKED over stdio for caller `C` with envelope `E` and effective posture `P` **MUST** be BLOCKED over Streamable HTTP for the same `C`, `E`, and `P`.
+A server's posture (looked up via `PostureStore` per `eatp/11-posture-store.md@v1.5` D5) **MUST** evaluate identically across all supported transports for the same tool invocation. A tool that is BLOCKED over stdio for caller `C` with envelope `E` and effective posture `P` **MUST** be BLOCKED over Streamable HTTP for the same `C`, `E`, and `P`.
 
 The two transports MUST produce the same enforcement category from the PACT verification gradient (auto / flag / hold / block). They MAY differ in transport-level metadata (timestamps, transport tag, connection identifier) but MUST NOT differ in the verdict itself.
 
@@ -236,15 +246,15 @@ This requirement is the cross-transport equivalence claim that V1 (§4 below) te
 
 #### N4 — Audit anchor transport-agnosticism
 
-The audit anchor recorded for a tool invocation **MUST NOT** depend on which transport carried the call. The EATP audit anchor schema (per `eatp/02-trust-lineage-chain.md@v0.6` Element 5 and the dispatch rules in `eatp/09-tiered-audit-dispatcher.md@v1.6`) is transport-agnostic; the transport identifier is a metadata field on the anchor, not a determinant of the anchor's content, hash, or signature.
+The audit anchor recorded for a tool invocation **MUST NOT** depend on which transport carried the call. The EATP audit anchor schema (per `eatp/02-trust-lineage-chain.md@v0.7` Element 5 and the dispatch rules in `eatp/09-tiered-audit-dispatcher.md@v1.7`) is transport-agnostic; the transport identifier is a metadata field on the anchor, not a determinant of the anchor's content, hash, or signature.
 
 Specifically:
 
 - The anchor's `lineage_hash`, `outcome`, `transaction_id`, `caller_identity`, `tool_name`, and `verdict` fields **MUST** be identical for the same invocation regardless of transport.
 - The transport tag (`stdio` / `streamable-http` / `sse`) **MUST** appear as a transport-metadata field on the anchor and **MUST NOT** be incorporated into the canonical-form bytes that the chain hashes. It is carried in `transport_metadata`, an unsigned top-level member of the anchor.
-- The anchor's `alg_id` (per `eatp/08-algorithm-identifier.md@v1.4` §3.1 and D3) is a **top-level JSON string token drawn from that spec's §3.3 registry**, sitting at the head of the anchor's JCS canonical form — not nested inside a sub-object, not carried under a differently-named key, and not in transport headers (see N6 for algorithm-id transport-agnosticism). A nested-object carriage, or the algorithm in unsigned `algorithm` metadata, is a **non-conformant emission** at every conformance level; those two shapes are acceptance-side transitional forms only, under D2d (EATP-08 §4.5).
+- The anchor's `alg_id` (per `eatp/08-algorithm-identifier.md@v1.5` §3.1 and D3) is a **top-level JSON string token drawn from that spec's §3.3 registry**, sitting at the head of the anchor's JCS canonical form — not nested inside a sub-object, not carried under a differently-named key, and not in transport headers (see N6 for algorithm-id transport-agnosticism). A nested-object carriage, or the algorithm in unsigned `algorithm` metadata, is a **non-conformant emission** at every conformance level; those two shapes are acceptance-side transitional forms only, under D2d (EATP-08 §4.5).
 
-**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.6` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.9` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
+**Anchors that carry `record_format`.** Such an anchor has the layout of `eatp/02-trust-lineage-chain.md@v0.7` B-7. A verdict has the subtype `pact_verdict` (`pact/04-mcp-governance-enforcer.md@v1.9` §6.3), on which `caller_identity` above is `agent_id` and `verdict` is `zone`. Where the transport fails and the middleware returned nothing, the transport issues that anchor itself. In native framing `alg_id` sits as stated above. In substrate framing it is a string at `event_payload.alg_id`, and D3 is met by that fixed position. Two invocations give two anchors, so a comparison under this requirement, V1 or V2 leaves out, besides the transport tag and every time, `previous_anchor_hash` and `log_ref`, which only place an anchor in its chain and log. Both invocations use the same content-hash key, because `transport_uniform_id` is a keyed hash (`pact/04` §3.4).
 
 This requirement is what V2 (§4) tests via two-transport replay.
 
@@ -276,9 +286,9 @@ This requirement is what V4 (§4) tests via simulated transport failure on each 
 
 In addition to N1–N6, this spec inherits the following suite-level decisions, each stated in the spec named beside it:
 
-- **D1, D3** from `eatp/08-algorithm-identifier.md@v1.4` — the audit anchor emitted at the `post-decision` hook (per the cited hook contract) is a signed record. Its `alg_id` is a **top-level JSON string** and is therefore the first field of the JCS canonical form (that spec's §3.1 and §3.2); the `chain_ref` to its tier predecessor is computed under the parent's algorithm and canonical form. A verifier that finds `alg_id` present but not a top-level string emits `alg-id-shape-mismatch` unless the record qualifies for D2d transitional acceptance (§5.1 step 1).
-- **D2a/b/c/d** from `eatp/08-algorithm-identifier.md@v1.4` — backward compatibility for audit anchors emitted by transports that observed pre-adoption-date sessions, and for the legacy chained parents such anchors reference. The legacy corpus is **two** populations, sunset jointly: the **no-field implicit-v1** record (D2a/b/c, §4.1–§4.3) and the **pre-registry explicit form** (D2d, §4.5 — the deprecated literal `ed25519+sha256` carried either as a signed nested-object `alg_id` value or in unsigned `algorithm` metadata). Both are bounded by the same dated-and-witnessed constraints and the same §7.2 sunset; the suite-level restatement is `eatp/00-suite-conformance.md@v1.2` §2.3 and §4, and the schedule is owned by `eatp/08` §7.2.
-- **D4** from `eatp/09-tiered-audit-dispatcher.md@v1.6` — global anchor witness binding for the `verify` and `safety` tiers that receive transport-tagged audit anchors. These are the reference tiers of that spec's §4.1: a transport-tagged verdict anchor lands on `verify` when the zone is Auto-approved, Flagged or Held, and on `safety` when the zone is Blocked, or when a transport failure returned Held (see `pact/04-mcp-governance-enforcer.md@v1.9` §3.3 N4-8a and the overrides it names). A tier name outside the §4.1 reference set is rejected by the dispatcher with `unknown-tier` (N9-D-02). Conformant requires global anchor emission; Complete requires external witness binding.
+- **D1, D3** from `eatp/08-algorithm-identifier.md@v1.5` — the audit anchor emitted at the `post-decision` hook (per the cited hook contract) is a signed record. Its `alg_id` is a **top-level JSON string** and is therefore the first field of the JCS canonical form (that spec's §3.1 and §3.2); the `chain_ref` to its tier predecessor is computed under the parent's algorithm and canonical form. A verifier that finds `alg_id` present but not a top-level string emits `alg-id-shape-mismatch` unless the record qualifies for D2d transitional acceptance (§5.1 step 1).
+- **D2a/b/c/d** from `eatp/08-algorithm-identifier.md@v1.5` — backward compatibility for audit anchors emitted by transports that observed pre-adoption-date sessions, and for the legacy chained parents such anchors reference. The legacy corpus is **two** populations, sunset jointly: the **no-field implicit-v1** record (D2a/b/c, §4.1–§4.3) and the **pre-registry explicit form** (D2d, §4.5 — the deprecated literal `ed25519+sha256` carried either as a signed nested-object `alg_id` value or in unsigned `algorithm` metadata). Both are bounded by the same dated-and-witnessed constraints and the same §7.2 sunset; the suite-level restatement is `eatp/00-suite-conformance.md@v1.2` §2.3 and §4, and the schedule is owned by `eatp/08` §7.2.
+- **D4** from `eatp/09-tiered-audit-dispatcher.md@v1.7` — global anchor witness binding for the `verify` and `safety` tiers that receive transport-tagged audit anchors. These are the reference tiers of that spec's §4.1: a transport-tagged verdict anchor lands on `verify` when the zone is Auto-approved, Flagged or Held, and on `safety` when the zone is Blocked, or when a transport failure returned Held (see `pact/04-mcp-governance-enforcer.md@v1.9` §3.3 N4-8a and the overrides it names). A tier name outside the §4.1 reference set is rejected by the dispatcher with `unknown-tier` (N9-D-02). Conformant requires global anchor emission; Complete requires external witness binding.
 - **D7** (co-owned with PACT-04) — fail-closed under unavailability; FailAudited is a sub-conformance. N6 is the transport-side instantiation.
 
 ## 4. Conformance vectors
@@ -363,7 +373,7 @@ The `stream-frame` hook is HTTP/SSE-only (per invariant I4 of the cited contract
 - An audit anchor MUST be emitted recording the transport failure and the fail-closed verdict.
 - The audit anchor's severity MUST be HIGH (per D7 strict reading; failure-mode anchors warrant high severity regardless of FailAudited opt-in).
 
-**Complete-level extension**: The audit anchor emitted at step 2/3/4 MUST be witness-bound per D4 of `eatp/09-tiered-audit-dispatcher.md@v1.6`. A Conformant-level implementation may rely on dispatcher-key uncompromise; a Complete-level implementation must have external witness signature on the global anchor that includes this transport-failure record.
+**Complete-level extension**: The audit anchor emitted at step 2/3/4 MUST be witness-bound per D4 of `eatp/09-tiered-audit-dispatcher.md@v1.7`. A Conformant-level implementation may rely on dispatcher-key uncompromise; a Complete-level implementation must have external witness signature on the global anchor that includes this transport-failure record.
 
 An implementation claiming Complete MUST add witness binding to the dispatcher path.
 
@@ -384,7 +394,7 @@ An implementation claiming Complete MUST add witness binding to the dispatcher p
 - The verdict on the post-mutation hook MUST reflect `P_new`'s constraints.
 - This holds regardless of which transport `X` carried the call.
 
-This requirement aligns with `eatp/11-posture-store.md@v1.4` §6.1 N3-A-03 (posture is read at decision time via `effective_posture`, not at session open). Implementations that cache posture for the lifetime of a session, rather than reading at each governance check, are non-conforming.
+This requirement aligns with `eatp/11-posture-store.md@v1.5` §6.1 N3-A-03 (posture is read at decision time via `effective_posture`, not at session open). Implementations that cache posture for the lifetime of a session, rather than reading at each governance check, are non-conforming.
 
 ### V6 — algorithm-id-transport-agnosticism
 
@@ -399,7 +409,7 @@ This requirement aligns with `eatp/11-posture-store.md@v1.4` §6.1 N3-A-03 (post
 **Expected**:
 
 - Both servers are reachable over both transports without the transport carrying any algorithm-specific signal.
-- The `alg_id` is carried in the audit anchor payload as a **top-level JSON string registry token**, first in the JCS canonical form (on an anchor in substrate framing, at `event_payload.alg_id`; see N4) (per `eatp/08-algorithm-identifier.md@v1.4` §3.1 and D3), **not** in transport headers (no `X-Eatp-Algorithm:` header on HTTP, no algorithm prefix on stdio framing). A server emitting `alg_id` as a nested object, or carrying the algorithm under a non-`alg_id` key, **fails this vector**: those shapes are accepted only transitionally on the verification side under D2d (§4.5) and are never a conformant emission.
+- The `alg_id` is carried in the audit anchor payload as a **top-level JSON string registry token**, first in the JCS canonical form (on an anchor in substrate framing, at `event_payload.alg_id`; see N4) (per `eatp/08-algorithm-identifier.md@v1.5` §3.1 and D3), **not** in transport headers (no `X-Eatp-Algorithm:` header on HTTP, no algorithm prefix on stdio framing). A server emitting `alg_id` as a nested object, or carrying the algorithm under a non-`alg_id` key, **fails this vector**: those shapes are accepted only transitionally on the verification side under D2d (§4.5) and are never a conformant emission.
 - A verifier consuming the audit anchors emitted on either transport MUST be able to dispatch verification by reading `alg_id` from the anchor payload, without consulting any transport-level metadata.
 
 A server that surfaces algorithm identification at the transport layer (e.g., as an HTTP header, or as an stdio handshake field) is non-conforming. The transport MUST be agnostic.
@@ -428,7 +438,7 @@ Resolved. The transport spec is filed as `interoperability/02-mcp-transports.md`
 
 The transport spec MUST cross-reference EATP for caller identity. Should Streamable HTTP servers be required to validate EATP Capability Attestations on the connection-open handshake, or is attestation validation deferred to the per-call hook?
 
-**Default resolution**: cross-reference only. The transport spec states that Streamable HTTP servers MUST require an EATP Capability Attestation presented at connection open. The format is delegated to `eatp/02-trust-lineage-chain.md@v0.6` (Element 4, Capability Attestation). The validation mechanics (which fields the server checks, how stale attestations are rejected) live in EATP. This avoids re-specifying token format here and keeps the transport spec focused on transport mechanics.
+**Default resolution**: cross-reference only. The transport spec states that Streamable HTTP servers MUST require an EATP Capability Attestation presented at connection open. The format is delegated to `eatp/02-trust-lineage-chain.md@v0.7` (Element 4, Capability Attestation). The validation mechanics (which fields the server checks, how stale attestations are rejected) live in EATP. This avoids re-specifying token format here and keeps the transport spec focused on transport mechanics.
 
 This is logged as a deferred-to-EATP question; if the EATP spec does not surface validation requirements clearly, this draft amends to cite the relevant section explicitly.
 
@@ -461,9 +471,9 @@ Resolved. This spec was filed first, because transports are the most audit-relev
 - **Paired spec**: `pact/04-mcp-governance-enforcer.md@v1.9` — the middleware that consumes the transport-side hook surface specified here.
 - **Shared hook contract**: `interoperability/shared-hook-contract.md@v1.0` — jointly owned hook table, cited by both this spec and PACT-04 at the same version.
 - **Inherited bindings**:
-  - `eatp/08-algorithm-identifier.md@v1.4` — D1 (parent's algorithm and canonical form for chained hashes), D2a/b/c/d (implicit-v1 and pre-registry explicit-form backward compatibility), D3 (`alg_id` top-level-string first-field precedence) for audit anchors emitted at hook points.
-  - `eatp/09-tiered-audit-dispatcher.md@v1.6` — D4 (global anchor witness binding) for V4 Complete-level conformance.
-  - `eatp/11-posture-store.md@v1.4` — D5 (effective posture function) for N3 cross-transport posture parity and V5 posture mutation propagation.
+  - `eatp/08-algorithm-identifier.md@v1.5` — D1 (parent's algorithm and canonical form for chained hashes), D2a/b/c/d (implicit-v1 and pre-registry explicit-form backward compatibility), D3 (`alg_id` top-level-string first-field precedence) for audit anchors emitted at hook points.
+  - `eatp/09-tiered-audit-dispatcher.md@v1.7` — D4 (global anchor witness binding) for V4 Complete-level conformance.
+  - `eatp/11-posture-store.md@v1.5` — D5 (effective posture function) for N3 cross-transport posture parity and V5 posture mutation propagation.
   - `pact/05-envelope-schema.md@v1.6` — `mcp:<server-name>` permission row's transitive trust composition (referenced by PACT-04 at the middleware layer; this spec exposes the hook surface that composition consumes).
 - **Suite conformance**: `eatp/00-suite-conformance.md@v1.2` — the conformance levels (§5), the suite statement of D7 (§2.7), the citation rule (§3) and the migration schedule (§4).
 - **Precedent**: `eatp/05-standalone-sdk.md` §MCP Server — the EATP SDK uses JSON-RPC over stdio; this spec elevates that single-SDK choice to a Foundation-wide floor.

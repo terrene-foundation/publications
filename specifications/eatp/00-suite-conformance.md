@@ -31,7 +31,7 @@ Every normative restatement below cites its owning decision in the form:
 
 > **binding D<n> from <spec>@<version>**
 
-For example, _binding D1 from `eatp/08-algorithm-identifier.md@v1.4`_. The version suffix is mandatory; see §3 (Cross-spec citation-versioning rule).
+For example, _binding D1 from `eatp/08-algorithm-identifier.md@v1.5`_. The version suffix is mandatory; see §3 (Cross-spec citation-versioning rule).
 
 ### 0.3 Errata summary (v1.0.1)
 
@@ -122,17 +122,17 @@ Each invariant is stated once, normatively, with its owning citation. The owning
 
 In the canonical encoding of any signed record that carries an `alg_id` field, the `alg_id` field **MUST** be the first field. This positioning is normative, not incidental.
 
-> **Owned by:** _binding D3 from `eatp/08-algorithm-identifier.md@v1.4`_ — §3.2 (Canonical-form precedence).
+> **Owned by:** _binding D3 from `eatp/08-algorithm-identifier.md@v1.5`_ — §3.2 (Canonical-form precedence).
 
 **Suite scoping note.** The "first field" rule applies to the canonical encoding of records that **carry** `alg_id`. Records produced **before** an implementation's adoption date legitimately lack the field (implicit-v1; see §2.3 and §4) and are governed by the backward-compatibility rules rather than by this precedence rule. D3 holds for as long as `alg_id` is the chosen field name; a future field rename does not silently inherit the precedence guarantee.
 
-An Audit Anchor signed in substrate framing (`eatp/02-trust-lineage-chain.md@v0.6` B-7(b)) carries `alg_id` at `event_payload.alg_id`. It satisfies D3 by that pinned position and not by the literal first field, as `eatp/08` §8 states.
+An Audit Anchor signed in substrate framing (`eatp/02-trust-lineage-chain.md@v0.7` B-7(b)) carries `alg_id` at `event_payload.alg_id`. It satisfies D3 by that pinned position and not by the literal first field, as `eatp/08` §8 states.
 
 ### 2.2 N-suite-2 — Parent's algorithm and canonical form
 
-When a record `R` references a parent `P` by hash, the parent's hash **MUST** be computed under (1) the parent's `alg_id`, NOT `R`'s, and (2) the parent's canonical form, NOT `R`'s. Where `P` is an Audit Anchor that carries `record_format`, the hash **MUST** cover what `eatp/02-trust-lineage-chain.md@v0.6` B-7(b-bis) states: in native framing the signed bytes, and in substrate framing the anchor's own prior link as well as its signed object. This rule applies to every chained-hash field (by convention: `chain_ref`, `previous_anchor_hash`, `prior_state_hash`).
+When a record `R` references a parent `P` by hash, the parent's hash **MUST** be computed under (1) the parent's `alg_id`, NOT `R`'s, and (2) the parent's canonical form, NOT `R`'s. Where `P` is an Audit Anchor that carries `record_format`, the hash **MUST** cover what `eatp/02-trust-lineage-chain.md@v0.7` B-7(b-bis) states: in native framing the signed bytes, and in substrate framing the anchor's own prior link as well as its signed object. This rule applies to every chained-hash field (by convention: `chain_ref`, `previous_anchor_hash`, `prior_state_hash`).
 
-> **Owned by:** _binding D1 from `eatp/08-algorithm-identifier.md@v1.4`_ — §3.4 (Parent's-algorithm-and-canonical-form rule), with worked example at §3.4.1 and conformance vector V3.
+> **Owned by:** _binding D1 from `eatp/08-algorithm-identifier.md@v1.5`_ — §3.4 (Parent's-algorithm-and-canonical-form rule), with worked example at §3.4.1 and conformance vector V3.
 
 **Suite scoping note.** Two implementations that disagree on the parent's canonical form produce different chain hashes for identical inputs; stating both the parent's algorithm AND its canonical form is what makes cross-implementation chain verification deterministic.
 
@@ -146,7 +146,7 @@ A record without an `alg_id` field **MAY** be accepted as `eatp-v1` only if **AL
 
 The adoption-date marker and the first-v2 marker consulted by this rule **MUST** be signed by the verifier or by an external witness. A locally-remembered marker is **NOT** sufficient evidence, because an attacker who tampers with the local store could forge first-contact.
 
-> **Owned by:** _binding D2a from `eatp/08-algorithm-identifier.md@v1.4`_ — §4.1 (dated acceptance); _binding D2b from `eatp/08-algorithm-identifier.md@v1.4`_ — §4.2 (mandatory post-adoption emission); _binding D2c from `eatp/08-algorithm-identifier.md@v1.4`_ — §4.3 (witnessed adoption marker); _binding D2d from `eatp/08-algorithm-identifier.md@v1.4`_ — §4.5 (pre-registry explicit form).
+> **Owned by:** _binding D2a from `eatp/08-algorithm-identifier.md@v1.5`_ — §4.1 (dated acceptance); _binding D2b from `eatp/08-algorithm-identifier.md@v1.5`_ — §4.2 (mandatory post-adoption emission); _binding D2c from `eatp/08-algorithm-identifier.md@v1.5`_ — §4.3 (witnessed adoption marker); _binding D2d from `eatp/08-algorithm-identifier.md@v1.5`_ — §4.5 (pre-registry explicit form).
 
 **Suite scoping note.** This invariant combines the adoption-date bound (D2a) and the witnessed-marker bound (D2c), and is reinforced by the monotonic-upgrade rule (D2b) under which a verifier MUST NOT accept an implicit-v1 record that comes after a v2 record from the same principal-chain. An older implicit-v1 record at the start of a chain that has since moved to `alg_id` stays acceptable.
 
@@ -156,7 +156,7 @@ The adoption-date marker and the first-v2 marker consulted by this rule **MUST**
 
 Every Audit Anchor created by an EATP-conformant implementation **MUST** be enrolled into a chain via an `AuditDispatcher.dispatch()` call. Direct writes to the underlying storage that bypass `dispatch()` **MUST NOT** be considered conformant.
 
-> **Owned by:** _binding N9-D-01 from `eatp/09-tiered-audit-dispatcher.md@v1.6`_ — §3.2 (dispatcher mediation).
+> **Owned by:** _binding N9-D-01 from `eatp/09-tiered-audit-dispatcher.md@v1.7`_ — §3.2 (dispatcher mediation).
 
 **Suite scoping note (deliberate narrowing).** It would be possible to state N-suite-5 as "every state-changing operation emits an audit anchor _via the dispatcher_." That wording fuses two distinct rules with two distinct owners, and the universal-quantifier half ("every state-changing operation emits an audit anchor") is **NOT** owned by `eatp/09-tiered-audit-dispatcher.md`. That spec's scope (§1) explicitly defers the **lifecycle question** — which operations create anchors — to `eatp/03-operations.md@v0.6` (the AUDIT operation), and confines itself to **how** anchors that already exist are dispatched into chains.
 
@@ -170,7 +170,7 @@ Every cross-dimension posture evaluation **MUST** use the formally defined `effe
 
 `min` is well-defined because the five trust postures are **totally ordered** by `autonomy_level` (1–5). An implementation MUST expose this operation, and its returned posture MUST equal the result of the formula. VERIFY operations MUST consult `effective_posture(principal, dimensions)`, which is what makes the use of the function universal across the suite and not local to its defining section.
 
-> **Owned by:** _binding D5 from `eatp/11-posture-store.md@v1.4`_ — §5.1 (effective-posture function and downgrade dominance), with supporting requirements N3-EP-01 and N3-EP-02 (§5.1, mandatory exposure and equality), N3-D-03 (§3.3, total order on `autonomy_level` 1–5), and N3-R-01 (§7.1, total order ratified as MUST). Consumer-side universality is enforced by N3-A-03 (VERIFY MUST consult `effective_posture`).
+> **Owned by:** _binding D5 from `eatp/11-posture-store.md@v1.5`_ — §5.1 (effective-posture function and downgrade dominance), with supporting requirements N3-EP-01 and N3-EP-02 (§5.1, mandatory exposure and equality), N3-D-03 (§3.3, total order on `autonomy_level` 1–5), and N3-R-01 (§7.1, total order ratified as MUST). Consumer-side universality is enforced by N3-A-03 (VERIFY MUST consult `effective_posture`).
 
 **Suite scoping note.** `resolved_posture` is the per-dimension resolution function whose fallback chain is defined at `eatp/11` §5.2 (N3-EP-04/05). The downgrade-dominance property — that the most restrictive dimension governs — follows directly from taking the `min` over a total order.
 
@@ -212,7 +212,7 @@ This rule is normative across the entire EATP suite.
 
 Any normative citation of an owned decision — whether from this document, from another suite spec, or from a conformance test suite — **MUST** pin the owning spec's version, in the form:
 
-> _binding D1 from `eatp/08-algorithm-identifier.md@v1.4`_
+> _binding D1 from `eatp/08-algorithm-identifier.md@v1.5`_
 
 A citation that omits the version (for example, _binding D1 from `eatp/08-algorithm-identifier.md`_) is **non-conformant** and MUST be treated as unresolved.
 
@@ -287,6 +287,16 @@ This document is itself a citing artefact and obeys its own §3.2 rule. Its upst
   - **EATP-03** cites EATP-09 and PACT-04 for the terms its profiles use, which are unchanged. It is **affected in substance** by EATP-11 N3-S-10; v0.6 is the re-validation.
   - **EATP-07** cites EATP-03 in its list of references only, and EATP-11 for N3-EP-08, which is unchanged. It cites EATP-08 for the algorithm metadata and the marker of §4.3, and EATP-09 for N9-D-01, N9-D-02, N9-G-03 and N9-X-03. Those requirements read as before. The witness proof it asks for at Level 3, and a marker at Level 2, can no longer rest on a Foundation witness.
   - **EATP-08** cites EATP-09 for the first time, for N9-G-06. Read at v1.6.
+- **EATP-08 `@v1.4` → `@v1.5` (applied 2026-12-25; suffix-only re-pin).** v1.5 says what an Ed25519 signature covers, how it is checked and how it is written (§3.5, SIG-1 to SIG-5). This document hoists **D1**, **D2a** to **D2d** and **D3**. **Basis:** §3.2 (D3), §4.2, §4.5, §7.1 and §7.2 are unchanged. §4.3 (D2c) is unchanged, except that §4.3.2 takes the date of a chain head as §4.1 reads it. §3.4.1 is reworded so that a hash is not mistaken for the signed message, and the rule of §3.4 (D1) stands. §4.1 (D2a) now reads the date of a Genesis Record from `created`, which is where the record carries it. §2.3 speaks of a dated record and names no member, so it stands. §7.3, which this document does not hoist, no longer has a marked record signed again.
+- **EATP-02 `@v0.6` → `@v0.7` (applied 2026-12-25; suffix-only re-pin).** v0.7 fixes the signature of an anchor (B-7(i)) and the input of `lineage_hash` (B-7(j)), and closes the signed members of four kinds of lineage record that carry a new marker (LR-1 to LR-7). **Basis:** §2.1, §2.2 and §6 cite where `alg_id` sits and what a hash covers (B-7(b), B-7(b-bis)). Both are unchanged.
+- **EATP-09 `@v1.6` → `@v1.7` (applied 2026-12-25; suffix-only re-pin).** v1.7 applies the signature rules of EATP-08 to receipts and global anchors, and lets an export carry the lineage object. This document hoists **N9-D-01**. **Basis:** the text of N9-D-01 is unchanged.
+- **EATP-11 `@v1.4` → `@v1.5` (applied 2026-12-25; suffix-only re-pin).** v1.5 has N3-A-02 take the lineage hash from EATP-02 B-7(j). This document hoists **D5**. **Basis:** §5.1 (N3-EP-01, N3-EP-02), N3-D-03, N3-R-01 and N3-A-03 are unchanged.
+- **Citing specifications that keep no §0.2 (read again 2026-12-25; re-pinned to EATP-02 v0.7, EATP-06 v0.7, EATP-07 v0.10, EATP-08 v1.5, EATP-09 v1.7, EATP-11 v1.5 and EATP-13 v1.2).** **Basis:**
+  - **EATP-02** is **affected in substance** by SIG-1 to SIG-5 of EATP-08, and B-7(i) is the re-validation. It names each new version in the table after B-0. None changes a subtype or a signed member of an anchor, so B-0 keeps `eatp-record-1`. Elsewhere it cites EATP-06 for the bare exports, SD-JWT and the VerificationBundle as the export that ships the chain, and EATP-07 for the FULL level and the narrowing rule. None of that changes.
+  - **EATP-03** cites EATP-02 for Issuance Preconditions, Section 6 and B-7(c), EATP-09 for the terms its profiles use, and EATP-11 for N3-EP-08 and N3-S-10. None of that changes. Its rule that an anchor already in a chain is not signed again holds for v0.7 as it did for v0.6.
+  - **EATP-05** (informative) cites EATP-02 Section 6 and Element 5, and SD-JWT disclosure in EATP-06. Neither citation is affected by the new clauses, which add to Element 5 and change none of its members.
+  - **EATP-07** is **affected in substance** by SIG-1 to SIG-5, B-7(j) and LR-1 to LR-7, and v0.10 is the re-validation. It cites EATP-06 for N6-VB-01 to N6-VB-08, which read as before, and EATP-11 for N3-EP-08, which is unchanged.
+  - **EATP-08** cites EATP-02 for the `timestamp` of Element 5, B-4a and B-7(b-bis), which are unchanged, and for the `created` of Element 1, which §4.1 now follows. It cites EATP-07 for the names of the levels and EATP-09 for N9-G-06. Neither changes.
 - **EATP-01 … EATP-07 — first version identifiers assigned (applied).** Until 2026-08-22 these seven documents carried no version header, so §3.1 could not be satisfied for a citation of them. They are separated by kind. **EATP-01, EATP-04 and EATP-05 are Informative.** They own no normative decision, so §3.1 does not reach citations of them and none is pinned. **EATP-02 `@v0.3`, EATP-03 `@v0.2`, EATP-06 `@v0.1` and EATP-07 `@v0.2` were the first numbered versions of four Working Drafts**, and every normative citation of them across the suite is pinned. The minor numbers count the substantive amendments each document had received, as its §0.1 records.
 
   **What the labels mean.** The Foundation's development process reserves `1.0` for a Published Standard, which requires a publication vote, at least two independent implementations and a 60-day period of implementation experience. None of that has occurred for EATP-01 to EATP-07. This document and EATP-08 … EATP-13 are labelled Published v1.x and depend normatively on Working Drafts. Whether those labels meet the same test is a suite-level question that **remains open**. The committee that would hold the publication vote is not yet constituted, so the test cannot yet be run. It will be taken up when that committee is constituted. Until then a reader should weigh the suite's maturity with this in mind.
@@ -334,7 +344,7 @@ from the cited spec's current version with no register row, and a register row w
 
 The suite operates a single, suite-wide sunset schedule for the legacy corpus. Per the D2d scoping note of §2.3, that corpus is **two** populations: **no-field implicit-v1** records (no `alg_id` field) and **pre-registry explicit-form** records (the deprecated `ed25519+sha256` literal in nested-object or unsigned-metadata encoding, D2d). The schedule sunsets both jointly. The policy below is restated here for suite-level visibility; it is enforced through bindings D2a/D2b/D2c (no-field population) and D2d (pre-registry population).
 
-> **Owned by:** the migration schedule lives in _`eatp/08-algorithm-identifier.md@v1.4`_ §7 (Migration policy) — the conformance-level transition table at §7.2 and the adoption-date binding at §7.1 — enforced through _bindings D2a/D2b/D2c/D2d from `eatp/08-algorithm-identifier.md@v1.4`_ (§4, with D2d at §4.5).
+> **Owned by:** the migration schedule lives in _`eatp/08-algorithm-identifier.md@v1.5`_ §7 (Migration policy) — the conformance-level transition table at §7.2 and the adoption-date binding at §7.1 — enforced through _bindings D2a/D2b/D2c/D2d from `eatp/08-algorithm-identifier.md@v1.5`_ (§4, with D2d at §4.5).
 
 ### 4.1 Schedule
 
@@ -377,14 +387,14 @@ Because this is a thin document, an implementation does not conform to _this_ do
 
 ### Normative — owning specs
 
-- `eatp/08-algorithm-identifier.md@v1.4` — bindings D1 (§3.4), D2a/D2b/D2c (§4.1/§4.2/§4.3), D2d (§4.5, pre-registry explicit form), D3 (§3.2); migration policy §7 (§7.1 adoption-date binding, §7.2 transition table). Re-pinned from `@v1.0` per the EATP-08 §8 amendment-issue (v1.1 added D2d; v1.1.1 sharpened its bare-literal reading), then to `@v1.2`, which amends D1; see §3.3.
-- `eatp/09-tiered-audit-dispatcher.md@v1.6` — binding N9-D-01 (§3.2, dispatcher mediation). Re-pinned `@v1.0` → `@v1.1` after the EATP-09 v1.1 erratum landed, then `@v1.1` → `@v1.1.1` after the v1.1.1 erratum; neither amends N9-D-01 (v1.1 amends N9-S-01 / the tier set, v1.1.1 corrects §11 Appendix A), so the N-suite-5 claim is unchanged (suffix-only re-pins, §3.3). v1.3 and v1.4 leave N9-D-01 unchanged as well.
+- `eatp/08-algorithm-identifier.md@v1.5` — bindings D1 (§3.4), D2a/D2b/D2c (§4.1/§4.2/§4.3), D2d (§4.5, pre-registry explicit form), D3 (§3.2); migration policy §7 (§7.1 adoption-date binding, §7.2 transition table). Re-pinned from `@v1.0` per the EATP-08 §8 amendment-issue (v1.1 added D2d; v1.1.1 sharpened its bare-literal reading), then to `@v1.2`, which amends D1; see §3.3.
+- `eatp/09-tiered-audit-dispatcher.md@v1.7` — binding N9-D-01 (§3.2, dispatcher mediation). Re-pinned `@v1.0` → `@v1.1` after the EATP-09 v1.1 erratum landed, then `@v1.1` → `@v1.1.1` after the v1.1.1 erratum; neither amends N9-D-01 (v1.1 amends N9-S-01 / the tier set, v1.1.1 corrects §11 Appendix A), so the N-suite-5 claim is unchanged (suffix-only re-pins, §3.3). v1.3 to v1.7 leave N9-D-01 unchanged as well.
 - `eatp/10-shamir-recovery.md@v1.4` — binding D6 (§8; §8.1 N8-PO-01, §8.2 N8-PO-02). Re-pinned `@v1.0` → `@v1.1` after the EATP-10 v1.1 erratum landed; the erratum amends N8-R-04 over-supply / N8-A-01, NOT D6, so the N-suite-7 claim is unchanged (suffix-only re-pin, §3.3).
-- `eatp/11-posture-store.md@v1.4` — binding D5 (§5.1; N3-EP-01, N3-EP-02, N3-D-03, N3-R-01; consumer-side N3-A-03). Re-pinned `@v1.0` → `@v1.1` after the EATP-11 v1.1 erratum landed; the erratum adds the N3-A-04a sealed-tier interlock and widens N3-A-06, NOT D5, so the N-suite-6 claim is unchanged (suffix-only re-pin, §3.3).
+- `eatp/11-posture-store.md@v1.5` — binding D5 (§5.1; N3-EP-01, N3-EP-02, N3-D-03, N3-R-01; consumer-side N3-A-03). Re-pinned `@v1.0` → `@v1.1` after the EATP-11 v1.1 erratum landed; the erratum adds the N3-A-04a sealed-tier interlock and widens N3-A-06, NOT D5, so the N-suite-6 claim is unchanged (suffix-only re-pin, §3.3).
 - `pact/04-mcp-governance-enforcer.md@v1.9` — binding D7 co-owned (§6; N4-21, N4-22, N4-24..N4-29, N4-2). Re-pinned `@v1.0` → `@v1.0.2` (suffix-only). v1.0.1 was a documentation-grade re-pin erratum; v1.0.2 closed E1 (the FailClosed reason-code contradiction) and E2 (the dual-specified `held_resolved` field set). **E1 does amend N4-21**, an anchor this document cites at §2.7 — it adds `engine_unavailable_held` to N4-21's closed enumeration and makes N4-21 the sole owner of the set — but the N-suite-4 restatement hoists the FailClosed default and the three FailAudited attributes, **not** the reason-code enumeration, so the hoisted claim is unchanged. E2 amends §3.6 (N4-10/N4-13/new N4-13a), outside §6. This is the disposition PACT-04's own v1.0.2 amendment-issue prescribes for its citing specs. Re-pinned again `@v1.0.2` → `@v1.1` after PACT-04's v1.1 erratum, which touches §3.3, §6.3, §8 V2, §10.1 and §11 and no D7 surface; see §3.3. **v1.7 amends D7** at N4-21, and §2.7 follows it (E4).
 - `interoperability/02-mcp-transports.md@v1.3` — binding D7 co-owned (§3.2 N6, §3.3 inheritance). Re-pinned `@v1.0` → `@v1.1` after MCP-02's v1.1 erratum, which corrects the §3.3 tier name and no D7 surface; see §3.3.
 - `eatp/03-operations.md@v0.6` — AUDIT operation lifecycle (referenced by §2.4 for the audit-emission question of which operations create anchors; the citation is version-pinned, but **no suite-level invariant is hoisted onto it** — see §2.4's scoping note).
-- `eatp/02-trust-lineage-chain.md@v0.6` — Element 5, B-7(b) and B-7(b-bis): the two framings of an Audit Anchor and what its hash covers. `eatp/08` §3.4 defers to it; no suite-level invariant is owned there.
+- `eatp/02-trust-lineage-chain.md@v0.7` — Element 5, B-7(b) and B-7(b-bis): the two framings of an Audit Anchor and what its hash covers. `eatp/08` §3.4 defers to it; no suite-level invariant is owned there.
 
 ### Standards
 
@@ -397,14 +407,14 @@ Because this is a thin document, an implementation does not conform to _this_ do
 
 | Invariant        | Title                                                                       | Owning citation                                                                                                         | Anchor                           |
 | ---------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| N-suite-1        | `alg_id` first in canonical form                                            | binding D3 from `eatp/08-algorithm-identifier.md@v1.4`                                                                | §3.2                             |
-| N-suite-2        | Parent's algorithm AND canonical form                                       | binding D1 from `eatp/08-algorithm-identifier.md@v1.4`                                                                | §3.4 (+§3.4.1, V3)               |
-| N-suite-3        | Dated, witnessed implicit-v1 acceptance (no-field + D2d pre-registry forms) | bindings D2a/D2b/D2c/D2d from `eatp/08-algorithm-identifier.md@v1.4`                                                  | §4.1 / §4.2 / §4.3 / §4.5        |
+| N-suite-1        | `alg_id` first in canonical form                                            | binding D3 from `eatp/08-algorithm-identifier.md@v1.5`                                                                | §3.2                             |
+| N-suite-2        | Parent's algorithm AND canonical form                                       | binding D1 from `eatp/08-algorithm-identifier.md@v1.5`                                                                | §3.4 (+§3.4.1, V3)               |
+| N-suite-3        | Dated, witnessed implicit-v1 acceptance (no-field + D2d pre-registry forms) | bindings D2a/D2b/D2c/D2d from `eatp/08-algorithm-identifier.md@v1.5`                                                  | §4.1 / §4.2 / §4.3 / §4.5        |
 | N-suite-4        | Fail-closed default; FailAudited sub-conformance                            | binding D7 from `pact/04-mcp-governance-enforcer.md@v1.9` + `interoperability/02-mcp-transports.md@v1.3` (co-owned)     | pact/04 §6; interop/02 §3.2–§3.3 |
-| N-suite-5        | Audit-anchor dispatch mediation                                             | binding N9-D-01 from `eatp/09-tiered-audit-dispatcher.md@v1.6`                                                        | §3.2                             |
-| N-suite-6        | `effective_posture` downgrade dominance                                     | binding D5 from `eatp/11-posture-store.md@v1.4`                                                                         | §5.1 (+§5.2, §3.3, §7.1)         |
+| N-suite-5        | Audit-anchor dispatch mediation                                             | binding N9-D-01 from `eatp/09-tiered-audit-dispatcher.md@v1.7`                                                        | §3.2                             |
+| N-suite-6        | `effective_posture` downgrade dominance                                     | binding D5 from `eatp/11-posture-store.md@v1.5`                                                                         | §5.1 (+§5.2, §3.3, §7.1)         |
 | N-suite-7        | Recovery downgrade with cooling-off                                         | binding D6 from `eatp/10-shamir-recovery.md@v1.4`                                                                       | §8.1 / §8.2                      |
-| Migration policy | Legacy-corpus sunset schedule (no-field + D2d)                              | bindings D2a/D2b/D2c/D2d from `eatp/08-algorithm-identifier.md@v1.4`; schedule at §7.2, adoption-date binding at §7.1 | §7                               |
+| Migration policy | Legacy-corpus sunset schedule (no-field + D2d)                              | bindings D2a/D2b/D2c/D2d from `eatp/08-algorithm-identifier.md@v1.5`; schedule at §7.2, adoption-date binding at §7.1 | §7                               |
 
 ## Appendix B — Decision labels (informative)
 

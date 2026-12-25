@@ -16,7 +16,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in BCP 14 [RFC 2119] [RFC 8174] when, and only when, they appear in all capitals, as shown here.
 
-Conformance levels referenced by this spec follow `eatp/00-suite-conformance.md@v1.2` §0 and `eatp/07-conformance.md@v0.9`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/00-suite-conformance.md@v1.2` §0 and `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 Requirement identifiers in this document take the form `N1-<group>-<nn>`, where the groups are **G** (grammar), **A** (addressing), **V** (occupancy and vacancy), **B** (bridges), **I** (inventory), and **R** (record obligations). Identifiers are stable across versions of this spec: a withdrawn requirement's number is retired, never reassigned.
 
@@ -96,6 +96,14 @@ _`eatp/11-posture-store.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-24. **Revie
 
 _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.8` → `@v1.9` on 2026-12-24. **Reviewed against** v1.9, which refuses a skill's action in every `FailureMode` where its forced install has expired and cannot be reconciled (N4-25), and has the cache check that expiry at every lookup (N4-19). **Basis:** the `Held` and `Blocked` zones, N4-30 and the final deadline of N4-35 are unchanged. The new refusal is about a skill's forced install, and not about a suspended Role or bridge._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.6` → `@v0.7` on 2026-12-25. **Reviewed against** v0.7, which says how an anchor's signature is made and written (B-7(i)) and what `lineage_hash` covers (B-7(j)), and closes the signed members of Genesis, Delegation, Constraint Envelope and Capability Attestation records that carry its new format marker (LR-1 to LR-7). **Basis:** the fields of Elements 1, 2 and 4 and the layout that §6 and §6.2 follow are unchanged. A marked delegation (LR-2) has no member for the stable identifier of N1-A-05 or the cross-reference of N1-B-14, so both stay on the anchor, where this spec puts them. Where a new occupant of a Role signs with a new key, LR-7 has the delegation to that Role, and the live records below it, issued again. That adds to N1-V-17 and does not conflict with it._
+
+_`eatp/07-conformance.md` re-pinned `@v0.9` → `@v0.10` on 2026-12-25. **Reviewed against** v0.10, which names SIG-1 to SIG-5 of `eatp/08`, and B-7(j) and the format marker of `eatp/02`, at Levels 1 and 2. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which applies the signature rules of `eatp/08` §3.5 to receipts and global anchors (§3.2, §5.2), lets an export carry the lineage object (N9-X-01) and adds V13. **Basis:** N9-D-01, N9-D-02, the tiers of §4.1, the profiles of §4.4 and the CEF severity of §7 are unchanged._
+
+_`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which has N3-A-02 take the lineage hash of an anchor that carries `record_format` from `eatp/02` B-7(j). **Basis:** cited only as out of scope (§1.1), because posture does not decide whether a Role is occupied._
+
 ### 0.3 Terms used in reporting requirements
 
 - **Governance surface**: the report or display through which a deployment shows the state of its structure to the people who govern it, `BOD` included.
@@ -168,7 +176,7 @@ This specification defines:
 - **The constraint dimensions and their intersection semantics.** Financial, Operational, Temporal, Data Access and Communication, and the per-dimension intersection that computes an Effective Envelope, are the envelope specification's concern (thesis §5.2–§5.3; schema at `pact/05-envelope-schema.md@v1.6`). This spec cites the Effective Envelope as an input and never computes it.
 - **The knowledge clearance framework.** The five classification levels C0–C4 and posture-gated effective clearance (thesis §6) are specified elsewhere. This spec uses the classification ordinal only as a bridge scope ceiling (§5.4) and defers the ordinal-to-wire reconciliation entirely to `pact/05-envelope-schema.md@v1.6` §4.2.
 - **The verification gradient thresholds.** Which action lands in `auto-approved` / `flagged` / `held` / `blocked` is per-supervisor configuration (thesis §5.6). This spec names the zones it resolves suspensions and rejections into, and pins their runtime meaning to `pact/04-mcp-governance-enforcer.md@v1.9`; it does not set thresholds.
-- **Trust postures and posture advancement** (`eatp/11-posture-store.md@v1.4`). Posture gates what an occupant's agent may exercise; it does not change whether a Role is occupied, which is the only occupancy question this spec answers.
+- **Trust postures and posture advancement** (`eatp/11-posture-store.md@v1.5`). Posture gates what an occupant's agent may exercise; it does not change whether a Role is occupied, which is the only occupancy question this spec answers.
 - **Emergency bypass** (thesis §9). Bypass temporarily widens an envelope; it does not alter structure, occupancy, or addressing.
 - **Identity, HR and personnel systems.** This spec requires that an occupant be a **named natural person** and that the binding be resolvable; how a person is identified, authenticated, on-boarded or off-boarded is a deployment concern.
 - **Organisational semantics.** What a Department _means_, how many to create, and how to shape a hierarchy are design questions this spec is deliberately silent on. It constrains the form, not the choice.
@@ -400,7 +408,7 @@ D1-R1     contains  D1-R1          ✘  containment is proper; a node does not c
 Where the identifiers travel depends on the record:
 
 - **Audit Anchor**: both identifiers are members of its signed `event_payload` (§6).
-- **Genesis Record and Delegation Record**: `eatp/02-trust-lineage-chain.md@v0.6` defines no component for either identifier. The Audit Anchor that N1-R-04 requires for the record carries both identifiers for every node the record names, beside the record's hash. The record and its anchor are read together, and the obligation of this clause is met by the pair.
+- **Genesis Record and Delegation Record**: `eatp/02-trust-lineage-chain.md@v0.7` defines no component for either identifier. The Audit Anchor that N1-R-04 requires for the record carries both identifiers for every node the record names, beside the record's hash. The record and its anchor are read together, and the obligation of this clause is met by the pair.
 
 **N1-A-06.** A **reorganisation** — moving a node to a different parent, or any mutation that changes an existing node's address — MUST recompute the addresses of the moved node and of its entire subtree, MUST preserve every stable identifier unchanged, and MUST emit an Audit Anchor recording, for each affected node, its stable identifier, its prior address and its new address. A reorganisation MUST be atomic: either every affected address is recomputed or none is. A move is a node mutation and needs the authority of N1-G-14. Every bridge with an endpoint or a qualifying approver in the moved subtree MUST be suspended under N1-B-02 as part of the same mutation.
 
@@ -472,13 +480,13 @@ A deployment MUST count the **bridges in force**, the **bridges created in the r
 
 **N1-B-13.** A bridge MAY be revoked unilaterally by either endpoint, by the approver, or by the head Role of any containment node that contains either endpoint. `BOD` MAY revoke any bridge. An attempt by anyone else MUST be rejected with `bridge-revocation-not-authorised`. Revocation takes effect immediately and MUST emit an Audit Anchor.
 
-**N1-B-14.** A bridge MUST be recorded as **two cross-referencing EATP Delegation Records** (`eatp/02-trust-lineage-chain.md@v0.6`) — A grants B scoped access, B grants A scoped access — each cross-referenced to the other. `eatp/02` defines no component for that cross-reference, so the Audit Anchor of each record MUST carry the hash of both records. The pair MUST be created **atomically**: both records exist, or neither does and the bridge does not exist. Where the record store does not support multi-record transactions, the implementation MUST provide an equivalent wrapper that rolls back on partial failure. A bridge represented by a single Delegation Record is non-conformant.
+**N1-B-14.** A bridge MUST be recorded as **two cross-referencing EATP Delegation Records** (`eatp/02-trust-lineage-chain.md@v0.7`) — A grants B scoped access, B grants A scoped access — each cross-referenced to the other. `eatp/02` defines no component for that cross-reference, so the Audit Anchor of each record MUST carry the hash of both records. The pair MUST be created **atomically**: both records exist, or neither does and the bridge does not exist. Where the record store does not support multi-record transactions, the implementation MUST provide an equivalent wrapper that rolls back on partial failure. A bridge represented by a single Delegation Record is non-conformant.
 
 ---
 
 ## 6. EATP record obligations
 
-**N1-R-01.** A conforming implementation MUST emit the following EATP records (`eatp/02-trust-lineage-chain.md@v0.6`) for the structural mutations this specification defines. This table is the structural subset of the thesis §5.7 mapping; envelope, clearance and gradient mutations are the other specs' obligations.
+**N1-R-01.** A conforming implementation MUST emit the following EATP records (`eatp/02-trust-lineage-chain.md@v0.7`) for the structural mutations this specification defines. This table is the structural subset of the thesis §5.7 mapping; envelope, clearance and gradient mutations are the other specs' obligations.
 
 | Structural mutation                                                                    | EATP record                                                                                                                           | Tier         | Severity |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- |
@@ -502,15 +510,15 @@ A deployment MUST count the **bridges in force**, the **bridges created in the r
 
 On an anchor that carries `record_format`, each subtype named in this specification takes its `pact_` name, with hyphens changed to underscores (`eatp/02` B-6).
 
-**Carriage of `subtype`, `severity` and the payload.** `subtype`, `severity` and the payload are carried as `eatp/02` Element 5, B-5 and B-7, defines. The profile of each subtype is in §6.2. An anchor issued before an implementation adopted `eatp-record-1` carries them inside its signed `event_payload`, following the pattern of `eatp/12-trust-vault-key-binding.md@v1.3` §4.5 (N12-AU-03), and stays as it was signed. The `severity` values here are not the 0–10 CEF severity that `eatp/09-tiered-audit-dispatcher.md@v1.6` §7 derives from the tier, and neither may be computed from the other.
+**Carriage of `subtype`, `severity` and the payload.** `subtype`, `severity` and the payload are carried as `eatp/02` Element 5, B-5 and B-7, defines. The profile of each subtype is in §6.2. An anchor issued before an implementation adopted `eatp-record-1` carries them inside its signed `event_payload`, following the pattern of `eatp/12-trust-vault-key-binding.md@v1.3` §4.5 (N12-AU-03), and stays as it was signed. The `severity` values here are not the 0–10 CEF severity that `eatp/09-tiered-audit-dispatcher.md@v1.7` §7 derives from the tier, and neither may be computed from the other.
 
 The **tier** column uses the tiers defined normatively by `eatp/09` §4.1 and required by N9-D-01/N9-D-02.
 
-**Why these tiers.** `delegation` and `safety` are the two reference tiers of `eatp/09-tiered-audit-dispatcher.md@v1.6` §4.1 that retain for **7 years** and are **not compactable**; `verify` retains 90 days and is compactable, which is wrong for every record in this table — a structural mutation is not a verdict, and an organisation's accountability history must outlive a quarter. `eatp/09` §4.1 names _"Genesis emission, delegation creation"_ for `delegation`, which is where the structural set belongs. The two `safety` rows are the exceptions and are deliberate: **`vacancy_suspension`** records a governance-degradation event in which every action in a subtree is forced to `Held`, and **`structure_rejected`** records a refused mutation — both are constraint-violation shaped, which is what `safety` is for.
+**Why these tiers.** `delegation` and `safety` are the two reference tiers of `eatp/09-tiered-audit-dispatcher.md@v1.7` §4.1 that retain for **7 years** and are **not compactable**; `verify` retains 90 days and is compactable, which is wrong for every record in this table — a structural mutation is not a verdict, and an organisation's accountability history must outlive a quarter. `eatp/09` §4.1 names _"Genesis emission, delegation creation"_ for `delegation`, which is where the structural set belongs. The two `safety` rows are the exceptions and are deliberate: **`vacancy_suspension`** records a governance-degradation event in which every action in a subtree is forced to `Held`, and **`structure_rejected`** records a refused mutation — both are constraint-violation shaped, which is what `safety` is for.
 
 **N1-R-02.** Every record above MUST carry both the stable identifier and the point-in-time positional address of each node it names, carried as N1-A-05 states. A record of an act of `BOD` MUST name `BOD` by its stable identifier and the empty address, and MUST carry the resolution fields of N1-G-07a. On an Audit Anchor that carries `record_format`, the name of the person who recorded the resolution (N1-G-07a) is carried as a commitment. The organisation MUST hold the disclosure for as long as the anchor is kept, and MUST be able to produce it.
 
-**N1-R-04 (dispatch is mandatory and the tier is not optional).** Every event in the N1-R-01 table MUST have an Audit Anchor enrolled through `AuditDispatcher.dispatch()` at the tier that table assigns, per `eatp/09-tiered-audit-dispatcher.md@v1.6` **N9-D-01**. The dispatcher accepts Audit Anchors only, so where the table names a Genesis Record or a Delegation Record, the anchor carries that record's hash and the identifiers of N1-A-05. A direct write to underlying storage that bypasses the dispatcher is non-conforming. A dispatch that omits the tier, or names a tier outside the `eatp/09` §4.1 reference set, is rejected by the dispatcher with `unknown-tier` (**N9-D-02**); an implementation MUST treat that rejection as a **conformance failure** and MUST NOT degrade to an unaudited local store.
+**N1-R-04 (dispatch is mandatory and the tier is not optional).** Every event in the N1-R-01 table MUST have an Audit Anchor enrolled through `AuditDispatcher.dispatch()` at the tier that table assigns, per `eatp/09-tiered-audit-dispatcher.md@v1.7` **N9-D-01**. The dispatcher accepts Audit Anchors only, so where the table names a Genesis Record or a Delegation Record, the anchor carries that record's hash and the identifiers of N1-A-05. A direct write to underlying storage that bypasses the dispatcher is non-conforming. A dispatch that omits the tier, or names a tier outside the `eatp/09` §4.1 reference set, is rejected by the dispatcher with `unknown-tier` (**N9-D-02**); an implementation MUST treat that rejection as a **conformance failure** and MUST NOT degrade to an unaudited local store.
 
 **Why:** a record type without a tier is unusable. Under N9-D-02 an untiered dispatch is _rejected_, so a table that named records and omitted their routing would look complete and produce no evidence.
 
@@ -575,7 +583,7 @@ Where a figure was used for a purpose this clause excludes, or a refusal failed,
 
 ### 6.1 The authority inventory
 
-A **principal** is an agent or person, identified by `agent_id`, acting under a Role. A grant of authority is **in force** at an instant when its Delegation Record is unexpired and unrevoked at that instant (`eatp/02-trust-lineage-chain.md@v0.6`).
+A **principal** is an agent or person, identified by `agent_id`, acting under a Role. A grant of authority is **in force** at an instant when its Delegation Record is unexpired and unrevoked at that instant (`eatp/02-trust-lineage-chain.md@v0.7`).
 
 **N1-I-01.** An implementation MUST be able to produce, for any instant in its retention period, the set of principals holding a grant in force at that instant. Each entry MUST carry the principal's Role address, the Role's stable identifier (N1-A-05) and the grant. The set MUST be derived from the grant and structure records. It MUST NOT be a separately maintained list.
 
@@ -591,7 +599,7 @@ Each Audit Anchor that this specification requires and that carries `record_form
 profile below. The clause in the Owner column fixes what must be recorded; the profile fixes how it is written.
 
 **How to read a profile.** The layout, the common members and the conventions are those of
-`eatp/02-trust-lineage-chain.md@v0.6` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
+`eatp/02-trust-lineage-chain.md@v0.7` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
 common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in
 substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time
 in whole seconds, `v` a constraint value, `c` a commitment to a name, `obj` an object and `[x]` an array of `x`.
@@ -630,7 +638,7 @@ resumes only when no cause remains.
 The Delegation Record behind `pact_acting_designated` names the person by identifier, not by name.
 
 The anchor of a Genesis Record has the subtype `genesis_recorded`, and the anchor of a Delegation Record the subtype
-`delegation_recorded`. Their profiles are in `eatp/09-tiered-audit-dispatcher.md@v1.6` §4.4. Each carries `named_roles`,
+`delegation_recorded`. Their profiles are in `eatp/09-tiered-audit-dispatcher.md@v1.7` §4.4. Each carries `named_roles`,
 the address and stable identifier of every position its record names (N1-R-04). Where the record is one of a bridge
 pair, its anchor also carries the hash of the other record (N1-B-14).
 
@@ -999,13 +1007,13 @@ Every `(occupied)` above is an **accepted** occupancy by a different person: eac
 - **PACT Core Thesis (Hong, 2026f)** — §4 accountability grammar, positional addressing, cross-containment bridges; §5.5 vacancy handling; §5.7 EATP record mapping; §12.3, §12.9 limitations this spec inherits and states in §7. The thesis is the source of the design; this document is its normative statement.
 - `pact/04-mcp-governance-enforcer.md@v1.9` — runtime enforcement; the `Held` / `Blocked` semantics N1-V-09 and the bridge suspension rules resolve to.
 - `pact/05-envelope-schema.md@v1.6` — constraint-envelope schema; §4.2 classification ordinal reconciliation used by N1-B-08.
-- `eatp/02-trust-lineage-chain.md@v0.6` — Genesis Record, Delegation Record, Capability Attestation, Audit Anchor (§6).
+- `eatp/02-trust-lineage-chain.md@v0.7` — Genesis Record, Delegation Record, Capability Attestation, Audit Anchor (§6).
 - `eatp/03-operations.md@v0.6` — VERIFY and the verification gradient zones.
 - `eatp/00-suite-conformance.md@v1.2` — suite conformance levels (§0) and the pin-register discipline (§0.2).
-- `eatp/07-conformance.md@v0.9` — conformance levels.
-- `eatp/09-tiered-audit-dispatcher.md@v1.6` — dispatch, tiers and retention (§6).
+- `eatp/07-conformance.md@v0.10` — conformance levels.
+- `eatp/09-tiered-audit-dispatcher.md@v1.7` — dispatch, tiers and retention (§6).
 - `eatp/12-trust-vault-key-binding.md@v1.3` — the signed `event_payload` pattern (§6).
-- `eatp/11-posture-store.md@v1.4` — trust posture; cited only as an out-of-scope boundary (§1.1).
+- `eatp/11-posture-store.md@v1.5` — trust posture; cited only as an out-of-scope boundary (§1.1).
 - RFC 2119, RFC 8174 — normative keyword conventions. RFC 5234 — ABNF, used in §4.1.
 - Fama & Jensen (1983); Lawrence & Lorsch (1967); Galbraith (1973); Thompson (1967) — the organisational-design results the core constraint and the bridge rules encode; full citations in the PACT Core Thesis reference list.
 

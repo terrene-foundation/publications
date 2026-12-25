@@ -16,7 +16,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.9`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 Requirement identifiers in this document carry the prefix `N2-` followed by a cluster tag and a two-digit sequence (`N2-DM-01`, `N2-MT-02`, …). The clusters are `DM` (dimensions and the tightening algebra), `MT` (monotonic tightening), `EE` (Effective Envelope), `WT` (write-time enforcement), `VC` (vacancy), `DG` (degenerate envelopes), `DR` (dereliction detection), `TC` (temporal currency / TOCTOU), and `EB` (emergency bypass).
 
@@ -26,7 +26,7 @@ In this document `BOD` means the organizational root: the board or equivalent ap
 
 ### 0.1 Currency of citations
 
-Every cross-spec version pin below was read from the cited file's own `**Version**` header on **2026-12-24**, by enumerating `{eatp,pact,interoperability}/*.md`. The pins are: `eatp/00@v1.2`, `eatp/02@v0.6`, `eatp/03@v0.6`, `eatp/07@v0.9`, `eatp/08@v1.4`, `eatp/09@v1.6`, `eatp/11@v1.4`, `pact/01@v1.2`, `pact/04@v1.9`, `pact/05@v1.6`, `interoperability/02@v1.3`, and schema `constraint-envelope.schema.json@v1.1` (from its `$id`, `…/constraint-envelope/v1.1`).
+Every cross-spec version pin below was read from the cited file's own `**Version**` header on **2026-12-25**, by enumerating `{eatp,pact,interoperability}/*.md`. The pins are: `eatp/00@v1.2`, `eatp/02@v0.7`, `eatp/03@v0.6`, `eatp/07@v0.10`, `eatp/08@v1.5`, `eatp/09@v1.7`, `eatp/11@v1.5`, `pact/01@v1.2`, `pact/04@v1.9`, `pact/05@v1.6`, `interoperability/02@v1.3`, and schema `constraint-envelope.schema.json@v1.1` (from its `$id`, `…/constraint-envelope/v1.1`).
 
 ### 0.2 Pin register
 
@@ -97,6 +97,16 @@ _`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.5` → `@v1.6` on 2026-12-2
 _`eatp/11-posture-store.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-24. **Reviewed against** v1.4, which refuses a person's posture history to others (N3-S-09), limits evidence about a person (N3-S-10) and treats a principal as a person until it is shown to be software (N3-S-11). **Basis:** cited for a posture transition as an eviction event of `pact/04` N4-19. A transition still has its anchor (N3-A-01), and limits on who reads a history do not touch the event._
 
 _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.8` → `@v1.9` on 2026-12-24. **Reviewed against** v1.9, which refuses a skill's action in every `FailureMode` where its forced install has expired and cannot be reconciled (N4-25), and has the cache check that expiry at every lookup (N4-19). **Basis:** N4-9, N4-10, N4-30 and N4-34 to N4-38 are unchanged. N4-19 is **changed**: every forced install that widened a cached envelope is now checked at lookup. That agrees with `N2-MT-06`, under which such a widening can expire, and the epoch check of `N2-TC-05` still applies beside it (§10.5). The change to N4-25 permits nothing outside `E_eff`._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.6` → `@v0.7` on 2026-12-25. **Reviewed against** v0.7, which says how an anchor's signature is made and written (B-7(i)) and what `lineage_hash` covers (B-7(j)), and closes the signed members of Genesis, Delegation, Constraint Envelope and Capability Attestation records that carry its new format marker (LR-1 to LR-7). **Basis:** the delegation lineage of Element 2 and the layout that §13.2.1 follows are unchanged. A marked Constraint Envelope (LR-2) has the members of the envelope schema that this spec uses, and adds `alg_id`, `type` and `record_format`. Both refuse a `null` value, and the dimensions and their meaning are the same._
+
+_`eatp/07-conformance.md` re-pinned `@v0.9` → `@v0.10` on 2026-12-25. **Reviewed against** v0.10, which names SIG-1 to SIG-5 of `eatp/08`, and B-7(j) and the format marker of `eatp/02`, at Levels 1 and 2. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which says what an Ed25519 signature covers, how it is checked and how it is written (§3.5, SIG-1 to SIG-5), adds three error codes and vectors V10 to V12, and has D2a read the date of a Genesis Record from `created`. **Basis:** D1 and D3, through which `pact/05` §6.6 signs an envelope record, are unchanged. N2-WT-03 has a writer verify that signature. SIG-1 and SIG-2 now apply. SIG-3 is required on a marked record and recommended on any other._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which applies the signature rules of `eatp/08` §3.5 to receipts and global anchors (§3.2, §5.2), lets an export carry the lineage object (N9-X-01) and adds V13. **Basis:** the tiers and retention of §4.1, N9-D-02 and the profile of `delegation_recorded` (§4.4) are unchanged._
+
+_`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which has N3-A-02 take the lineage hash of an anchor that carries `record_format` from `eatp/02` B-7(j). **Basis:** cited for a posture transition as an eviction event of `pact/04` N4-19. A transition still has its anchor (N3-A-01)._
 
 ### 0.3 Errata summary (v1.0.1)
 
@@ -187,8 +197,8 @@ This specification supplies all six. It defines the five constraint dimensions a
 - **The `ENVELOPE.md` authoring surface, the permission-to-dimension mapping, the install-time validator, and the `force_install` widening primitive** — owned by `pact/05-envelope-schema.md@v1.6`. This spec cites D8 and N7-FI-01/02 as the bound on one of the two widening paths (`N2-MT-06`); it does not restate or redefine them.
 - **Runtime enforcement, the pre/post tool-call hooks, caching, and the single-pass property** — owned by `pact/04-mcp-governance-enforcer.md@v1.9`. This spec cites N4-9, N4-10, and N4-19; §10 strengthens the currency contract those rules operate under and records the resulting cross-spec obligation (§10.5), but does not restate the middleware contract.
 - **Classification ordinals for `max_classification` and `content_classification`** — owned by `pact/05-envelope-schema.md@v1.6` §4.2 (N7-C-02, N7-C-04). §3.3 cites that table; it does not republish it. (The `pii_handling` ordinal, which §4.2 does **not** cover, is originated here — see `N2-DM-05`.)
-- **Signing, canonical form, and algorithm identification for envelope records** — delegated to `eatp/08-algorithm-identifier.md@v1.4` via `pact/05-envelope-schema.md@v1.6` §6.6.
-- **Audit dispatch, tier semantics, and retention** — delegated to `eatp/09-tiered-audit-dispatcher.md@v1.6` §4.1. This spec names tiers and severities for the anchors it originates; it does not define tier behaviour.
+- **Signing, canonical form, and algorithm identification for envelope records** — delegated to `eatp/08-algorithm-identifier.md@v1.5` via `pact/05-envelope-schema.md@v1.6` §6.6.
+- **Audit dispatch, tier semantics, and retention** — delegated to `eatp/09-tiered-audit-dispatcher.md@v1.7` §4.1. This spec names tiers and severities for the anchors it originates; it does not define tier behaviour.
 - **Knowledge clearance** (thesis §6) beyond the Data Access dimension's classification ceiling.
 - **Amendment of `constraint-envelope.schema.json`.** Where this spec finds the canonical wire form unable to represent an exact intersection (§3.5) or missing a field the thesis names (§3.6), it specifies the fail-safe behaviour and records the gap. Schema amendment is owned by the schema maintainers.
 
@@ -515,7 +525,7 @@ Thesis §5.3: *"Enforced at write time. A wider envelope is rejected with the vi
 >
 > **Rationale:** moving a subtree under a narrower parent is the common reorganisation, and without re-validation every envelope in that subtree remains wider than its new ancestors permit — the invariant is violated by a mutation that never touched an envelope. `N2-MT-04` is the invariant; this is its enforcement. The default is reject because option (b) silently rewrites boundaries that named supervisors authored, and a supervisor who is not told their delegation was narrowed will continue to believe it was not. Conformance vector **EV-V10**.
 
-> **N2-WT-05 (records emitted on an envelope write)**: Every envelope write MUST emit the records that PACT Core Thesis §5.7 maps for its event class: a Delegation Record plus a Constraint Envelope for a Role or Task Envelope definition or modification, and an Audit Anchor of subtype `envelope_modified` for a modification. Dispatch, tier semantics, retention, and sealing are owned by `eatp/09-tiered-audit-dispatcher.md@v1.6` §4.1; signing and canonical form are owned by `eatp/08-algorithm-identifier.md@v1.4` via `pact/05-envelope-schema.md@v1.6` §6.6. This spec adds no signing or dispatch requirement; it fixes only the **tier and severity** for the anchors it originates (§13).
+> **N2-WT-05 (records emitted on an envelope write)**: Every envelope write MUST emit the records that PACT Core Thesis §5.7 maps for its event class: a Delegation Record plus a Constraint Envelope for a Role or Task Envelope definition or modification, and an Audit Anchor of subtype `envelope_modified` for a modification. Dispatch, tier semantics, retention, and sealing are owned by `eatp/09-tiered-audit-dispatcher.md@v1.7` §4.1; signing and canonical form are owned by `eatp/08-algorithm-identifier.md@v1.5` via `pact/05-envelope-schema.md@v1.6` §6.6. This spec adds no signing or dispatch requirement; it fixes only the **tier and severity** for the anchors it originates (§13).
 
 ## 8. Degenerate envelope detection
 
@@ -933,7 +943,7 @@ The following are normative. An implementation MUST emit the corresponding code 
 
 ### 13.2 Audit anchor subtypes originated by this spec
 
-Every anchor that names a role, `basis_addresses` included, carries that role's stable identifier beside its address (`pact/01-accountability-grammar.md@v1.2` `N1-A-05`). Subtype, severity and payload are carried as `pact/01-accountability-grammar.md@v1.2` §6 states. Tier and severity are fixed here; dispatch, retention, and sealing are owned by `eatp/09-tiered-audit-dispatcher.md@v1.6` §4.1.
+Every anchor that names a role, `basis_addresses` included, carries that role's stable identifier beside its address (`pact/01-accountability-grammar.md@v1.2` `N1-A-05`). Subtype, severity and payload are carried as `pact/01-accountability-grammar.md@v1.2` §6 states. Tier and severity are fixed here; dispatch, retention, and sealing are owned by `eatp/09-tiered-audit-dispatcher.md@v1.7` §4.1.
 
 On an anchor that carries `record_format`, each subtype named in this specification takes its `pact_` name, with hyphens changed to underscores (`eatp/02` B-6).
 
@@ -962,7 +972,7 @@ the summary anchor of `N2-WT-04`(b). The clause in the Owner column fixes what m
 it is written.
 
 **How to read a profile.** The layout, the common members and the conventions are those of
-`eatp/02-trust-lineage-chain.md@v0.6` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
+`eatp/02-trust-lineage-chain.md@v0.7` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
 common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in
 substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time
 in whole seconds, `v` a constraint value, `c` a commitment to a name, or to free text where a profile says so, `obj` an object and `[x]` an array of `x`.
@@ -1005,7 +1015,7 @@ with `_sd` added to its name, `c`, a commitment to the value. Its claim is the n
 
 **The affected subtree.** `pact/01` N1-I-03 requires an anchor that records a change to an envelope in force to name the
 root of the affected subtree. `affected_subtree` **ROLE** is therefore also present on `pact_envelope_modified` for a
-root, role or task envelope, and on `delegation_recorded` (`eatp/09-tiered-audit-dispatcher.md@v1.6` §4.4) where the
+root, role or task envelope, and on `delegation_recorded` (`eatp/09-tiered-audit-dispatcher.md@v1.7` §4.4) where the
 record defines or changes one. A bypass changes only the beneficiary's envelope, and a skill envelope only the
 installer's, so on those anchors the role already named is the root.
 
@@ -1107,12 +1117,12 @@ Each row pins the bytes for one fixed input (`eatp/02` B-3(d)). The text below t
 - `pact/01-accountability-grammar.md@v1.2` — the grammar and stable identifiers (N1-G, N1-A), occupancy, vacancy and escalation (N1-V-05 to N1-V-17), and the carriage of record fields (§6).
 - `pact/04-mcp-governance-enforcer.md@v1.9` — N4-9 (single-pass), N4-10 (held-resume binding), N4-19 (cache eviction and invalidation events), N4-30 (`gradient_owner`), N4-34 to N4-38 (hold deadlines), §5.1 (warm-cache complexity claim). See §10.5.
 - `eatp/00-suite-conformance.md@v1.2` — §2.7 N-suite-4 (fail-closed default; `FailAudited` is a sub-conformance), §3.3 (version-pin re-validation discipline), §3.4 (pin register).
-- `eatp/09-tiered-audit-dispatcher.md@v1.6` — §4.1 reference tier set and retention (`safety`, `delegation`, `verify`, `posture`, `recovery`); N9-D-02 (`unknown-tier`).
-- `eatp/02-trust-lineage-chain.md@v0.6` — the delegation lineage chain that forms half of D8's ancestor envelope chain.
+- `eatp/09-tiered-audit-dispatcher.md@v1.7` — §4.1 reference tier set and retention (`safety`, `delegation`, `verify`, `posture`, `recovery`); N9-D-02 (`unknown-tier`).
+- `eatp/02-trust-lineage-chain.md@v0.7` — the delegation lineage chain that forms half of D8's ancestor envelope chain.
 - `eatp/03-operations.md@v0.6` — the VERIFY operation and verification gradient the runtime layer rides.
-- `eatp/07-conformance.md@v0.9` — conformance levels.
-- `eatp/08-algorithm-identifier.md@v1.4` — signing and canonical form for envelope records (reached via `pact/05` §6.6; no requirement originated here).
-- `eatp/11-posture-store.md@v1.4` — posture transitions, named in `pact/04` N4-19's invalidation-event list.
+- `eatp/07-conformance.md@v0.10` — conformance levels.
+- `eatp/08-algorithm-identifier.md@v1.5` — signing and canonical form for envelope records (reached via `pact/05` §6.6; no requirement originated here).
+- `eatp/11-posture-store.md@v1.5` — posture transitions, named in `pact/04` N4-19's invalidation-event list.
 - `interoperability/02-mcp-transports.md@v1.3` — the transport surface the runtime layer composes with.
 - `interoperability/schemas/constraint-envelope.schema.json@v1.1` — the canonical wire form whose thirty-four fields §3.3 assigns polarities to.
 - RFC 2119, RFC 8174 — normative keyword conventions. RFC 3339 — timestamp form. ISO 4217 — currency codes. ISO 3166-1 alpha-2 — jurisdiction codes.
