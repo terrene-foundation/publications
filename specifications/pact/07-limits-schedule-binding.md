@@ -5,8 +5,8 @@
 **Date**: 2026-12-24
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
-**Inherits**: envelope fields, tokens and the five dimensions from `pact/05-envelope-schema.md@v1.6`; the intersection of envelopes and the test "no wider than" from `pact/02-operating-envelope.md@v1.2`; the verdict zones and the deadlines of a hold from `pact/04-mcp-governance-enforcer.md@v1.9`; the signed layout of an Audit Anchor from `eatp/02-trust-lineage-chain.md@v0.6` Element 5
-**Composes with**: `eatp/09-tiered-audit-dispatcher.md@v1.6` (tiers and retention), `eatp/12-trust-vault-key-binding.md@v1.3` §4.5 (audit-anchor subtypes), `pact/01-accountability-grammar.md@v1.2` (stable identifiers, and how `BOD` acts)
+**Inherits**: envelope fields, tokens and the five dimensions from `pact/05-envelope-schema.md@v1.6`; the intersection of envelopes and the test "no wider than" from `pact/02-operating-envelope.md@v1.2`; the verdict zones and the deadlines of a hold from `pact/04-mcp-governance-enforcer.md@v1.9`; the signed layout of an Audit Anchor from `eatp/02-trust-lineage-chain.md@v0.7` Element 5
+**Composes with**: `eatp/09-tiered-audit-dispatcher.md@v1.7` (tiers and retention), `eatp/12-trust-vault-key-binding.md@v1.3` §4.5 (audit-anchor subtypes), `pact/01-accountability-grammar.md@v1.2` (stable identifiers, and how `BOD` acts)
 
 ---
 
@@ -14,9 +14,9 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174 when, and only when, they appear in all capitals, as shown here.
 
-Conformance levels follow `eatp/07-conformance.md@v0.9`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels follow `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
-Every canonical form here is the JSON Canonicalization Scheme (JCS, RFC 8785), adopted for the suite by `eatp/08-algorithm-identifier.md@v1.4` binding D3. RFC 8785 orders object members and does not order arrays, so §3.4 and §5 fix the order of every array. A **hash** is `sha256:` followed by the lower-case hexadecimal SHA-256 of the canonical form.
+Every canonical form here is the JSON Canonicalization Scheme (JCS, RFC 8785), adopted for the suite by `eatp/08-algorithm-identifier.md@v1.5` binding D3. RFC 8785 orders object members and does not order arrays, so §3.4 and §5 fix the order of every array. A **hash** is `sha256:` followed by the lower-case hexadecimal SHA-256 of the canonical form.
 
 "Why" lines are informative. `GP-NN` names principle NN of the Foundation's expert corpus ([Expert-Corpus.md](https://github.com/terrene-foundation/publications/blob/main/Expert-Corpus.md)).
 
@@ -39,16 +39,18 @@ Each row names the version that was read.
 | `pact/04-mcp-governance-enforcer.md` | v1.9 (2026-12-24) | Published | The four zones and two modes (§3.3), N4-10, N4-13a, N4-30, N4-34, N4-35, and N4-43, which puts the codes of §9 on a verdict |
 | `pact/05-envelope-schema.md` | v1.6 (2026-12-24) | Published | Field names (§3.6), classification tokens (§4), N7-C-01, N7-O-01, N7-Y-03, N7-FI-01, N7-FI-02 |
 | `eatp/00-suite-conformance.md` | v1.2 (2026-12-24) | Published | Citation versioning (§3) and the pin register (§3.4) |
-| `eatp/02-trust-lineage-chain.md` | v0.6 (2026-12-24) | Published (Working Draft) | Delegation lineage; the layout, carriage and profile conventions of an Audit Anchor (Element 5) |
-| `eatp/07-conformance.md` | v0.9 (2026-12-24) | Published | Names of the conformance levels |
-| `eatp/08-algorithm-identifier.md` | v1.4 (2026-12-24) | Published | D3, the canonical form |
-| `eatp/09-tiered-audit-dispatcher.md` | v1.6 (2026-12-24) | Published | Retention and sealing of the `safety` and `delegation` tiers (§4) |
+| `eatp/02-trust-lineage-chain.md` | v0.7 (2026-12-25) | Published (Working Draft) | Delegation lineage; the layout, carriage and profile conventions of an Audit Anchor (Element 5) |
+| `eatp/07-conformance.md` | v0.10 (2026-12-25) | Published | Names of the conformance levels |
+| `eatp/08-algorithm-identifier.md` | v1.5 (2026-12-25) | Published | D3, the canonical form |
+| `eatp/09-tiered-audit-dispatcher.md` | v1.7 (2026-12-25) | Published | Retention and sealing of the `safety` and `delegation` tiers (§4) |
 | `eatp/12-trust-vault-key-binding.md` | v1.3 (2026-12-24) | Published | N12-AU-03, the closed list of event types |
 | PACT Core Thesis (Hong, 2026f) | ratified v1.0 | Published | §4.3 addresses, §5.4 gradient dereliction, §6.2 classification levels |
 
 _Three pins moved on 2026-12-24: `pact/01` to v1.2, `pact/02` to v1.2 and `pact/05` to v1.6. **Reviewed against** those versions. **Basis:** `pact/01` v1.2 changes what is reported about approvers (N1-B-12, N1-R-05, N1-R-07) and adds N1-R-08; N1-A-05, N1-G-07a, N1-R-02, N1-V-05 and N1-V-10a, which are used here, are unchanged. `pact/02` v1.2 changes who sees the metrics of its §9 and who receives a degeneracy finding (N2-DG-05), and adds N2-DR-08a; the N2-DM, N2-EE, N2-EB and N2-MT clauses in the table are unchanged. `pact/05` v1.6 changes N7-FI-05 (the ledger) and N7-FI-06 (an expiry while the envelopes cannot be read); the clauses in the table are unchanged._
 
 _Three more pins moved on 2026-12-24: `pact/04` to v1.9, `eatp/08` to v1.4 and `eatp/09` to v1.6. **Reviewed against** those versions. **Basis:** `pact/04` v1.9 blocks an action whose forced install has expired unreconciled (N4-25) and checks that expiry at every lookup (N4-19); the zones, the modes and the N4 clauses in the table are unchanged. Where N4-43 blocks the same action, its code, which comes from §9 here, is the one recorded. `eatp/08` v1.4 limits who may witness an adoption marker (D2c); D3 is unchanged. `eatp/09` v1.6 limits who may be the external witness (N9-G-06); retention and sealing (§4) are unchanged, and no clause here asks for a witness._
+
+_Four pins moved on 2026-12-25: `eatp/02` to v0.7, `eatp/07` to v0.10, `eatp/08` to v1.5 and `eatp/09` to v1.7. **Reviewed against** those versions. **Basis:** `eatp/02` v0.7 leaves the delegation lineage, the layout and the profile conventions of Element 5 unchanged, and fixes how a signature is written (B-7(i)) and what `lineage_hash` covers (B-7(j)); no clause here states either. The names of the levels in `eatp/07` are unchanged. In `eatp/08`, D3 is unchanged, and SIG-1 and SIG-2 now say what the approval of N7A-C-07 signs and how it is checked. In `eatp/09`, the retention and sealing of §4 are unchanged._
 
 ---
 
@@ -518,11 +520,11 @@ Fixture change report:
 
 ### 6.2 Carriage
 
-> **N7A-C-02 (carriage)**: The record MUST be an Audit Anchor of subtype `pact_authority_correspondence` in the **`safety`** tier of `eatp/09-tiered-audit-dispatcher.md@v1.6`, in either framing of `eatp/02-trust-lineage-chain.md@v0.6` B-7. In substrate framing its event type is **`EXTERNAL_SIDE_EFFECT`**, because the list of event types is closed (B-3(a); `eatp/12-trust-vault-key-binding.md@v1.3` N12-AU-03). The binding MUST check the subtype against a closed list before it emits (B-3(b)). The payload is the profile of §9.1, and any other member MUST be rejected (B-7(c)).
+> **N7A-C-02 (carriage)**: The record MUST be an Audit Anchor of subtype `pact_authority_correspondence` in the **`safety`** tier of `eatp/09-tiered-audit-dispatcher.md@v1.7`, in either framing of `eatp/02-trust-lineage-chain.md@v0.7` B-7. In substrate framing its event type is **`EXTERNAL_SIDE_EFFECT`**, because the list of event types is closed (B-3(a); `eatp/12-trust-vault-key-binding.md@v1.3` N12-AU-03). The binding MUST check the subtype against a closed list before it emits (B-3(b)). The payload is the profile of §9.1, and any other member MUST be rejected (B-7(c)).
 
 ### 6.3 Who approved
 
-> **N7A-C-05 (all of it is signed)**: Every member of the record MUST be inside the signed bytes (`eatp/02-trust-lineage-chain.md@v0.6` B-7(c)), and a verifier MUST NOT rely on anything outside them (B-7(d)).
+> **N7A-C-05 (all of it is signed)**: Every member of the record MUST be inside the signed bytes (`eatp/02-trust-lineage-chain.md@v0.7` B-7(c)), and a verifier MUST NOT rely on anything outside them (B-7(d)).
 
 > **N7A-C-06 (the approving authority is a position)**: The record MUST name the approving authority by the address and stable identifier of its position (`pact/01-accountability-grammar.md@v1.2` N1-A-05). The common member `principal_ref` MUST be the lineage address of that authority and MUST NOT be `null`. It is not `signer_delegate_id`, which names the compiler. Where the position is `BOD`, the record carries the reference and date of its resolution, and a commitment to the name of the person who recorded it (N1-G-07a, N1-R-02). That person MUST be reported as having recorded the resolution and MUST NOT be reported as having approved it.
 
@@ -650,7 +652,7 @@ A schedule is **current** from its `valid_from` until the earlier of its `valid_
 
 > **N7A-R-02 (every cycle)**: A report MUST be produced in every reporting cycle, whether or not drift was found, for every current schedule. It MUST also be produced for every schedule that has expired or that N7A-D-08 has ended, until a newer version is current or every role that it bound is bound by another schedule or is no longer in force. A cycle with no report is `correspondence-report-missing`.
 
-> **N7A-R-03 (the report is anchored)**: Each report MUST be emitted as an Audit Anchor of subtype `pact_correspondence_report` in the `delegation` tier of `eatp/09-tiered-audit-dispatcher.md@v1.6`, carried as N7A-C-02 states, with the profile of §9.1. It carries the cycle, the counts and the hash of the report. The report MUST be retained as long as the anchor. A missing cycle then shows as a gap between the `cycle_end` of one anchor and the `cycle_start` of the next.
+> **N7A-R-03 (the report is anchored)**: Each report MUST be emitted as an Audit Anchor of subtype `pact_correspondence_report` in the `delegation` tier of `eatp/09-tiered-audit-dispatcher.md@v1.7`, carried as N7A-C-02 states, with the profile of §9.1. It carries the cycle, the counts and the hash of the report. The report MUST be retained as long as the anchor. A missing cycle then shows as a gap between the `cycle_end` of one anchor and the `cycle_start` of the next.
 
 ### 8.2 Three questions
 
@@ -993,7 +995,7 @@ These are not reason codes of `pact/04-mcp-governance-enforcer.md@v1.9` N4-21, w
 
 Each Audit Anchor that this specification requires has the profile below. The clause in the Owner column fixes what must be recorded; the profile fixes how it is written.
 
-**How to read a profile.** The layout, the common members and the conventions are those of `eatp/02-trust-lineage-chain.md@v0.6` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `h` a hash, `t` a time in whole seconds, `c` a commitment, `obj` an object and `[x]` an array of `x`. A type followed by `?` may be `null`, only in the case stated. **ROLE** is an `obj` with `address` `s` and `stable_id` `s`; `BOD` is its stable identifier and the empty address. `outcome` has exactly the members `status` and `result`, both `s`. A severity shown as null is JSON `null`. A *conditional* member is present exactly when its condition holds, and any other member is rejected.
+**How to read a profile.** The layout, the common members and the conventions are those of `eatp/02-trust-lineage-chain.md@v0.7` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `h` a hash, `t` a time in whole seconds, `c` a commitment, `obj` an object and `[x]` an array of `x`. A type followed by `?` may be `null`, only in the case stated. **ROLE** is an `obj` with `address` `s` and `stable_id` `s`; `BOD` is its stable identifier and the empty address. `outcome` has exactly the members `status` and `result`, both `s`. A severity shown as null is JSON `null`. A *conditional* member is present exactly when its condition holds, and any other member is rejected.
 
 **Group AUTH** is `authorised_by` **ROLE** and, where `BOD` acted, `resolution` `obj`: `reference` `s`, a reference in the form of `eatp/02` *Reasons for an override*, never prose; `date` `t`; `recorded_by_sd` `c`, a commitment to the name of the person who recorded the resolution.
 
@@ -1306,7 +1308,7 @@ A conformant implementation MUST pass every vector at the **Conformant** level, 
 
 | | |
 | --- | --- |
-| Conformance | New. **Conformant** (`eatp/07-conformance.md@v0.9`), with V7A-15 at **Complete** |
+| Conformance | New. **Conformant** (`eatp/07-conformance.md@v0.10`), with V7A-15 at **Complete** |
 | Breaking changes | None to a published specification. An organization that adopts this one blocks any role without a record, after the transition of N7A-D-01 |
 | Vectors | V7A-01 to V7A-32 |
 
@@ -1319,8 +1321,8 @@ A conformant implementation MUST pass every vector at the **Conformant** level, 
 - `pact/04-mcp-governance-enforcer.md@v1.9`: §3.3, N4-10, N4-13a, N4-21, N4-30, N4-34, N4-35, N4-43.
 - `pact/05-envelope-schema.md@v1.6`: §3.6, §4.2, N7-C-01, N7-O-01, N7-Y-03, N7-FI-01, N7-FI-02.
 - `eatp/00-suite-conformance.md@v1.2`: §3, §3.4.
-- `eatp/02-trust-lineage-chain.md@v0.6`: Element 5, B-0 to B-7 and *Profile conventions*.
-- `eatp/07-conformance.md@v0.9`, `eatp/08-algorithm-identifier.md@v1.4` (D3), `eatp/09-tiered-audit-dispatcher.md@v1.6` §4, `eatp/12-trust-vault-key-binding.md@v1.3` §4.5.
+- `eatp/02-trust-lineage-chain.md@v0.7`: Element 5, B-0 to B-7 and *Profile conventions*.
+- `eatp/07-conformance.md@v0.10`, `eatp/08-algorithm-identifier.md@v1.5` (D3), `eatp/09-tiered-audit-dispatcher.md@v1.7` §4, `eatp/12-trust-vault-key-binding.md@v1.3` §4.5.
 - PACT Core Thesis (Hong, 2026f): §4.3, §5.4, §6.2.
 - [Expert-Corpus.md](https://github.com/terrene-foundation/publications/blob/main/Expert-Corpus.md): the principles cited as `GP-NN`, where NN is the principle's number there.
 - RFC 2119, RFC 8174, RFC 8785.

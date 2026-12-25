@@ -14,9 +14,9 @@ The [papers](../README.md) explain why each standard exists. These files say wha
 
 - **Read the status line of each file.** Some are published, some are working drafts, and some only inform.
 - **These versions are new.** Many files changed in December 2026. The Foundation knows of no product that implements the December versions. Expect errors, and please report them.
-- **Cite a version.** A reference such as `eatp/08-algorithm-identifier.md@v1.4` names one version of one file. Each file says what changed and what an existing deployment has to do.
+- **Cite a version.** A reference such as `eatp/08-algorithm-identifier.md@v1.5` names one version of one file. Each file says what changed and what an existing deployment has to do.
 - **Conformance is declared by the implementer** against the levels in [EATP conformance](eatp/07-conformance.md). The Foundation does not certify products.
-- **Known gaps.** The computation of `lineage_hash` and the encoding of an Audit Anchor's signature are not yet specified, so two implementations may not verify each other's anchors.
+- **Known gaps.** The signature of an Audit Anchor and the input of `lineage_hash` are now specified, with test vectors (EATP-02 v0.7, EATP-08 v1.5). Four gaps remain. The inner layout of the `chain` in a verification bundle is not fixed. Nor is the form in which a delegate proves that it holds its key. A Capability Attestation does not prove who presents it. The shared envelope schema accepts a misspelt limit name: a reader then treats that limit as not met (EATP-02 LR-3), but nothing warns the issuer.
 
 ## Comments and errors
 

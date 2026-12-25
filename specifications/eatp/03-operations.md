@@ -99,7 +99,7 @@ Transfer trust from one entity to another within defined bounds.
 - Delegate's identity
 - Scope of delegation
 - Constraint specifications
-- Reasoning trace _(optional)_: Structured rationale for why this delegation is being made (see [02-trust-lineage-chain.md@v0.6, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces))
+- Reasoning trace _(optional)_: Structured rationale for why this delegation is being made (see [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces))
 
 ### Outputs
 
@@ -128,12 +128,12 @@ The reasoning signature is computed by the delegator using the same key that sig
 ### Constraint Types
 
 - **Scope Narrowing**: Delegate cannot exceed delegator's scope
-- **Time Bounding**: Delegation valid for a limited period. **Serialized field path (normative):** the time bound is carried under the delegation's `constraints.temporal` object as `valid_from` / `valid_until` (RFC 3339 / ISO-8601 UTC timestamps), the same `temporal_constraints` shape defined in the shared constraint-envelope schema (`../interoperability/schemas/constraint-envelope.schema.json`, `$defs/temporal_constraints`) and mirroring the Capability Attestation's `valid_from` / `valid_until` (Element 4). Either bound MAY be omitted (open-ended in that direction). A delegation is **in force** at time `t` when `valid_from` is absent or `≤ t` **and** `valid_until` is absent or `> t`; an elapsed `valid_until` is the "Expired parent delegation" failure. This pins the field path that issuance-time in-force checks depend on (see `02-trust-lineage-chain.md@v0.6` § Issuance Preconditions).
+- **Time Bounding**: Delegation valid for a limited period. **Serialized field path (normative):** the time bound is carried under the delegation's `constraints.temporal` object as `valid_from` / `valid_until` (RFC 3339 / ISO-8601 UTC timestamps), the same `temporal_constraints` shape defined in the shared constraint-envelope schema (`../interoperability/schemas/constraint-envelope.schema.json`, `$defs/temporal_constraints`) and mirroring the Capability Attestation's `valid_from` / `valid_until` (Element 4). Either bound MAY be omitted (open-ended in that direction). A delegation is **in force** at time `t` when `valid_from` is absent or `≤ t` **and** `valid_until` is absent or `> t`; an elapsed `valid_until` is the "Expired parent delegation" failure. This pins the field path that issuance-time in-force checks depend on (see `02-trust-lineage-chain.md@v0.7` § Issuance Preconditions).
 - **Transaction Limits**: Caps on individual or aggregate actions
 - **Approval Requirements**: Human-in-loop for certain actions
 - **Geographic Limits**: Restrict to certain jurisdictions
 - **Data Classification**: Restrict access by data sensitivity
-- **Reasoning Required**: Mandates that the delegate must provide a reasoning trace when exercising delegated authority. Inherited by all children in the delegation chain (constraints can only tighten). See [02-trust-lineage-chain.md@v0.6, Section 6](./02-trust-lineage-chain.md#reasoning_required-constraint) for verification behavior.
+- **Reasoning Required**: Mandates that the delegate must provide a reasoning trace when exercising delegated authority. Inherited by all children in the delegation chain (constraints can only tighten). See [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#reasoning_required-constraint) for verification behavior.
 
 ### Dimension-Scoped Delegation
 
@@ -274,13 +274,13 @@ The override of step 3 is recorded by an Audit Anchor of subtype `verify_overrid
 Trust postures (Pseudo-Agent, Supervised, Shared Planning, Continuous Insight, Delegated) may transition in response to three categories of trigger:
 
 1. **Trust violation**: A constraint breach, verification failure, or anomalous behavior pattern. This SHOULD trigger an immediate posture downgrade.
-2. **Manual request**: An authorized human explicitly upgrades or downgrades an agent's posture. Upgrades SHOULD be based on demonstrated performance over a defined period. An upgrade made on such evidence ends when the evidence does: at its end date, when the evidence is withdrawn, or when a different configuration, such as a new model, is registered (`eatp/11-posture-store.md@v1.4` N3-EP-08).
+2. **Manual request**: An authorized human explicitly upgrades or downgrades an agent's posture. Upgrades SHOULD be based on demonstrated performance over a defined period. An upgrade made on such evidence ends when the evidence does: at its end date, when the evidence is withdrawn, or when a different configuration, such as a new model, is registered (`eatp/11-posture-store.md@v1.5` N3-EP-08).
 3. **Environmental condition**: Changes in the operating environment that affect the viability of the current posture. Environmental conditions include but are not limited to:
    - **Reviewer unavailability**: No authorized human reviewer is available to approve HELD actions. A Supervised or Shared Planning posture that requires human approval MAY be downgraded to Pseudo-Agent (blocking new autonomous actions) or the system MAY hold all actions pending reviewer availability, within the limits of HELD Timeout below.
    - **Network partition**: The trust store or verification infrastructure is unreachable. Implementations SHOULD downgrade to the most restrictive posture that can operate with cached credentials, or block new actions until connectivity is restored.
    - **Time-critical context**: An action is time-sensitive and the current posture's review latency would cause the action to expire. This does NOT justify auto-approving a HELD action (see HELD Timeout in the Enforcement Model section below). It MAY justify routing the action to an alternative reviewer or expanding the reviewer pool.
 
-**Exception for a person.** Where the principal is known to be a person, a pattern of behavior MUST NOT lower the posture. `eatp/11-posture-store.md@v1.4` N3-S-10 says what may lower it, what applies while nothing shows whether a principal is a person or software, and how evidence for a raise is gathered.
+**Exception for a person.** Where the principal is known to be a person, a pattern of behavior MUST NOT lower the posture. `eatp/11-posture-store.md@v1.5` N3-S-10 says what may lower it, what applies while nothing shows whether a principal is a person or software, and how evidence for a raise is gathered.
 
 Environmental degradation is a valid trigger category because trust postures represent the relationship between agent autonomy and human oversight. When environmental conditions make that oversight relationship unviable, the posture SHOULD adapt rather than silently operating outside its design assumptions.
 
@@ -294,7 +294,7 @@ VERIFY supports three levels that trade off speed for thoroughness:
 | **STANDARD** | ~5ms    | Capability and constraint validation                 | Presence check if `REASONING_REQUIRED` constraint active (valid with warning if absent)                                                                                                      |
 | **FULL**     | ~50ms   | Cryptographic signature verification of entire chain | If `REASONING_REQUIRED` active and no trace present: verification **fails**. When trace present: hash verification (`reasoning_trace_hash`) + signature verification (`reasoning_signature`) |
 
-Implementations should default to STANDARD for routine operations and use FULL for high-stakes actions or periodic deep checks. At FULL level: if a `REASONING_REQUIRED` constraint is active and no reasoning trace is present, the verification result is invalid; if a reasoning trace is present, both the `reasoning_trace_hash` and `reasoning_signature` are verified, and if either check fails, the verification result is invalid. See [02-trust-lineage-chain.md@v0.6, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces) for the complete reasoning trace verification model.
+Implementations should default to STANDARD for routine operations and use FULL for high-stakes actions or periodic deep checks. At FULL level: if a `REASONING_REQUIRED` constraint is active and no reasoning trace is present, the verification result is invalid; if a reasoning trace is present, both the `reasoning_trace_hash` and `reasoning_signature` are verified, and if either check fails, the verification result is invalid. See [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces) for the complete reasoning trace verification model.
 
 ### Trust Scoring
 
@@ -391,7 +391,7 @@ Create immutable records of trust chain operations for compliance and investigat
 - Complete trust lineage
 - Operation outcome
 - Relevant context for the operation
-- Reasoning trace _(optional)_: Structured rationale for why the agent chose this action (see [02-trust-lineage-chain.md@v0.6, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces))
+- Reasoning trace _(optional)_: Structured rationale for why the agent chose this action (see [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces))
 
 ### Outputs
 
@@ -419,7 +419,7 @@ The reasoning signature is created by the entity that creates the Audit Anchor �
 
 ### Audit Anchor profiles
 
-These are the profiles (`02-trust-lineage-chain.md@v0.6` B-7(c)) of the anchors this document requires. They use the notation of `eatp/02` § *Profile conventions*. In this section `eatp/02` is cited at v0.6, `eatp/09` at `09-tiered-audit-dispatcher.md@v1.6` and `pact/04` at `04-mcp-governance-enforcer.md@v1.9`.
+These are the profiles (`02-trust-lineage-chain.md@v0.7` B-7(c)) of the anchors this document requires. They use the notation of `eatp/02` § *Profile conventions*. In this section `eatp/02` is cited at v0.7, `eatp/09` at `09-tiered-audit-dispatcher.md@v1.7` and `pact/04` at `04-mcp-governance-enforcer.md@v1.9`.
 
 | Subtype | Owner | Tier | Severity | `outcome` status / result |
 | --- | --- | --- | --- | --- |
@@ -526,7 +526,7 @@ Each row pins the bytes for one fixed input (B-3(d)). The text below the table i
 
 ## Reasoning Trace Backward Compatibility
 
-Reasoning trace content fields (`reasoning_trace`, `reasoning_signature`) are optional with a default of absent. The `reasoning_trace_hash` is always included in the signing payload (`null` when no reasoning trace is present). This is a breaking change for pre-v2.2 signing payloads: all pre-v2.2 Delegation Records and Audit Anchors must be re-signed to include `reasoning_trace_hash` in their signing payload. An Audit Anchor that is already in a chain when the emitter adopts `02-trust-lineage-chain.md@v0.6` is not re-signed. It keeps the layout it was signed under (`eatp/02` B-4a, B-7(e)).
+Reasoning trace content fields (`reasoning_trace`, `reasoning_signature`) are optional with a default of absent. The `reasoning_trace_hash` is always included in the signing payload (`null` when no reasoning trace is present). This is a breaking change for pre-v2.2 signing payloads: all pre-v2.2 Delegation Records and Audit Anchors must be re-signed to include `reasoning_trace_hash` in their signing payload. An Audit Anchor that is already in a chain when the emitter adopts `02-trust-lineage-chain.md@v0.7` is not re-signed. It keeps the layout it was signed under (`eatp/02` B-4a, B-7(e)).
 
 - DELEGATE without `reasoning_trace`: Creates a Delegation Record with `reasoning_trace_hash: null` in the signing payload. The signing payload structure is deterministic.
 - AUDIT without `reasoning_trace`: Creates an Audit Anchor with `reasoning_trace_hash: null` in the signing payload.
