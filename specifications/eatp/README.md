@@ -23,7 +23,7 @@ EATP defines the trust infrastructure — cryptographic trust chains, constraint
 3. [03-operations.md@v0.6](./03-operations.md) - ESTABLISH, DELEGATE, VERIFY, AUDIT operations
 4. [04-integration.md](./04-integration.md) - Integration with MCP and A2A protocols
 5. [05-standalone-sdk.md](./05-standalone-sdk.md) - The Python reference implementation: installation, CLI, enforcement, storage
-6. [06-interoperability.md@v0.7](./06-interoperability.md) - Interoperability: JWT, W3C VC, DID, UCAN, SD-JWT, Biscuit, VerificationBundle
+6. [06-interoperability.md@v0.8](./06-interoperability.md) - Interoperability: JWT, W3C VC, DID, UCAN, SD-JWT, Biscuit, VerificationBundle
 7. [07-conformance.md@v0.10](./07-conformance.md) - Conformance levels: EATP Compatible, EATP Conformant, EATP Complete
 8. [08-algorithm-identifier.md](./08-algorithm-identifier.md) - Algorithm-identifier versioning in signed artifacts (`alg_id` field, canonical-form rule, parent's-algorithm rule, implicit-v1 sunset)
 9. [09-tiered-audit-dispatcher.md](./09-tiered-audit-dispatcher.md) - TieredAuditDispatcher: tier model, dispatch contract, retention, global anchor inheritance
@@ -39,7 +39,7 @@ EATP defines the trust infrastructure — cryptographic trust chains, constraint
 | [00-suite-conformance.md](./00-suite-conformance.md) | v1.2 | 2026-12-24 |
 | [02-trust-lineage-chain.md](./02-trust-lineage-chain.md) | v0.7 (Working Draft) | 2026-12-25 |
 | [03-operations.md](./03-operations.md) | v0.6 (Working Draft) | 2026-12-24 |
-| [06-interoperability.md](./06-interoperability.md) | v0.7 (Working Draft) | 2026-12-25 |
+| [06-interoperability.md](./06-interoperability.md) | v0.8 (Working Draft) | 2026-12-25 |
 | [07-conformance.md](./07-conformance.md) | v0.10 (Working Draft) | 2026-12-25 |
 | [08-algorithm-identifier.md](./08-algorithm-identifier.md) | v1.5 | 2026-12-25 |
 | [09-tiered-audit-dispatcher.md](./09-tiered-audit-dispatcher.md) | v1.7 | 2026-12-25 |

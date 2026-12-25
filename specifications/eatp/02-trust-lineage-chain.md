@@ -239,7 +239,7 @@ A signed declaration of what capabilities an agent possesses and what constraint
 
 ### Issuance Preconditions
 
-A Capability Attestation is a **portable** signed claim: a relying party MAY verify its signature and act on it without access to the trust chain from which it was derived, and its `valid_from` records the moment of issuance — so the attestation asserts a capability the agent holds **as of issuance**. (Bare interop exports — JWT / W3C VC / SD-JWT, `eatp/06-interoperability.md@v0.7` — sever the chain entirely; a VerificationBundle, `eatp/06-interoperability.md@v0.7`, is the exception that ships the chain.) To keep that assertion sound, an issuing authority MUST NOT sign a Capability Attestation — nor assemble a Trust Lineage Chain that embeds one — unless, at the moment of issuance, ALL of the following hold for the **source grant**.
+A Capability Attestation is a **portable** signed claim: a relying party MAY verify its signature and act on it without access to the trust chain from which it was derived, and its `valid_from` records the moment of issuance — so the attestation asserts a capability the agent holds **as of issuance**. (Bare interop exports — JWT / W3C capability credential / SD-JWT, `eatp/06-interoperability.md@v0.8` — sever the chain entirely; a VerificationBundle and a W3C trust chain credential, `eatp/06-interoperability.md@v0.8`, are the exceptions that ship the chain.) To keep that assertion sound, an issuing authority MUST NOT sign a Capability Attestation — nor assemble a Trust Lineage Chain that embeds one — unless, at the moment of issuance, ALL of the following hold for the **source grant**.
 
 **Source grant (definition — walked to Genesis, never a bare attestation).** The source grant is the agent's authority resolved as the **backing chain walked to a Genesis Record**: the Genesis Record and the Delegation / capability record(s) that confer the capability being attested. An issuer MUST NOT treat a bare, previously-issued Capability Attestation as the source of truth; if the capability is presented as a portable attestation, the issuer MUST resolve and verify that attestation's **own backing chain to Genesis** before relying on it. This is what makes the precondition **transitive**: every issuance re-verifies the full backing chain, so a defect minted into any intermediate artifact cannot be laundered forward.
 
@@ -420,6 +420,7 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 - `compacted_block_hash` in `tier_compacted` is the hash of the block that `eatp/09` v1.5 defines (N9-R-03). No earlier version said what it was the hash of.
 - `eatp/12` v1.3 adds six denial subtypes (N12-AU-03), and a bound of the window in `vault_denial_summary` may be `null` (N12-AU-04). On a denial, `missing_capability_or_scope` names a failed scope only as `tenant` or `domain`; earlier records keep their value.
 - `pact/05` v1.5 adds the conditional member `envelope_not_in_force_role` and new values of `error_code` to `pact_skill_install_rejected` (§6.6.1, N7-V-07), and says which of its members are `null` when an install is refused early.
+- `pact/05` v1.7 adds the value `envelope-member-unrecognized` of `error_code` to `pact_skill_install_rejected` (N7-S-04, N7-V-07).
 - `pact/04` v1.8 adds values of `reason.code` to `pact_verdict`, for a deployment that has adopted `pact/07`. On such a block `gradient_owner` is `null`, and `first_verdict_anchor_hash` is present where the block refuses the approval or the confirmation of a held action (N4-43).
 - `lineage_hash` is the hash of the lineage object that v0.7 defines (B-7(j)). No earlier version said what it was the hash of. v0.7 also names the member that carries the signature, which is not a signed member (B-7(i)).
 
@@ -428,7 +429,7 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 | `eatp/02` | `02-trust-lineage-chain.md@v0.7` (this document); also v0.6, v0.5 and v0.4 |
 | `eatp/03` | `03-operations.md@v0.6`; also v0.5 |
 | `eatp/05` | `05-standalone-sdk.md`, as published on 2026-12-23 (informative, not versioned) |
-| `eatp/06` | `06-interoperability.md@v0.7`; also v0.6, v0.5 and v0.4 |
+| `eatp/06` | `06-interoperability.md@v0.8`; also v0.7, v0.6, v0.5 and v0.4 |
 | `eatp/08` | `08-algorithm-identifier.md@v1.5`; also v1.4, v1.3 and v1.2 |
 | `eatp/09` | `09-tiered-audit-dispatcher.md@v1.7`; also v1.6, v1.5, v1.4 and v1.3 |
 | `eatp/10` | `10-shamir-recovery.md@v1.4` |
@@ -438,11 +439,11 @@ These clauses govern every Audit Anchor issued under this version. Cite each by 
 | `pact/01` | `01-accountability-grammar.md@v1.2`; also v1.1 |
 | `pact/02` | `02-operating-envelope.md@v1.2`; also v1.1 |
 | `pact/03` | `03-knowledge-clearance.md@v1.0` |
-| `pact/04` | `04-mcp-governance-enforcer.md@v1.9`; also v1.8, v1.7.1 and v1.7 |
-| `pact/05` | `05-envelope-schema.md@v1.6`; also v1.5 and v1.4 |
+| `pact/04` | `04-mcp-governance-enforcer.md@v1.10`; also v1.9, v1.8, v1.7.1 and v1.7 |
+| `pact/05` | `05-envelope-schema.md@v1.7`; also v1.6, v1.5 and v1.4 |
 | `pact/06` | `06-governance-telemetry.md@v1.1`; also v1.0 |
 | `pact/07` | `07-limits-schedule-binding.md@v1.0` |
-| `interoperability/02` | `02-mcp-transports.md@v1.3` |
+| `interoperability/02` | `02-mcp-transports.md@v1.4`; also v1.3 |
 
 > **B-0a (an anchor without a version)**: An anchor issued before B-0 carries no version. A verifier MUST treat it as **version-unknown** and MUST NOT infer a version from the fields present. A version-unknown anchor MUST be read, for each field, under whichever version's rules grant the least authority and disclose the least, and not simply under the earlier version. An anchor signed without `record_format` can never acquire one.
 
@@ -1028,7 +1029,7 @@ Design properties:
 - Confidentiality is a **first-class field**, not metadata. It is included in the reasoning signature computation.
 - **Confidentiality cannot be downgraded** after signing. Because the level is included in the `reasoning_signature` computation, changing the level invalidates the signature — any downgrade attempt is cryptographically detectable.
 - Enterprises may extend with custom levels (the field is a string, not a closed enum), but the five standard levels define interoperable baseline behavior.
-- Classification drives: SD-JWT disclosure policy, encryption requirements, redaction defaults, and retention policy. See [06-interoperability.md@v0.7](./06-interoperability.md) for SD-JWT integration details.
+- Classification drives: SD-JWT disclosure policy, encryption requirements, redaction defaults, and retention policy. See [06-interoperability.md@v0.8](./06-interoperability.md) for SD-JWT integration details.
 
 ### Signing Strategy
 

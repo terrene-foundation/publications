@@ -421,7 +421,7 @@ The package supports optional structured reasoning traces. Their current definit
 - **Structured fields**: `decision`, `rationale`, `confidentiality`, `alternatives_considered`, `evidence`, `methodology`, `confidence`, `timestamp`
 - **Dual-binding signing**: The `reasoning_trace_hash` (SHA-256 of JCS-canonicalized content) is always included in the parent record's signing payload (`null` when no reasoning trace is present). A separate `reasoning_signature` enables independent content verification.
 - **Confidentiality classification**: Five levels (PUBLIC, RESTRICTED, CONFIDENTIAL, SECRET, TOP_SECRET) govern disclosure, encryption, and retention. Confidentiality cannot be downgraded after signing.
-- **SD-JWT selective disclosure**: Reasoning traces are disclosed or withheld in SD-JWT exports based on their confidentiality level. See [06-interoperability.md@v0.7](./06-interoperability.md#sd-jwt-selective-disclosure) for details.
+- **SD-JWT selective disclosure**: Reasoning traces are disclosed or withheld in SD-JWT exports based on their confidentiality level. See [06-interoperability.md@v0.8](./06-interoperability.md#sd-jwt-selective-disclosure) for details.
 - **Input validation**: `confidence` MUST be in range [0.0, 1.0]. Free-text fields have SHOULD-level maximum lengths.
 
 For the full specification of reasoning trace structure, signing strategy, privacy model, verification interaction, and honest limitations, see [02-trust-lineage-chain.md@v0.7, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces).
