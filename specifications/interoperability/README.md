@@ -24,7 +24,7 @@ This directory holds the Terrene Foundation's **protocol-interoperability specif
 The Foundation MCP Alignment Profile is registered among the Foundation's standards categories ("Core Protocols → MCP Alignment Profile"). Its concrete protocol sections live here:
 
 - **[01-mcp-alignment-profile.md](./01-mcp-alignment-profile.md)** — The index of the Profile: its registered sections and which are filed.
-- **[02-mcp-transports.md](./02-mcp-transports.md)** — Transport surface (stdio MUST, Streamable HTTP SHOULD, SSE MAY) and the governance hook contract, paired with [`../pact/04-mcp-governance-enforcer.md`](../pact/04-mcp-governance-enforcer.md). It scopes the "MCP/A2A Compatible" conformance label (N5). The implementer declares this label; the Foundation does not certify servers.
+- **[02-mcp-transports.md](./02-mcp-transports.md)** — Transport surface (which of stdio, Streamable HTTP and legacy SSE a server has to offer) and the governance hook contract, paired with [`../pact/04-mcp-governance-enforcer.md`](../pact/04-mcp-governance-enforcer.md). It scopes the "MCP/A2A Compatible" conformance label (N5). The implementer declares this label; the Foundation does not certify servers.
 - **[shared-hook-contract.md](./shared-hook-contract.md)** — The hook points, their payloads and the invariants that the transport surface and the PACT-04 middleware share. Both specifications cite it at the same version.
 
 Future Profile sections (capability mapping, EATP trust overlay, context portability) are reserved as siblings in this directory per the layout note in `02-mcp-transports.md` §1.1.
@@ -33,9 +33,9 @@ Future Profile sections (capability mapping, EATP trust overlay, context portabi
 
 | Specification | Version | Date |
 | --- | --- | --- |
-| [01-mcp-alignment-profile.md](./01-mcp-alignment-profile.md) | v1.0 | 2026-06-15 |
-| [02-mcp-transports.md](./02-mcp-transports.md) | v1.5 | 2026-12-25 |
-| [shared-hook-contract.md](./shared-hook-contract.md) | v1.1 | 2026-12-25 |
+| [01-mcp-alignment-profile.md](./01-mcp-alignment-profile.md) | v1.1 | 2026-12-25 |
+| [02-mcp-transports.md](./02-mcp-transports.md) | v1.6 | 2026-12-25 |
+| [shared-hook-contract.md](./shared-hook-contract.md) | v1.2 | 2026-12-25 |
 
 ### Schemas
 

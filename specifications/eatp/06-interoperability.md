@@ -1,9 +1,9 @@
 # EATP Interoperability
 
 **Status**: Working Draft
-**Version**: 0.9
+**Version**: 0.10
 **Date**: 2026-12-25
-**Supersedes**: v0.8 (2026-12-25), v0.7 (2026-12-25), v0.6 (2026-12-24), v0.5 (2026-12-23), v0.4 (2026-12-23), v0.3 (2026-08-25), v0.2 (2026-08-25), v0.1 (2026-08-22)
+**Supersedes**: v0.9 (2026-12-25), v0.8 (2026-12-25), v0.7 (2026-12-25), v0.6 (2026-12-24), v0.5 (2026-12-23), v0.4 (2026-12-23), v0.3 (2026-08-25), v0.2 (2026-08-25), v0.1 (2026-08-22)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -33,6 +33,7 @@ listed was ever published.
 | **v0.7** — follow-on from `eatp/08-algorithm-identifier.md` v1.5 §3.5. N6-VB-09 (new) says how `bundle_signature` and `signer_public_key` are written and what `lineage_chain_hash` covers, and a vector tests both. No field is added, and the list of N6-VB-06 is unchanged. See § VerificationBundle → Migration from v0.6. | 2026-12-25 |
 | **v0.8** — the mapping to W3C Verifiable Credentials is complete. N6-VC-01 to N6-VC-07 (new) list the members of each credential, carry the EATP records unchanged with their signatures, name the agent the credential is about, and replace the proof type with a W3C Data Integrity proof (`eddsa-jcs-2022`). N6-DID-01 (new) says how an identifier is written in a `did:eatp`. Vectors and the context document are printed. The VerificationBundle and the other formats do not change. **This is a breaking change** for credentials only: see § W3C Verifiable Credentials → What an existing deployment has to do. | 2026-12-25 |
 | **v0.9** — follow-on from `eatp/02-trust-lineage-chain.md` v0.8 LR-7, *Who may attest*. A receiver refuses a credential whose attestation was issued by the agent itself or by a party below it (N6-VC-07 check 2, N06-CRED-24). The members of a credential, the context document and its hash, every value printed before, the VerificationBundle and the other formats do not change. **A credential of that one kind passed under v0.8 and is now refused**: see § W3C Verifiable Credentials → What an existing deployment has to do. | 2026-12-25 |
+| **v0.10** — the inner form of `chain` in a VerificationBundle is fixed. It is the object that a trust chain credential carries as `trustChain` (N6-VB-10, new), with vectors N06-BUN-01 to N06-BUN-09. The credentials and the other formats do not change. **This is a breaking change** for bundles only: see § VerificationBundle → Migration from v0.7. | 2026-12-25 |
 
 ### 0.2 Pin register
 
@@ -40,7 +41,7 @@ Cross-spec citations in this document whose pinned version diverges from the cit
 
 | Cited spec | Pinned | Reviewed against | Verdict | Date |
 | --- | --- | --- | --- | --- |
-| `eatp/02-trust-lineage-chain.md` | `@v0.3` | v0.8 | **held**, at one site: N6-VB-08, "a legacy-form Audit Anchor carries no principal field". That is a statement about Element 5 as it stood at v0.3. From v0.4 the anchor carries `principal_ref` (B-1), and v0.5 to v0.8 leave B-1 unchanged, so a re-pin would make the sentence false. Every other citation of `eatp/02` here is at v0.8 | 2026-12-25 |
+| `eatp/02-trust-lineage-chain.md` | `@v0.3` | v0.9 | **held**, at one site: N6-VB-08, "a legacy-form Audit Anchor carries no principal field". That is a statement about Element 5 as it stood at v0.3. From v0.4 the anchor carries `principal_ref` (B-1), and v0.5 to v0.9 leave B-1 unchanged, so a re-pin would make the sentence false. Every other citation of `eatp/02` here is at v0.9 | 2026-12-25 |
 
 _`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.2` → `@v1.3` on 2026-12-23. **Reviewed against** v1.3, which adds the kept `DispatchReceipt` and the signed-tier check (§3.2), `prior_anchor_hash` on a purge (§4.3), profiles (§4.4), the Merkle construction (§5.2) and clauses 7 to 9 of N9-X-03. **Basis:** N9-X-03 is **affected in substance**, and N6-VB-01, N6-VB-03 and N6-VB-06 are the re-validation: `dispatch_receipts` carries clause 9, and the markers and the walk carry clause 8. N9-D-01, N9-G-02, N9-G-03, §3.4, the tier names of §4.1 and the genesis rule of §5.1 are unchanged. §7.1 still defines no filtered export (N9-X-01 to N9-X-03 only)._
 
@@ -90,6 +91,8 @@ _`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. *
 
 _`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites Level 3 by its heading, which is unchanged._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.8` → `@v0.9` on 2026-12-25. **Reviewed against** v0.9, which lists the profile of `caller_refusals` and the new versions of `eatp/06`, `pact/04` and `interoperability/02` in the table after B-0 and under *Profiles*. **Basis:** LR-1 to LR-7, B-7(j), which N6-VB-10 cites, the markers of B-0b, the canonical form of a reasoning trace (Section 6) and the two sentences N6-VB-07 quotes are unchanged. A bundle that holds a `caller_refusals` anchor carries it like any other anchor of its tier._
+
 ---
 
 ## Overview
@@ -98,7 +101,7 @@ EATP trust chains can be exported to and imported from industry-standard credent
 
 The code examples use the Python reference implementation, installed with `pip install "kailash[trust]"`. Its modules for the credential and token formats live under `kailash.trust.interop` and use Ed25519 primitives from `kailash.trust.signing.crypto` (PyNaCl).
 
-**Reasoning trace hashing**: When reasoning traces are present, the `reasoning_trace_hash` is computed over the JCS (JSON Canonicalization Scheme, RFC 8785) canonical serialization as specified in [02-trust-lineage-chain.md@v0.8, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces). Interoperability implementations must use the same canonical form when recomputing hashes for verification.
+**Reasoning trace hashing**: When reasoning traces are present, the `reasoning_trace_hash` is computed over the JCS (JSON Canonicalization Scheme, RFC 8785) canonical serialization as specified in [02-trust-lineage-chain.md@v0.9, Section 6](./02-trust-lineage-chain.md#section-6-reasoning-traces). Interoperability implementations must use the same canonical form when recomputing hashes for verification.
 
 ## Format Matrix
 
@@ -176,7 +179,7 @@ A Verifiable Credential is the W3C form for a signed statement that a third part
 
 The credential carries the EATP records themselves, unchanged and with their own signatures. It does not restate their members under other names. So there is no second copy that could disagree with the record, and a receiver checks each record as `eatp/02` states. Around the records stand a few members that W3C software reads. A receiver checks that they agree with the records.
 
-In this section `eatp/02` is `eatp/02-trust-lineage-chain.md@v0.8`, `eatp/08` is `eatp/08-algorithm-identifier.md@v1.5` and `eatp/13` is `eatp/13-origin-authentication.md@v1.2`.
+In this section `eatp/02` is `eatp/02-trust-lineage-chain.md@v0.9`, `eatp/08` is `eatp/08-algorithm-identifier.md@v1.5` and `eatp/13` is `eatp/13-origin-authentication.md@v1.2`.
 
 ### How EATP Maps to W3C VC
 
@@ -755,11 +758,11 @@ VerificationBundles are complementary to the individual credential formats above
 
 | Field                   | Type                  | Description                                                                                                                                                                                                              |
 | ----------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bundle_format`         | string                | Format discriminator. MUST be `"eatp-verification-bundle/0.7"` for a bundle built to v0.7, v0.8 or v0.9 of this document, which define the same bundle.                                                                                                      |
+| `bundle_format`         | string                | Format discriminator. MUST be `"eatp-verification-bundle/0.10"` for a bundle built to v0.10 of this document. `"eatp-verification-bundle/0.7"` names the bundle of v0.7, v0.8 and v0.9, which define the same one.                                                                                                      |
 | `bundle_id`             | string (UUID)         | Unique identifier for this bundle                                                                                                                                                                                        |
 | `created_at`            | datetime (ISO 8601)   | When the bundle was created                                                                                                                                                                                              |
 | `eatp_version`          | string                | EATP protocol version (e.g., `"2.2"`)                                                                                                                                                                                    |
-| `chain`                 | TrustLineageChain     | The complete trust chain (Genesis Record through Capability Attestation)                                                                                                                                                 |
+| `chain`                 | TrustLineageChain     | The trust chain, from the Genesis Record to the Capability Attestations, in the form of N6-VB-10                                                                                                                                                 |
 | `audit_model`           | string                | `"tiered"` or `"single-chain"`. See N6-VB-02.                                                                                                                                                                            |
 | `tiers`                 | TierEvidence[]        | Audit evidence, partitioned by dispatcher tier — one entry per tier represented in the bundle's period. See N6-VB-03.                                                                                                     |
 | `global_anchors`        | GlobalAnchor[]        | The signed global anchors `G_k` that N9-X-03 clause 3 requires for the bundle's period, in `index` ascending order. Also each `G_k` that covers a receipt in `adoption_walk` or commits an anchor in it, and the changeover anchor of each replaced dispatcher key, with those that lead back from it where N9-G-05 and clause 3 require them. REQUIRED when `audit_model` is `"tiered"`.                                                                                     |
@@ -768,7 +771,7 @@ VerificationBundles are complementary to the individual credential formats above
 | `dispatcher_public_key` | string (base64)       | The dispatcher's public verification key when the bundle was made, for `G_k` signature verification. Keys it replaced are in `verification_keys`. Distinct from `signer_public_key` per `eatp/09-tiered-audit-dispatcher.md@v1.7` N9-G-02. REQUIRED when `audit_model` is `"tiered"`.        |
 | `verification_keys` | VerificationKey[] | The keys of N9-X-03 clause 5, in the form it gives, sorted by their JCS bytes: every key of the dispatcher, of each signer of an anchor or receipt in the bundle, and of each marker's signer. A key here does not show whose it is; the receiver checks it as clause 5 states. Empty only where nothing in the bundle needs one. |
 | `legacy_form_anchors_present` | boolean         | Whether any anchor in this bundle — in a `tiers` entry, or a `preceding_anchor_hash`'s referent — is an implicit-v1 (D2a) or pre-registry explicit-form (D2d) record. Declared, never inferred. See N6-VB-08.            |
-| `witnessed_adoption_markers` | WitnessedMarker[] | The signed `{principal, first_seen, marker_sig}` adoption markers of `eatp/08-algorithm-identifier.md@v1.5` §4.3.1, every one held for each principal-chain represented among the legacy-form anchors. Also every marker of `eatp/02-trust-lineage-chain.md@v0.8` B-0b for every emitter whose anchors in this bundle carry `record_format`, and for every emitter that has adopted and has an earlier anchor in it. REQUIRED. Empty only where the bundle needs neither kind. See N6-VB-08. |
+| `witnessed_adoption_markers` | WitnessedMarker[] | The signed `{principal, first_seen, marker_sig}` adoption markers of `eatp/08-algorithm-identifier.md@v1.5` §4.3.1, every one held for each principal-chain represented among the legacy-form anchors. Also every marker of `eatp/02-trust-lineage-chain.md@v0.9` B-0b for every emitter whose anchors in this bundle carry `record_format`, and for every emitter that has adopted and has an earlier anchor in it. REQUIRED. Empty only where the bundle needs neither kind. See N6-VB-08. |
 | `adoption_walk` | AuditAnchor[] | Every anchor, rotation receipt, purge receipt and termination receipt that the walk of `eatp/02` B-0b crosses, and every other receipt or anchor of `delegation` that N9-X-03 clause 3 requires for a `tiers` entry (a purge, compaction or termination receipt, or a `dispatcher_key_rotated` anchor), and every record that clause 6 requires, where no `tiers` entry holds it, sorted by hash. Empty, never absent, where there is none. |
 | `dispatch_receipts` | DispatchReceipt[] | The signed `DispatchReceipt` (`eatp/09-tiered-audit-dispatcher.md@v1.7` §3.2 and N9-X-03 clause 9) of every Audit Anchor in `tiers`, `global_anchors` or `adoption_walk` that carries `record_format` and is in substrate framing, sorted by the anchor's hash. Empty, never absent, where there is none. |
 | `verification`          | VerificationMetadata  | Verification state at bundle creation time                                                                                                                                                                               |
@@ -815,7 +818,7 @@ The `verification` field MUST contain:
 >
 > `bundle_signature` is excluded **by construction** — it is not in the list. A field absent from the bundle is omitted from the pre-image rather than serialized as `null`. `metadata` is likewise excluded, which is why it MUST NOT carry anything a verifier consults (§ Relationship to Other Formats). This follows the precedent of `eatp/12-trust-vault-key-binding.md@v1.3` N12-AU-03, where an explicit named field list — not "the record minus the signature" — is what makes the exclusion sound.
 
-> **N6-VB-07 (schema open)**: The `EATPVerificationBundle` schema MUST set `"additionalProperties": true`, consistent with the suite-wide convention stated at `eatp/02-trust-lineage-chain.md@v0.8` § Section 6: Reasoning Traces → Backward Compatibility (*"Old SDKs encountering new fields: schemas use `additionalProperties: true`, so unknown fields are accepted without validation errors"*) and restated in its § Design Implications (*"Schema extensibility (`additionalProperties: true`) ensures forward compatibility for future protocol extensions"*). Before v0.2 this document carried the suite's only `"additionalProperties": false`, which made the tier fields of N6-VB-01 not merely absent but prohibited. A field that a verifier is expected to consult MUST be a named member of the schema AND MUST appear in the N6-VB-06 signed field list; it MUST NOT be smuggled through `additionalProperties` or through `metadata`, because neither is covered by `bundle_signature`. This openness is that of the bundle and its entries. It does not reach the signed members of an Audit Anchor that carries `record_format`, where an unlisted member MUST be rejected (`eatp/02-trust-lineage-chain.md@v0.8` B-7(c) and (f)), nor those of a record in `chain` that carries the marker of `eatp/02` v0.8 LR-1.
+> **N6-VB-07 (schema open)**: The `EATPVerificationBundle` schema MUST set `"additionalProperties": true`, consistent with the suite-wide convention stated at `eatp/02-trust-lineage-chain.md@v0.9` § Section 6: Reasoning Traces → Backward Compatibility (*"Old SDKs encountering new fields: schemas use `additionalProperties: true`, so unknown fields are accepted without validation errors"*) and restated in its § Design Implications (*"Schema extensibility (`additionalProperties: true`) ensures forward compatibility for future protocol extensions"*). Before v0.2 this document carried the suite's only `"additionalProperties": false`, which made the tier fields of N6-VB-01 not merely absent but prohibited. A field that a verifier is expected to consult MUST be a named member of the schema AND MUST appear in the N6-VB-06 signed field list; it MUST NOT be smuggled through `additionalProperties` or through `metadata`, because neither is covered by `bundle_signature`. This openness is that of the bundle and its entries. It does not reach the signed members of an Audit Anchor that carries `record_format`, where an unlisted member MUST be rejected (`eatp/02-trust-lineage-chain.md@v0.9` B-7(c) and (f)), nor those of a record in `chain` that carries the marker of `eatp/02` v0.9 LR-1.
 
 > **N6-VB-08 (legacy-form anchors carry their witnessed adoption markers)**: `legacy_form_anchors_present` MUST be declared on every bundle. It is `true` when any anchor the bundle relies on — an anchor inside any `tiers` entry, or the out-of-range predecessor a `preceding_anchor_hash` refers to — is an implicit-v1 record (`eatp/08-algorithm-identifier.md@v1.5` D2a, no `alg_id` field) or a pre-registry explicit form (D2d).
 >
@@ -825,19 +828,51 @@ The `verification` field MUST contain:
 >
 > **Where a legacy-form anchor's principal-chain cannot be determined from the bundle's own contents, the bundle MUST NOT be emitted as EATP Conformant or EATP Complete evidence.** A legacy-form Audit Anchor carries no principal field (`eatp/02-trust-lineage-chain.md@v0.3` § Element 5: Audit Anchor), so attribution runs through `lineage_hash` against the bundle's `chain`. That is determinate for a bundle covering a single Trust Lineage Chain and is not guaranteed to be determinate otherwise. An implementation MUST fail closed here — refuse to emit — rather than emit a bundle whose clause-6 coverage it cannot establish.
 >
-> The array MUST also contain every marker of `eatp/02-trust-lineage-chain.md@v0.8` B-0b for every emitter whose anchors in the bundle carry `record_format`, and for every emitter that has adopted and has an earlier anchor in it, whatever the value of `legacy_form_anchors_present`. B-0b says which emitter an earlier anchor belongs to, and counts emitters that share a signing key as one. Such a marker carries `record_format` and `adoption_anchors`. It is separate from the marker for D2a or D2d and does not replace it.
+> The array MUST also contain every marker of `eatp/02-trust-lineage-chain.md@v0.9` B-0b for every emitter whose anchors in the bundle carry `record_format`, and for every emitter that has adopted and has an earlier anchor in it, whatever the value of `legacy_form_anchors_present`. B-0b says which emitter an earlier anchor belongs to, and counts emitters that share a signing key as one. Such a marker carries `record_format` and `adoption_anchors`. It is separate from the marker for D2a or D2d and does not replace it.
 
 > **N6-VB-09 (how the signature and the chain hash are written)**: `bundle_signature` follows `eatp/08` v1.5 SIG-1 to SIG-3. The message is `bundle_signing_bytes` itself and not a digest of it. The value is the padded base64 of the 64 raw bytes, 88 characters. `signer_public_key` is the raw key in the same encoding, 44 characters. The key in a bundle does not show whose it is, and a receiver MUST check it against a source it already trusts.
 >
 > `lineage_chain_hash` is `sha256:` and the 64 lowercase hexadecimal digits of the SHA-256 of the JCS form of the value of `chain`, exactly as this bundle carries it, with the signatures and every other unsigned member of its records. It is not the `lineage_hash` of an Audit Anchor (`eatp/02` B-7(j)), which covers hashes of records and no signature. A receiver MUST compute it again, and MUST reject the bundle with `lineage-chain-hash-mismatch` where it differs.
 
-*Vector.* The bundle below is signed with the test key "verifier" of `eatp/02` § *Signature and lineage vectors*. It tests N6-VB-06 and N6-VB-09 only. `tiers` is empty, which N6-VB-03 does not allow, so it is not evidence of anything. The form of `chain` is an example, with the marked Genesis Record and the first marked delegation of `eatp/02`. The text is `bundle_signing_bytes`: 1772 bytes, SHA-256 `c6dd3b9934f6f971d30a56652ada7d539ccca9dc9010a5f1280eee33ab52a976`. The JCS form of `chain` is 1078 bytes. The signature is `5APR8AmEaqSHRdESHArU7+LLTin9LqzgaOeKGSPlXTlxHXuD7Glc+c55waLtWvkCflpE68Zt1s6jj+XPAhmfDA==`.
+> **N6-VB-10 (the form of `chain`)**: `chain` is an object with exactly the four members that N6-VC-01 gives for `trustChain`: `genesis`, `delegations`, `constraint_envelope` and `capability_attestations`. Each is always present, and has the type, the order and the meaning given there. It holds the records themselves, unchanged and with their signatures, and not their hashes. The lineage object of `eatp/02` B-7(j) holds only hashes, so no signature could be checked from it. A receiver MUST reject any other member, a missing one, or a value of another type, with `chain-form-invalid`.
+>
+> A bundle differs from a credential in three points:
+>
+> - *Records without the marker of `eatp/02` LR-1 are allowed*, because a bundle also proves what was done under old records. Such a record does not name the key of its delegate, and an envelope or an attestation may name neither its issuer nor the record it rests on. The receiver makes the checks that B-7(j) of `eatp/02` makes for an unmarked record. It takes a key that it needs from a source it already trusts, or reports `lineage-unchecked`.
+> - *A reasoning trace* follows § Confidentiality. Where it is left out, `reasoning_trace_hash` stays.
+> - *A record that has ended or was revoked* is still carried. A bundle shows what an action rested on, and not that it is still allowed.
+>
+> Apart from these points the receiver makes check 2 of N6-VC-07 on `chain`, with the codes given there. The signature of the bundle does not replace that check.
+>
+> *What `chain` does not hold.* It holds one path, and at most one envelope. An anchor of another principal, or one made under an earlier envelope, rests on records that the bundle does not carry. A receiver builds the hash with the `bound` of the anchor. It may also build it without the envelope, or without some of the attestations. Where one matches, the lineage is proven for those records, if they pass the checks of B-7(j). Where none matches, a receiver reports `lineage-unchecked`, unless it knows from another source which records applied. The optional `delegations` and `constraint_snapshot` do not replace a member of `chain`, and a receiver MUST NOT build the path from them.
+
+*Vector.* The bundle below is signed with the test key "verifier" of `eatp/02` § *Signature and lineage vectors*. It tests N6-VB-06 and N6-VB-09 only. `tiers` is empty, which N6-VB-03 does not allow, so it is not evidence of anything. It is a v0.7 bundle, and its `chain` happens to have the form of N6-VB-10, with the marked Genesis Record and the first marked delegation of `eatp/02`. The text is `bundle_signing_bytes`: 1772 bytes, SHA-256 `c6dd3b9934f6f971d30a56652ada7d539ccca9dc9010a5f1280eee33ab52a976`. The JCS form of `chain` is 1078 bytes. The signature is `5APR8AmEaqSHRdESHArU7+LLTin9LqzgaOeKGSPlXTlxHXuD7Glc+c55waLtWvkCflpE68Zt1s6jj+XPAhmfDA==`.
 
 ```json
 {"adoption_walk":[],"audit_model":"single-chain","bundle_format":"eatp-verification-bundle/0.7","bundle_id":"8d1f7c60-52a4-4f0e-8a57-6b0a4f1e2c33","chain":{"capability_attestations":[],"constraint_envelope":null,"delegations":[{"alg_id":"eatp-v1","chain_ref":"sha256:9e900221121bc979252ba6d232b410f4df61516ab04da63ff4be42040ff3f9bc","constraints":{"financial":{"currency":"SGD","max_transaction_amount":50000}},"created":"2027-01-02T00:00:00Z","delegate":"role:board-01","delegate_key":{"alg_id":"eatp-v1","public_key":"wP1NZkjubUhby2cL9VrwLITW4WY3nKIe9NAL9sxUEp8="},"delegation_depth":0,"delegator":"authority:example-00","dimension_scope":null,"reasoning_trace_hash":null,"record_format":"eatp-lineage-1","scope":["payments"],"signature":"9zCAoyj51xJ++ue3fyz0g5ZUhzbeIOKh7aDT2hfb923ViRKXUAO3Bb6dP6++6QhOEp917aVS0utZvSm4+HYwAw==","type":"delegation_record"}],"genesis":{"alg_id":"eatp-v1","authority_id":"authority:example-00","created":"2027-01-01T00:00:00Z","policy_uri":"https://example.org/agent-policy/v1","public_key":"lSHwabTB4Z95BO2OkWfuKVkOVZSrgcNbyhNb1MqB8eY=","record_format":"eatp-lineage-1","signature":"/pqE+nNetvY+44WLgLM/jsXYrBuGilkSpT0gBv0RTyz7FMdN7IUbklxHx0lMR5V8ecO0cUx+t54noOW3s7NYBQ==","type":"genesis_record"}},"compacted_blocks":[],"created_at":"2027-01-20T00:00:00Z","dispatch_receipts":[],"eatp_version":"2.2","global_anchors":[],"legacy_form_anchors_present":false,"signer_public_key":"1ulL+GWf4D7NVGcfHTtW4gplb4vOYT5idb0M+BuEMTQ=","tier_head_proofs":[],"tiers":[],"verification":{"lineage_chain_hash":"sha256:656d396ba4e403aa4abdd795bbe129a8474915897f756e8c6122d3b1058a84cd","result":"valid","trust_score":{},"verification_level":"FULL","verified_at":"2027-01-20T00:00:00Z","warnings":[]},"verification_keys":[],"witnessed_adoption_markers":[]}
 ```
 
 A receiver MUST refuse this bundle where any listed field is changed, where the signature is over a digest or is in another encoding, and where `lineage_chain_hash` is that of a `chain` without the signatures, even if the bundle is signed again. A change in `metadata` does not affect the signature.
+
+*Vectors for `chain`.* This bundle has the format of v0.10. Its `chain` is the `trustChain` of the trust chain credential in § *Credential vectors*, unchanged. The rest is as above, except for `bundle_id`. The text has 3553 bytes and the SHA-256 `137ee193b55e1f7b858ac837cac4734f8b9cbdd34453ef02d0ff5e6ca576715a`. The JCS form of `chain` has 2858 bytes. The signature, by "verifier", is `BgoSQFWH28uNaNNlCahSu4gW6vp3rqfMqU3CFNFBKNcK/NkP9+H9ONlwIwMYgPtkygRldSRWyWyNhcHhv0adAg==`.
+
+```json
+{"adoption_walk":[],"audit_model":"single-chain","bundle_format":"eatp-verification-bundle/0.10","bundle_id":"8d1f7c60-52a4-4f0e-8a57-6b0a4f1e2c34","chain":{"capability_attestations":[{"agent_id":"agent:payments-07","alg_id":"eatp-v1","capabilities":["payments.transfer"],"chain_ref":"sha256:69455adbcf9a1cb50b693efa928ccab0015007da2f3c3bbd4a73bad8a2f2d9be","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000}},"issuer":"role:ops-06","record_format":"eatp-lineage-1","signature":"er9mVMDz7NQlWs2skEtQuTQXE54SiyM2Tq4BqSeMeRSBbtGZSfMXqYvgX6M7WpZQMrjs7/WuzJK1yIvti8hSBA==","type":"capability_attestation","valid_from":"2027-01-04T00:00:00Z","valid_until":"2027-04-01T00:00:00Z"}],"constraint_envelope":null,"delegations":[{"alg_id":"eatp-v1","chain_ref":"sha256:bbfdea7d027ac35445b090e0dc162f4632ff384710502df12dcec77946e91002","constraints":{"financial":{"currency":"SGD","max_transaction_amount":50000}},"created":"2027-01-02T00:00:00Z","delegate":"role:board-06","delegate_key":{"alg_id":"eatp-v1","public_key":"ba5/7XeKL/on7qLXbY1jD8jevThsrknZOFFMrU7fUv8="},"delegation_depth":0,"delegator":"authority:example-06","dimension_scope":null,"reasoning_signature":"qrBpIXitYNUxuONg/As4IVzzmiHCpcsFoDGBXVy2agCawAtOG7MfbLdgumU19S3hFM+F1a24k6PLRjUU+yErAw==","reasoning_trace":{"confidentiality":"public","decision":"Delegate payments to the board role","rationale":"The policy names this role.","timestamp":"2027-01-02T00:00:00Z"},"reasoning_trace_hash":"sha256:41f3d4e9d2c5ca9fc3a669cf8584bdaf0a28ab1f8f80d11602b1b6081da86918","record_format":"eatp-lineage-1","scope":["payments.read","payments.transfer"],"signature":"r8LJqoAuvDszIba9yROJml0ZKSJGu88f+gRKessvgYsJ9acedIzXqD6PMpD1vBwa9pA7681LWQud0aQAefNJDA==","type":"delegation_record"},{"alg_id":"eatp-v1","chain_ref":"sha256:616c9e3a83ea829db004a75b7c110d69014104b099c68080bca85fa00fe3d510","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000},"temporal":{"valid_until":"2027-07-01T00:00:00Z"}},"created":"2027-01-03T00:00:00Z","delegate":"role:ops-06","delegate_key":{"alg_id":"eatp-v1","public_key":"rF52y1blJEk4V1jbnvRmvv1LUCkfcBtCKa7vtxPW6nc="},"delegation_depth":1,"delegator":"role:board-06","dimension_scope":["financial","temporal"],"reasoning_signature":"+EeIWjPzCFS4bP6tNdyqHwMjU9KwTC/BTnpUbvwxXdmamKkIgCb0jRry1FXrKxZQEtQ4S2xL7uC6JEl49kY+BQ==","reasoning_trace_hash":"sha256:a7291e5c624cb24790154f39e24307fd61f0a89da03829579cd1715b17d655e2","record_format":"eatp-lineage-1","scope":["payments.transfer"],"signature":"zK3H7U6qub+DGq7IjUuLu2jaPgb6mv3xglAotCmbKMXuzKv9NmsPq8skgn6amJiva7utxNnwBnkwf47ldZwUCQ==","type":"delegation_record"}],"genesis":{"alg_id":"eatp-v1","authority_id":"authority:example-06","created":"2027-01-01T00:00:00Z","policy_uri":"https://example.org/agent-policy/v1","public_key":"RCmgIisWsqSP3uslAYUX/Fb8jrOG7Ytst9E5WVPgpMw=","record_format":"eatp-lineage-1","signature":"mkXtiCPEvPA+I84CYZv1pRWvn9KvDxYuj+3myacM88QjtBOHjaUxylj1IzfPvdeKeGpDWv2UlsFCwokma1HqBA==","type":"genesis_record"}},"compacted_blocks":[],"created_at":"2027-01-20T00:00:00Z","dispatch_receipts":[],"eatp_version":"2.2","global_anchors":[],"legacy_form_anchors_present":false,"signer_public_key":"1ulL+GWf4D7NVGcfHTtW4gplb4vOYT5idb0M+BuEMTQ=","tier_head_proofs":[],"tiers":[],"verification":{"lineage_chain_hash":"sha256:5a09e3d315cfc355facf1524dd2d815e324e1f2b85ea15be75ff679d0f511bce","result":"valid","trust_score":{},"verification_level":"FULL","verified_at":"2027-01-20T00:00:00Z","warnings":[]},"verification_keys":[],"witnessed_adoption_markers":[]}
+```
+
+The receiver trusts the Genesis Record and the key "verifier". In each case below, `lineage_chain_hash` is computed again and the bundle is signed again, so both are right. A case passes with any code that applies.
+
+| Vector | Change | Expected |
+| --- | --- | --- |
+| **N06-BUN-01** | None | Accepted, and the path is proven |
+| **N06-BUN-02** | `constraint_envelope` is left out, or a member `audit_anchors` is added to `chain` | `chain-form-invalid` |
+| **N06-BUN-03** | `chain` is the lineage object of `eatp/02` B-7(j) for the same records | `chain-form-invalid` |
+| **N06-BUN-04** | `capability_attestations` is an object that has the hash of each record as its key | `chain-form-invalid` |
+| **N06-BUN-05** | The two delegations are in the other order, or one is left out | `lineage-mismatch` |
+| **N06-BUN-06** | `max_transaction_amount` of the attestation is 1000000 | `signature-invalid`, for the record |
+| **N06-BUN-07** | The Genesis Record is not one that the receiver trusts | `lineage-unchecked` |
+| **N06-BUN-08** | The records are the five unmarked ones of `eatp/02` § *Signature and lineage vectors*, and the receiver has the key of each issuer from another source | Accepted, with `record-format-unmarked` for each. Without the key of "board": `lineage-unchecked` |
+| **N06-BUN-09** | `reasoning_trace` of the first delegation is left out | Accepted |
 
 A VerificationBundle MAY contain:
 
@@ -847,6 +882,15 @@ A VerificationBundle MAY contain:
 | `delegations`        | DelegationRecord[]| Full delegation chain for traceability                                     |
 | `constraint_snapshot`| ConstraintEnvelope| The active Constraint Envelope at bundle creation time                     |
 | `metadata`           | object            | Arbitrary key-value metadata (e.g., export purpose, recipient identifier)  |
+
+### Migration from v0.7
+
+The fields of a v0.10 bundle are those of v0.7. No version before v0.10 fixed the inner form of `chain`. In this order:
+
+1. Receivers accept v0.10 beside v0.7.
+2. Producers write `chain` as N6-VB-10 states, set `bundle_format` to `"eatp-verification-bundle/0.10"`, compute `lineage_chain_hash` and sign over the N6-VB-06 field list. No record in it is signed again.
+
+A bundle already delivered is not changed or signed again, and stays as valid as it was. A receiver reads its `chain` as the producer published, and MAY read it as N6-VB-10 states where it has exactly that form. Otherwise it reports the chain as unchecked. The producer can deliver the same evidence as a new v0.10 bundle.
 
 ### Migration from v0.6
 
@@ -948,7 +992,7 @@ Three specific breaks:
   "properties": {
     "bundle_format": {
       "type": "string",
-      "const": "eatp-verification-bundle/0.7"
+      "const": "eatp-verification-bundle/0.10"
     },
     "bundle_id": {
       "type": "string",
@@ -963,7 +1007,15 @@ Three specific breaks:
     },
     "chain": {
       "type": "object",
-      "description": "Serialized TrustLineageChain"
+      "description": "The records of the trust chain (N6-VB-10)",
+      "required": ["genesis", "delegations", "constraint_envelope", "capability_attestations"],
+      "properties": {
+        "genesis": { "type": "object" },
+        "delegations": { "type": "array", "items": { "type": "object" } },
+        "constraint_envelope": { "type": ["object", "null"] },
+        "capability_attestations": { "type": "array", "items": { "type": "object" } }
+      },
+      "additionalProperties": false
     },
     "audit_model": {
       "type": "string",

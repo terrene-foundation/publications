@@ -1,14 +1,38 @@
 # PACT-04: McpGovernanceEnforcer — Runtime Enforcement Middleware for PACT-Constrained MCP Tool Invocation
 
-**Status**: Published; v1.10 amendment (supersedes v1.9)
-**Version**: 1.10
+**Status**: Published; v1.11 amendment (supersedes v1.10)
+**Version**: 1.11
 **Date**: 2026-12-25
-**Supersedes**: v1.9 (2026-12-24), v1.8 (2026-12-24), v1.7.1 (2026-12-23), v1.7 (2026-12-23), v1.6 (2026-12-23), v1.5 (2026-12-23), v1.4 (2026-12-23), v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0.2 (2026-06-15), v1.0.1, v1.0 (2026-04-26)
+**Supersedes**: v1.10 (2026-12-25), v1.9 (2026-12-24), v1.8 (2026-12-24), v1.7.1 (2026-12-23), v1.7 (2026-12-23), v1.6 (2026-12-23), v1.5 (2026-12-23), v1.4 (2026-12-23), v1.3 (2026-12-23), v1.2 (2026-08-25), v1.1 (2026-08-25), v1.0.2 (2026-06-15), v1.0.1, v1.0 (2026-04-26)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
 ---
 
+
+## v1.11 amendment
+
+A MINOR amendment, released with `interoperability/02-mcp-transports.md` v1.6 and `interoperability/shared-hook-contract.md` v1.2. They take MCP at revision 2026-07-28.
+
+| Change | Gap in v1.10 | Resolution |
+| ------ | ----------- | ---------- |
+| **L1** (an error code) | A `Blocked` call returned `-32000`. MCP forbids new codes in that range and gives `-32000` no meaning, so a caller could not tell a block from another error. | The code is `-31011` (§3.3, V1, V7). |
+| **L2** (the client's answers) | A tool can ask the client for input during a call. The answers were not evaluated and not covered by `transport_uniform_id`. | They are part of the action (**N4-3**, §3.4). An action without them keeps its value. New vector V26. |
+| **L3** (a question as a result) | **N4-11** had no value for a result that only asks for input. | `result_status` may be `input_required`, with a fixture (§6.3.5). |
+| **L4** (messages over stdio) | §4.2 approved every `stream-frame` over stdio without the engine, although MCP sends the same messages there. | They are evaluated as over HTTP. New vector V27. |
+| **L5** (tool annotations) | Nothing said that a tool's own annotations must not decide how it is classified. | §3.4 says so. |
+| **L6** (names in the payloads) | §3.1 described some inputs without a name. A transport could not see from a `Decision` that it was given in Shadow mode. | §3.1 uses the names of the hook contract. `Decision` has `mode`. |
+| **L7** (a tool that reports its own failure) | MCP carries such a failure in a result with `isError`, not in an error. **N4-11** did not say how it is recorded. | It is a `tool_error`. |
+| **L8** (a result given later) | A result kept for a held call or a task was given whatever the posture had become. | **N4-14** has it checked each time. New vector V28. |
+| **L9** (an approval that comes too late) | An approval was recorded before anyone knew whether the call could still run, and a hold has only one resolution. | **N4-10** has the transport asked first. New vector V29. |
+
+**What an existing deployment must do.** Return `-31011` where it returned `-32000`. Evaluate the client's answers, and messages over stdio. Take the classification of a tool from the deployment. A verifier accepts `input_required` as a value of `result_status` before a middleware writes it. No anchor already issued changes, and no fixture changes.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specs requiring re-validation:
+`eatp/00-suite-conformance.md` (N-suite-4), `eatp/02-trust-lineage-chain.md`, `eatp/03-operations.md`, `eatp/09-tiered-audit-dispatcher.md`,
+`interoperability/02-mcp-transports.md`, `pact/01-accountability-grammar.md`, `pact/02-operating-envelope.md`,
+`pact/03-knowledge-clearance.md`, `pact/05-envelope-schema.md`, `pact/06-governance-telemetry.md` and
+`pact/07-limits-schedule-binding.md`. **D7** is unchanged.
 
 ## v1.10 amendment
 
@@ -302,11 +326,11 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **
 
 Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11` and the suite-level conformance taxonomy defined in `eatp/00-suite-conformance.md@v1.2` §5: **Compatible-Legacy**, **Conformant**, **Complete**. A sub-conformance level **FailAudited Operator Override** is defined in §6 of this spec.
 
-This spec is one half of a paired-spec drafting (per *Paired specifications* in `interoperability/shared-hook-contract.md@v1.1`). Its companion is `interoperability/02-mcp-transports.md@v1.5`. The two specs share the hook contract published at `interoperability/shared-hook-contract.md@v1.1`. Both specs cite that contract by version; neither duplicates its hook table.
+This spec is one half of a paired-spec drafting (per *Paired specifications* in `interoperability/shared-hook-contract.md@v1.2`). Its companion is `interoperability/02-mcp-transports.md@v1.6`. The two specs share the hook contract published at `interoperability/shared-hook-contract.md@v1.2`. Both specs cite that contract by version; neither duplicates its hook table.
 
-This spec inherits the suite-level cross-cutting decisions D1, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier on every signed audit anchor), D2a/b/c/d from the same spec (implicit-v1 **and pre-registry explicit-form** backward compatibility for verdict audit anchors and their chained parents), D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchor), and D5 from `eatp/11-posture-store.md@v1.5` (effective-posture function across constraint dimensions). It inherits D8 (`force_install` ⊆ ancestor envelope chain) from `pact/05-envelope-schema.md@v1.7` and enforces it at invocation time. It co-owns D7 (fail-closed under unavailability; FailAudited sub-conformance) with `interoperability/02-mcp-transports.md@v1.5`. Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
+This spec inherits the suite-level cross-cutting decisions D1, D3 from `eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier on every signed audit anchor), D2a/b/c/d from the same spec (implicit-v1 **and pre-registry explicit-form** backward compatibility for verdict audit anchors and their chained parents), D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7` (witness binding for global anchor), and D5 from `eatp/11-posture-store.md@v1.5` (effective-posture function across constraint dimensions). It inherits D8 (`force_install` ⊆ ancestor envelope chain) from `pact/05-envelope-schema.md@v1.7` and enforces it at invocation time. It co-owns D7 (fail-closed under unavailability; FailAudited sub-conformance) with `interoperability/02-mcp-transports.md@v1.6`. Citations are version-pinned per `eatp/00-suite-conformance.md@v1.2` §3.
 
-It inherits the signed layout of an Audit Anchor, and the conventions its profiles use, from `eatp/02-trust-lineage-chain.md@v0.8` Element 5 (B-0 to B-7 and *Profile conventions*). It owns **B-8**, the profile of a resolved hold (§3.6).
+It inherits the signed layout of an Audit Anchor, and the conventions its profiles use, from `eatp/02-trust-lineage-chain.md@v0.9` Element 5 (B-0 to B-7 and *Profile conventions*). It owns **B-8**, the profile of a resolved hold (§3.6).
 
 ## 0.1 Errata summary (v1.0.1)
 
@@ -417,6 +441,12 @@ _`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Revie
 
 _`interoperability/02-mcp-transports.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which fixes the form of the caller's proof, has every request carry the attestation and a proof of its own, and says which attestations and agents a server accepts (N7, V7, V8). **Basis:** the paired specification. N1 to N6, V1 and the hook contract, which both cite at v1.1, are unchanged. N7 is changed. It binds the server before a call reaches the middleware, so a refusal under it is no verdict. The `agent_id` that arrives is still that of the attestation, and N4-2 still refuses one that is unresolved. A call that was approved before its stream ended is recorded under N4-11 as before._
 
+_`interoperability/02-mcp-transports.md` re-pinned `@v1.5` → `@v1.6` and `interoperability/shared-hook-contract.md` `@v1.1` → `@v1.2` on 2026-12-25. **Reviewed against** those versions, which are amended together with this one. **Basis:** the paired specification and the shared contract, both **affected in substance**. §3.3, §3.4, N4-3, N4-9, N4-11 and §4.2 here are the re-validation. V1 of the paired specification is unchanged, and both cite the hook contract at v1.2, as N4-15 requires._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.8` → `@v0.9` on 2026-12-25. **Reviewed against** v0.9, which lists the profile of `caller_refusals` and the new versions of `eatp/06`, `pact/04` and `interoperability/02` in the table after B-0 and under *Profiles*. **Basis:** the layout of B-7 and the profile conventions that §6.3 and B-8 use are unchanged. The table after B-0 names this version and the value `input_required`._
+
+_`pact/03-knowledge-clearance.md` re-pinned `@v1.0` → `@v1.1` on 2026-12-25. **Reviewed against** v1.1, which lets the approval of a held access count again when a kept result is given later (§6.5, KC-V21). **Basis:** N4-14 is **affected in substance**. It leaves to *A held access* there how far an approval counts for a kept result, and v1.1 says so: the approval counts each time, and every other step is run again. The nine steps and the access record that the `KnowledgeFilter` applies are unchanged._
+
 ## 1. Scope
 
 PACT Core Thesis §5.2 specifies the three-layer envelope architecture: a standing `RoleEnvelope`, an ephemeral `TaskEnvelope`, and a computed `EffectiveEnvelope` that is the intersection of all ancestor envelopes. PACT Core Thesis §5.3 establishes monotonic tightening: a child envelope cannot widen its parent. PACT Core Thesis §5.4 specifies gradient composition: gradient does not compose across levels; the immediate supervisor's gradient determines the verification zone (Auto-approved, Flagged, Held, Blocked) for an action evaluated against the EffectiveEnvelope boundary. PACT Core Thesis §5.7 maps every gradient verification to an `Audit Anchor` capturing the EffectiveEnvelope at verification time, in every zone (including Auto-approved). EATP `04-integration.md` enumerates four MCP+EATP integration points (tool call → verify EATP authorization, resource access → capability attestation, server registration → carry attestation, every operation → audit anchor) at sequence-diagram level.
@@ -427,25 +457,25 @@ This specification fills those gaps. It defines:
 
 1. The `McpGovernanceEnforcer` middleware as a typed component with a four-phase per-tool-call lifecycle (pre-tool-call hook → envelope lookup → `PactGovernanceEngine.evaluate` → outcome → post-tool-call hook).
 2. The single-pass evaluation property that closes the TOCTOU window within a tool call (PACT Core Thesis §12.9.5).
-3. The composition surface with MCP transports, by reference to the shared hook contract `interoperability/shared-hook-contract.md@v1.1`.
+3. The composition surface with MCP transports, by reference to the shared hook contract `interoperability/shared-hook-contract.md@v1.2`.
 4. A normative performance contract: warm-cache O(1) envelope-membership checks; O(k) semantic checks where k is the number of dimensions the tool call touches; cold-cache O(d) where d is the role-hierarchy depth at envelope-resolution time.
 5. A normative cache eviction policy: 60-second TTL OR an invalidation event (§5.3, N4-19 item 2), whichever comes first.
 6. The fail-closed behavior under engine unavailability, with FailAudited Operator Override as a sub-conformance level constrained by audit severity, rate-limit, and automatic escalation.
 7. The default-deny semantics for MCP servers that themselves carry no `ENVELOPE.md`, cross-referenced from `pact/05-envelope-schema.md@v1.7` §5.5 and conformance vector V5 of that spec.
-8. Twenty-five conformance vectors (V1–V25), one of which (V10) co-validates the cross-transport parity claim with `interoperability/02-mcp-transports.md@v1.5` V1.
+8. Twenty-nine conformance vectors (V1–V29), one of which (V10) co-validates the cross-transport parity claim with `interoperability/02-mcp-transports.md@v1.6` V1.
 
-This spec is paired with `interoperability/02-mcp-transports.md@v1.5`. Both papers must be read together at the same shared-hook-contract version.
+This spec is paired with `interoperability/02-mcp-transports.md@v1.6`. Both papers must be read together at the same shared-hook-contract version.
 
 ### 1.1 Out of scope
 
 - Cryptographic specification of the algorithms used to sign verdict audit anchors (delegated to `eatp/08-algorithm-identifier.md@v1.5`).
 - Tiered retention semantics for verdict audit anchors (delegated to `eatp/09-tiered-audit-dispatcher.md@v1.7`).
-- The transport framing itself (delegated to `interoperability/02-mcp-transports.md@v1.5`).
+- The transport framing itself (delegated to `interoperability/02-mcp-transports.md@v1.6`).
 - The `ENVELOPE.md` authoring format and permission-to-PACT-dimension mapping table consumed by the engine (delegated to `pact/05-envelope-schema.md@v1.7`).
 - The `PostureStore` write surface and its post-recovery cooling-off (delegated to `eatp/11-posture-store.md@v1.5` and `eatp/10-shamir-recovery.md@v1.4`).
 - The human-judgment surface that resolves Held actions. The middleware exposes a typed handle for a Held action; the resolution UI, ticket system, or chat-ops surface is implementation-defined. The contract requires only that the resolution decision be carried back into the middleware as a typed event.
 - Non-MCP execution paths (in-process tool dispatch, A2A). The middleware is one of several enforcement surfaces. Cross-surface parity is asserted at the engine layer, not at this spec's layer.
-- The `KnowledgeFilter` component. The middleware exposes a hook so a `read`-class tool can route through `KnowledgeFilter` before forwarding; the access decision it applies is `pact/03-knowledge-clearance.md@v1.0` §6.5; its interface is implementation-defined.
+- The `KnowledgeFilter` component. The middleware exposes a hook so a `read`-class tool can route through `KnowledgeFilter` before forwarding; the access decision it applies is `pact/03-knowledge-clearance.md@v1.1` §6.5; its interface is implementation-defined.
 
 ## 2. Motivation
 
@@ -475,20 +505,21 @@ A `McpGovernanceEnforcer` is bound at construction time to:
 
 Per call, the middleware receives:
 
-- `tool_name: string` — MCP tool method,
+- `tool_name: string` — the name of the tool,
 - `tool_arguments: object` — tool inputs,
-- `agent_context: AgentContext` containing `agent_id`, `task_id` (optional), per-dimension posture, role address, and transport metadata,
-- `transport_metadata: TransportMeta` — stdio session id, Streamable HTTP request id, or SSE channel id, transport-tagged.
+- `input_responses: object[]` — only where the client has answered questions during this call: its answers, one object for each round (`interoperability/02-mcp-transports.md@v1.6` N8),
+- `agent_context: AgentContext` containing `agent_id`, `task_id` (optional), `role_address`, `role_stable_id`, `posture_at_call_time`, `skill_id` and `transport_metadata`,
+- `transport_metadata: TransportMeta` — the transport tag and the JSON-RPC `id` of the request, and on an older MCP revision the session, where there is one.
 
 It returns:
 
-- `Decision { zone: AutoApproved | Flagged | Held | Blocked, reason: string, audit_anchor_id: string }`, and, for `Held`, a `pending_action_handle` resolvable through the human-judgment surface.
+- `Decision { zone: AutoApproved | Flagged | Held | Blocked, reason: string, audit_anchor_id: string, mode: Strict | Shadow }`, and, for `Held` in Strict mode, a `pending_action_handle` resolvable through the human-judgment surface.
 
 The four-phase lifecycle below is the normative contract. Implementations MAY add phases (e.g., a metrics-emit phase) but MUST NOT remove or reorder the four phases described here.
 
 ### 3.2 Pre-tool-call hook
 
-The pre-tool-call hook is invoked by the transport on every tool invocation, before any handler dispatch. Per `interoperability/shared-hook-contract.md@v1.1` invariant I1, the transport blocks on the middleware verdict before forwarding; asynchronous fire-and-forget is non-conforming.
+The pre-tool-call hook is invoked by the transport on every tool invocation, before any handler dispatch. Per `interoperability/shared-hook-contract.md@v1.2` invariant I1, the transport blocks on the middleware verdict before forwarding; asynchronous fire-and-forget is non-conforming.
 
 The hook MUST:
 
@@ -496,7 +527,7 @@ The hook MUST:
 
 > **N4-2 (principal-resolution fail-closed)**: Refuse to operate if any of `agent_id`, role address, or per-dimension posture is unresolved. Refusal is `Decision { zone: Blocked, reason: "unresolved_principal", ... }`. This refusal is fail-closed at the principal-resolution layer regardless of the configured `FailureMode` (see §6); FailAudited Operator Override does NOT apply at the principal-resolution layer.
 
-> **N4-3 (single engine call)**: Call `PactGovernanceEngine.evaluate(action, agent, envelope)` exactly once per tool call. The action is a structured representation of `(tool_name, tool_arguments)` produced by the `ActionResolver`. The middleware MUST NOT perform its own dimension classification; that mapping is delegated to `pact/05-envelope-schema.md@v1.7` §5 (the permission-to-dimension table). The engine returns a `GradientZone` along with the dimension(s) that bound the verdict; both fields are required for §3.5 audit-anchor capture.
+> **N4-3 (single engine call)**: Call `PactGovernanceEngine.evaluate(action, agent, envelope)` exactly once each time `pre-invocation` fires. The action is a structured representation of `(tool_name, tool_arguments)`, and of `input_responses` where the call has them, produced by the `ActionResolver`. The middleware MUST NOT perform its own dimension classification; that mapping is delegated to `pact/05-envelope-schema.md@v1.7` §5 (the permission-to-dimension table). The engine returns a `GradientZone` along with the dimension(s) that bound the verdict; both fields are required for §3.5 audit-anchor capture.
 
 > **N4-4 (knowledge-filter composition)**: If the tool's semantics include knowledge retrieval (the action's dimension set includes `Data Access` and the operation is read-class), additionally invoke `KnowledgeFilter.evaluate(...)` after the engine returns. A KnowledgeFilter rejection MUST coerce the zone to `Blocked` regardless of the engine verdict, with reason `knowledge_filter_rejected`. A KnowledgeFilter accept does NOT widen the engine verdict; the engine remains the binding boundary on every other dimension.
 
@@ -514,8 +545,8 @@ The four zones produce four behaviours, parameterized by `Mode`. The **Tier** co
 | ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Auto-approved | `verify` | Forward to underlying tool. Async audit anchor (priority `Async`; the priority vocabulary is owned by this table — see §11).                                                                  | Same as Strict.                                                                                                                         |
 | Flagged       | `verify` | Forward to underlying tool. Audit anchor with priority `PriorityFlush`. Out-of-band notification to immediate supervisor per PACT Core Thesis §5.4.                                           | Same as Strict.                                                                                                                         |
-| Held          | `verify` | Pause. Persist audit anchor at priority `Sync` BEFORE pause. Suspend tool execution; return a `pending_action_handle` to the caller. Resume per §3.6 on supervisor approval; abort on denial or expiry (§3.8). | Forward to underlying tool. Persist audit anchor `Sync`. Mark anchor `would_have_held=true`.                                            |
-| Blocked       | `safety` | Refuse. Persist audit anchor `Sync`. Return MCP-level error (`-32000 governance_blocked`) to caller. Tool MUST NOT execute.                                                                   | Forward to underlying tool. Persist audit anchor `Sync`. Mark anchor `would_have_blocked=true`. The underlying tool's effects DO occur. |
+| Held          | `verify` | Pause. Persist audit anchor at priority `Sync` BEFORE pause. Suspend tool execution; return a `pending_action_handle` to the caller, as `interoperability/02-mcp-transports.md@v1.6` N8 states. Resume per §3.6 on supervisor approval; abort on denial or expiry (§3.8). | Forward to underlying tool. Persist audit anchor `Sync`. Mark anchor `would_have_held=true`.                                            |
+| Blocked       | `safety` | Refuse. Persist audit anchor `Sync`. Return the error `-31011` with `governance_blocked` to caller (`interoperability/02-mcp-transports.md@v1.6` N8). Tool MUST NOT execute.                                                                   | Forward to underlying tool. Persist audit anchor `Sync`. Mark anchor `would_have_blocked=true`. The underlying tool's effects DO occur. |
 
 The tier names are the reference tiers of `eatp/09-tiered-audit-dispatcher.md@v1.7` §4.1, and the mapping follows that section's class-of-event semantics directly: `verify` carries _"All VERIFY outcomes (auto-approved, flagged, held)"_ and `safety` carries _"Constraint violations, BLOCKED verdicts"_. A tier name outside that reference set is rejected by the dispatcher with `unknown-tier` (`eatp/09` N9-D-02), so this column is not a free choice. Note the retention consequence the upstream classification carries: `verify` is 90-day and compactable while `safety` is 7-year and not compactable, so a Held action's resolution record goes to `delegation` instead (N4-13a), where it is kept for 7 years.
 
@@ -537,8 +568,8 @@ The action record MUST contain:
 
 - `dimensions: Set[Dimension]` — the PACT dimensions the call touches (subset of `{Financial, Operational, Temporal, Data Access, Communication}`),
 - `dimension_values: Map[Dimension, ConstraintValue]` — the value the call requests in each touched dimension (e.g., a numeric amount for `Financial`, a classification level for `Data Access`),
-- `tool_classification: ReadOnly | StateChanging | Destructive` — the engine consumes this to compute the gradient zone,
-- `transport_uniform_id: string or null` — a stable identifier independent of transport, which lets V10 compare anchors across transports. It is the HMAC (RFC 2104), with the hash function of the record's `alg_id` and the deployment's content-hash key, of the JCS bytes of `["transport_uniform_id", skill_id, tool_name, tool_arguments, replaced]`, where `skill_id` is `null` if no skill made the call and `replaced` is defined in N4-39. It is written `hmac-sha256:<key_id>:<hex>` under `eatp-v1`. It MUST NOT include any transport-specific token. It is `null` only where the action cannot be resolved or the key cannot be used (N4-21).
+- `tool_classification: ReadOnly | StateChanging | Destructive` — the engine consumes this to compute the gradient zone. The deployment sets it. It MUST NOT be taken from the annotations that a tool gives about itself, which MCP calls untrusted unless the server is trusted,
+- `transport_uniform_id: string or null` — a stable identifier independent of transport, which lets V10 compare anchors across transports. It is the HMAC (RFC 2104), with the hash function of the record's `alg_id` and the deployment's content-hash key, of the JCS bytes of `["transport_uniform_id", skill_id, tool_name, tool_arguments, replaced]`, where `skill_id` is `null` if no skill made the call and `replaced` is defined in N4-39. Where the call has `input_responses`, the array has two more elements at its end: `input_responses`, and an array of the pointers of the numbers replaced in it, made as `replaced` is. It is written `hmac-sha256:<key_id>:<hex>` under `eatp-v1`. It MUST NOT include any transport-specific token. It is `null` only where the action cannot be resolved or the key cannot be used (N4-21).
 
 The middleware MUST NOT mutate the action record between resolver-emit and engine-call. A resolver that returns a record with `dimensions` empty MUST be treated as a fail-closed condition (`Decision { zone: Blocked, reason: "action_resolution_failed", ... }`).
 
@@ -552,7 +583,7 @@ The middleware MUST NOT mutate the action record between resolver-emit and engin
 
 ### 3.5 Single-pass evaluation property
 
-> **N4-9 (single-pass)**: The middleware MUST NOT re-evaluate the envelope between the pre-tool-call hook and the post-tool-call hook for the same tool call. The `EffectiveEnvelope` captured in the pre-hook is the binding boundary for the entire call, even if the envelope is modified during execution. Modifications take effect on the next tool call.
+> **N4-9 (single-pass)**: The middleware MUST NOT re-evaluate the envelope between the pre-tool-call hook and the post-tool-call hook for the same tool call. The `EffectiveEnvelope` captured in the pre-hook is the binding boundary for the entire call, even if the envelope is modified during execution. Modifications take effect on the next tool call. On an older MCP revision, and in a task, the client's answers arrive while the call is open. They are evaluated under the captured envelope. On revision 2026-07-28 they arrive in a new request, which is a new call.
 
 This rule closes the TOCTOU window PACT Core Thesis §12.9.5 acknowledges but does not resolve. An adversary who modifies an envelope concurrently with a call in flight cannot change the verdict the call was evaluated against. The verdict audit anchor records the boundary at evaluation time; that record is faithful to the actual enforcement.
 
@@ -560,15 +591,15 @@ A consequence of single-pass evaluation is that the `EffectiveEnvelope` captured
 
 A second consequence concerns Held actions. A Held action that resumes after supervisor approval MUST resume against the originally-captured `EffectiveEnvelope`, not a freshly-resolved one. The supervisor approved against THAT envelope; re-resolution at resume time would invite race conditions and contradict the supervisor's actual decision. If the envelope changed during the pause, the change affects only future actions. This extends the single-pass property across the human-judgment pause.
 
-> **N4-10 (held-resume binding)**: When a Held action is resumed after supervisor approval, the middleware MUST evaluate against the `EffectiveEnvelope` captured in the original pre-hook, not against a freshly-resolved envelope. The resume emits a second audit anchor of subtype `held_resolved` carrying the field set defined by **N4-13a** (v1.0.2 erratum — E2), which includes the original envelope hash; PACT Core Thesis §5.7 mapping requires both anchors. If the original envelope's `force_install` ledger entry has expired between hold and resume (per `pact/05-envelope-schema.md@v1.7` §7.5), or an emergency bypass (PACT Core Thesis §9) that widened it has ended, for any reason, including expiry, revocation, a move, or its approver taking the beneficiary role (`pact/02-operating-envelope.md@v1.2` N2-EB-01a, N2-EB-02, N2-EB-02a), the action MUST be re-Held; the supervisor is asked to confirm under the new envelope, not waved through under a stale one. The action MUST likewise be re-Held (v1.6) if, between hold and resume, the evidence behind a posture that the captured envelope depended on, whether the principal's or another's, has ended (`eatp/11-posture-store.md@v1.5` N3-EP-08), or the binding of the skill that proposed it is suspended (`pact/05-envelope-schema.md@v1.7` N7-V-04a). The middleware MUST check both with their owners when the approval arrives, and MUST NOT rely on an event or an audit anchor; where it cannot check, it MUST re-Hold. Evidence renewed under N3-EP-09 before it ended has not ended. An action for which no envelope was captured MUST also be re-Held (B-8). The verdict that re-holds an action has reason code `rehold-confirmation-required`, whatever the cause, with empty `bounds`. The confirmation of any re-Held action MUST be evaluated against the envelope and postures then in force, and MUST be refused with `rehold-outside-envelope` (`pact/02-operating-envelope.md@v1.2` N2-EB-02) where the action falls outside them. A suspended binding grants nothing, so its action is refused, and the reason MUST also name `posture-floor-not-met`, or `posture_store_unavailable` where the installer's posture cannot be resolved. A re-Held action keeps its original `hold_final_deadline` (N4-38). The verdict anchor of the refusal carries `rehold-outside-envelope` as its reason code. Where the binding is suspended, it carries the second reason in `suspension_reason`. N4-23, N4-25, N4-27 and N4-28 MUST NOT be applied to a confirmation. Where it cannot be evaluated, it is refused with the N4-21 code and the hold stays open. A binding suspended because the installer's posture cannot be resolved is refused with `rehold-outside-envelope`, not the N4-21 code. What each of these two verdicts carries is fixed in §6.3.1. Where N4-43 requires a block when the approval or the confirmation arrives, that clause governs in place of this one (v1.8).
+> **N4-10 (held-resume binding)**: When a Held action is resumed after supervisor approval, the middleware MUST evaluate against the `EffectiveEnvelope` captured in the original pre-hook, not against a freshly-resolved envelope. The resume emits a second audit anchor of subtype `held_resolved` carrying the field set defined by **N4-13a** (v1.0.2 erratum — E2), which includes the original envelope hash; PACT Core Thesis §5.7 mapping requires both anchors. If the original envelope's `force_install` ledger entry has expired between hold and resume (per `pact/05-envelope-schema.md@v1.7` §7.5), or an emergency bypass (PACT Core Thesis §9) that widened it has ended, for any reason, including expiry, revocation, a move, or its approver taking the beneficiary role (`pact/02-operating-envelope.md@v1.2` N2-EB-01a, N2-EB-02, N2-EB-02a), the action MUST be re-Held; the supervisor is asked to confirm under the new envelope, not waved through under a stale one. The action MUST likewise be re-Held (v1.6) if, between hold and resume, the evidence behind a posture that the captured envelope depended on, whether the principal's or another's, has ended (`eatp/11-posture-store.md@v1.5` N3-EP-08), or the binding of the skill that proposed it is suspended (`pact/05-envelope-schema.md@v1.7` N7-V-04a). The middleware MUST check both with their owners when the approval arrives, and MUST NOT rely on an event or an audit anchor; where it cannot check, it MUST re-Hold. Evidence renewed under N3-EP-09 before it ended has not ended. An action for which no envelope was captured MUST also be re-Held (B-8). The verdict that re-holds an action has reason code `rehold-confirmation-required`, whatever the cause, with empty `bounds`. The confirmation of any re-Held action MUST be evaluated against the envelope and postures then in force, and MUST be refused with `rehold-outside-envelope` (`pact/02-operating-envelope.md@v1.2` N2-EB-02) where the action falls outside them. A suspended binding grants nothing, so its action is refused, and the reason MUST also name `posture-floor-not-met`, or `posture_store_unavailable` where the installer's posture cannot be resolved. A re-Held action keeps its original `hold_final_deadline` (N4-38). The verdict anchor of the refusal carries `rehold-outside-envelope` as its reason code. Where the binding is suspended, it carries the second reason in `suspension_reason`. N4-23, N4-25, N4-27 and N4-28 MUST NOT be applied to a confirmation. Where it cannot be evaluated, it is refused with the N4-21 code and the hold stays open. A binding suspended because the installer's posture cannot be resolved is refused with `rehold-outside-envelope`, not the N4-21 code. What each of these two verdicts carries is fixed in §6.3.1. Where N4-43 requires a block when the approval or the confirmation arrives, that clause governs in place of this one (v1.8). An approval that no clause here refuses or re-holds, and a confirmation that is not refused, is recorded only after the transport has answered `ready` to `check_hold` (v1.11; *The end of a hold* in `interoperability/shared-hook-contract.md@v1.2`).
 
 ### 3.6 Post-tool-call hook
 
-The post-tool-call hook is invoked by the transport after the underlying tool handler completes (or errors), before the response frame is emitted to the caller, per `interoperability/shared-hook-contract.md@v1.1` `pre-response` hook semantics.
+The post-tool-call hook is invoked by the transport after the underlying tool handler completes (or errors), before the response frame is emitted to the caller, per `interoperability/shared-hook-contract.md@v1.2` `pre-response` hook semantics.
 
 The hook MUST:
 
-> **N4-11 (result chaining)**: Capture the tool result (or error) and append a result record to the previously-emitted audit anchor. The chained record carries `result_status` (`success | tool_error | held_pending`), `result_hash`, and the wall-clock duration. The chain is one-direction: the result record references the verdict anchor by hash; the verdict anchor MUST NOT be modified after emission. The result record is an Audit Anchor. Where the action was held and then approved, it MUST be dispatched to `delegation`; otherwise it goes to the tier of its verdict anchor. `result_hash` is computed and written as `transport_uniform_id` is (§3.4), over the JCS bytes of `["result_hash", result, replaced]`, where `result` is the tool result or the error.
+> **N4-11 (result chaining)**: Capture the tool result (or error) and append a result record to the previously-emitted audit anchor. The chained record carries `result_status` (`success | tool_error | held_pending | input_required`, the last where the result only asks the client for input; a result whose `isError` is `true` is a `tool_error`), `result_hash`, and the wall-clock duration. The chain is one-direction: the result record references the verdict anchor by hash; the verdict anchor MUST NOT be modified after emission. The result record is an Audit Anchor. Where the action was held and then approved, it MUST be dispatched to `delegation`; otherwise it goes to the tier of its verdict anchor. `result_hash` is computed and written as `transport_uniform_id` is (§3.4), over the JCS bytes of `["result_hash", result, replaced]`, where `result` is the tool result or the error.
 
 > **N4-12 (observation emission)**: Emit an `ObservationSink` event with payload `GradientDecision { zone, reason, dimensions_bound, agent_id, posture_at_call_time, would_have_held, would_have_blocked }`. This event is REQUIRED for the posture-promotion telemetry pipeline of `eatp/11-posture-store.md@v1.5`. Absence of this event breaks the trust-posture lifecycle; an organization with the middleware emitting verdicts but not observations MUST be treated as non-conformant on this requirement.
 
@@ -675,7 +706,7 @@ The tier of `pact_held_resolved` is `delegation`. Its severity is `MEDIUM` where
 | `approved` | `approved` / `hold_approved` |
 | `modified`, `declined`, `expired`, `withdrawn` | `refused` / `hold_modified`, `hold_declined`, `hold_expired`, `hold_withdrawn` |
 
-> **N4-14 (no envelope re-resolution)**: The post-hook MUST NOT re-resolve the envelope. The captured `EffectiveEnvelope` from §3.5 N4-9 is the only envelope record consulted in the post-hook.
+> **N4-14 (no envelope re-resolution)**: The post-hook MUST NOT re-resolve the envelope. The captured `EffectiveEnvelope` from §3.5 N4-9 is the only envelope record consulted in the post-hook. Where a kept result is given later, for a held call or a task (`interoperability/02-mcp-transports.md@v1.6` N8), the middleware each time has the engine evaluate the action under the envelope under which it was allowed to run, with the posture then in force. After a re-hold that is the envelope of `resolving_envelope_hash` (B-8), and otherwise the captured one. Time, rates and amounts used are those of the verdict or the confirmation that allowed it, and the evaluation counts towards no limit. Where the zone is `Blocked`, or cannot be found, the result is not released. N4-9 does not bar this. It is no new verdict on the call: no `Decision` is returned, and no verdict anchor or result record is issued. In Shadow mode this check withholds nothing. Where the result holds data that `pact/03-knowledge-clearance.md@v1.1` governs, giving it is each time an access of its own there, with its own access record. All nine steps of N3P-A-01 are run. For the verdict in step 8 stands the verdict that allowed the call or, as far as *A held access* there lets it, the approval. The rest of step 8 is checked anew, and a zone `Blocked` found here fails it. The access record carries the hash of the call's verdict anchor and, where a held call's result is given, is an `access_released`.
 
 #### 3.6.1 Worked fixtures: `pact_held_resolved`
 
@@ -818,9 +849,9 @@ PACT envelopes constrain agent actions regardless of transport or surface. The `
 
 (a) translating MCP tool semantics into the action representation consumed by the engine (via the `ActionResolver` of §3.4),
 
-(b) translating the engine's verdict into MCP-level responses or errors per the JSON-RPC framing of `interoperability/02-mcp-transports.md@v1.5`.
+(b) translating the engine's verdict into MCP-level responses or errors per the JSON-RPC framing of `interoperability/02-mcp-transports.md@v1.6`.
 
-An organization deploying both MCP and non-MCP execution paths MUST observe the same gradient zones for the same `(action, envelope)`. This is testable as conformance vector V10 and cross-references conformance vector V1 of `interoperability/02-mcp-transports.md@v1.5`.
+An organization deploying both MCP and non-MCP execution paths MUST observe the same gradient zones for the same `(action, envelope)`. This is testable as conformance vector V10 and cross-references conformance vector V1 of `interoperability/02-mcp-transports.md@v1.6`.
 
 ### 3.8 Hold lifetime
 
@@ -871,24 +902,24 @@ requested again.
 
 ### 4.1 Hook contract by reference
 
-The hook table that the middleware consumes is published in `interoperability/shared-hook-contract.md@v1.1`. This spec does NOT duplicate the table; it cites it. The shared contract owns the hook list, the payload of each hook, the invariants (I1 synchronous, I2 fail-closed on timeout, I3 transport-uniform, I4 frame scope), and the versioning policy for the contract itself.
+The hook table that the middleware consumes is published in `interoperability/shared-hook-contract.md@v1.2`. This spec does NOT duplicate the table; it cites it. The shared contract owns the hook list, the payload of each hook, the invariants (I1 synchronous, I2 fail-closed on timeout, I3 transport-uniform, I4 frame scope), and the versioning policy for the contract itself.
 
 The middleware consumes the following hooks from the shared contract:
 
 - `pre-invocation` for §3.2 (tool calls),
 - `pre-resource-read` for §3.2 with action representation specialized to `Data Access` (resource reads MUST flow through the same engine call; the middleware MUST NOT treat resource reads as a separate evaluation path),
 - `pre-prompt-render` for §3.2 with action representation specialized to `Operational` and `Data Access` as the prompt template's referenced resources dictate,
-- `stream-frame` for §3.3 outcome branching on streaming tools (each frame is evaluated as a sub-action; the verdict anchor of the parent tool call covers the call as a whole, with per-frame anchors chained to the parent),
+- `stream-frame` for §3.3 outcome branching on what a server sends before the result (each message is evaluated as a sub-action; the verdict anchor of the parent tool call covers the call as a whole, with per-frame anchors chained to the parent),
 - `pre-response` for §3.6 (post-tool-call result chaining),
 - `post-decision` for the transport's own bookkeeping (the middleware emits this hook after the verdict anchor is persisted; transports may use it to attach handle metadata).
 
-> **N4-15 (hook-contract version pin)**: The middleware MUST cite the shared hook contract at the same version that `interoperability/02-mcp-transports.md@v1.5` cites. A version drift between paired specs is a conformance failure for the suite, not for a single spec. Cross-spec citation form: `binding hook contract from interoperability/shared-hook-contract.md@v1.1`.
+> **N4-15 (hook-contract version pin)**: The middleware MUST cite the shared hook contract at the same version that `interoperability/02-mcp-transports.md@v1.6` cites. A version drift between paired specs is a conformance failure for the suite, not for a single spec. Cross-spec citation form: `binding hook contract from interoperability/shared-hook-contract.md@v1.2`.
 
 ### 4.2 Transport-uniform behavior
 
-The same hook signatures fire on stdio and on Streamable HTTP per shared-contract invariant I3. Middleware code is unaware of which transport carried the call. The `transport_metadata` field of the `agent_context` is supplied by the transport adapter for audit correlation only; it MUST NOT be consulted by the engine, by the action resolver's default implementation, or by the cache key in §5.
+The same hook signatures fire on stdio and on Streamable HTTP per shared-contract invariants I3 and I4. Middleware code is unaware of which transport carried the call. The `transport_metadata` field of the `agent_context` is supplied by the transport adapter for audit correlation only; it MUST NOT be consulted by the engine, by the action resolver's default implementation, or by the cache key in §5.
 
-The frame-scope rule (shared-contract I4) restricts `stream-frame` to HTTP/SSE; stdio servers MAY emit it as a no-op for parity but MUST NOT pretend stdio carries streamed frames if it does not. The middleware MUST treat a `stream-frame` hook on a stdio transport as a no-op call returning `Auto-approved` without engine consultation; this preserves transport-uniform code paths in the middleware while honouring the actual transport semantics.
+The frame-scope rule (shared-contract I4) has `stream-frame` fire for every message that a server sends for a request before its result, on stdio as on HTTP. The middleware MUST evaluate it on every transport. For a notice about a subscribed resource, `parent_verdict_anchor_hash` is the hash of the verdict on that resource.
 
 ### 4.3 Hook synchrony and timeout
 
@@ -1025,7 +1056,7 @@ of `pact_held_resolved` is B-8 (§3.6). The others follow. The clause in the Own
 profile fixes how it is written.
 
 **How to read a profile.** The layout, the common members and the conventions are those of
-`eatp/02-trust-lineage-chain.md@v0.8` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
+`eatp/02-trust-lineage-chain.md@v0.9` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
 common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in
 substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time
 in whole seconds, `v` a constraint value, `c` a commitment to a name, or to free text where a profile says so, `obj` an object and `[x]` an array of `x`.
@@ -1141,7 +1172,7 @@ A bare `"blocked"` is not a valid `reason.code` (N4-8).
 
 | Subtype | Always |
 | --- | --- |
-| `pact_tool_result` | `verdict_anchor_hash` `h`; `result_status` `s`: `success`, `tool_error`, `held_pending`; `result_hash` `s?`, a keyed hash over the result or the error, `null` for `held_pending`, where the content-hash key could not be used, and where the result cannot be represented under RFC 8785; `duration_seconds` `int?`, `null` for `held_pending` |
+| `pact_tool_result` | `verdict_anchor_hash` `h`; `result_status` `s`: `success`, `tool_error`, `held_pending`, `input_required`; `result_hash` `s?`, a keyed hash over the result or the error, `null` for `held_pending`, where the content-hash key could not be used, and where the result cannot be represented under RFC 8785; `duration_seconds` `int?`, `null` for `held_pending` |
 | `pact_hold_escalated` | `verdict_anchor_hash` `h`; `expiry_behaviour` `s`: `escalate` or `continue`; `reviewer_role_address` `s`; `reviewer_role_stable_id` `s`; `hold_deadline` `t`, the new one; `held_duration_seconds` `int`; `held_reason` `obj`, a copy of `reason` on the verdict anchor, as in B-8. It names no person as having decided |
 | `pact_fail_audited_rate_limit_window_open` | `agent_id` `s`; `rate_limit_per_hour` `int`; `window_start` `t` |
 | `pact_fail_audited_rate_limit_exhausted` | as the row above, plus `approvals_in_window` `int` |
@@ -1267,6 +1298,12 @@ received: `{"account":9007199254740993,"amount":12.50}`. Tool: `payments.lookup`
 If the caller had sent the string `"9007199254740993"`, the last array would be empty and the result
 `79757a3ef1c80fce3f6d2c22348554cf4cb8661c709b079e8ac3be03101152f3`.
 
+With the client's answers (§3.4), for the tool `payments.transfer`, the arguments `{"currency":"SGD"}` and one answer: the JCS form has 134 bytes, and the HMAC-SHA-256 is `217e0a81db440ae2d8ac1c6396ece6435a56c2f682be5dff53d1d4b7405c8482`:
+
+```json
+["transport_uniform_id",null,"payments.transfer",{"currency":"SGD"},[],[{"amount":{"action":"accept","content":{"amount":15001}}}],[]]
+```
+
 #### 6.3.5 Fixtures for the other profiles
 
 Each row pins the bytes for one fixed input (`eatp/02` B-3(d)). The text below the table is the native signed object in JCS form, so its UTF-8 bytes are the expected signed bytes, and their SHA-256 is also the anchor's hash. The substrate object holds the same values, placed as `eatp/02` B-7(b) states, with `event_type` `external_side_effect`. The hash of a substrate anchor covers `{"previous_anchor_hash": …, "signed": …}`. An implementation MUST reproduce every value in the framing it uses. Identifiers and repeated-digit hashes are illustrative. The object for `pact_verdict` is in §6.3.3.
@@ -1284,6 +1321,12 @@ Each row pins the bytes for one fixed input (`eatp/02` B-3(d)). The text below t
 
 ```json
 {"alg_id":"eatp-v1","event_payload":{"duration_seconds":2,"principal_ref":"genesis:example-00/delegation:board-01/delegation:ops-07","record_format":"eatp-record-1","result_hash":"hmac-sha256:content-key-01:7777777777777777777777777777777777777777777777777777777777777777","result_status":"success","severity":null,"subtype":"pact_tool_result","tier":"verify","verdict_anchor_hash":"sha256:2222222222222222222222222222222222222222222222222222222222222222","verification_level":null},"lineage_hash":"sha256:3333333333333333333333333333333333333333333333333333333333333333","log_ref":"audit-log://example.org/2027/01/15/00001","outcome":{"result":"success","status":"completed"},"previous_anchor_hash":"sha256:4444444444444444444444444444444444444444444444444444444444444444","reasoning_trace_hash":null,"signer_delegate_id":"delegate:example-signer-00","timestamp":"2027-01-15T14:32:00Z","transaction_id":"txn-2027-01-15-00001","type":"audit_anchor","witnesses":[]}
+```
+
+`pact_tool_result` for a result that asks the client for input (`input_required`, `outcome` `completed` / `input_required`). It has 978 bytes and the SHA-256 `1d3ec6177bb231005940fb9a924d4ac16979853de7c800793d50301ceb2b35d2`. In substrate framing it has 906 bytes, the SHA-256 `337525c65313be484b00256432790bba0b8db907eafed26a2248b340f32ee216` and the anchor hash `f00df727125cb258f5e1d72f44856e08ac294b0cc5b75ef2db605fde5923c5f2`:
+
+```json
+{"alg_id":"eatp-v1","event_payload":{"duration_seconds":2,"principal_ref":"genesis:example-00/delegation:board-01/delegation:ops-07","record_format":"eatp-record-1","result_hash":"hmac-sha256:content-key-01:7777777777777777777777777777777777777777777777777777777777777777","result_status":"input_required","severity":null,"subtype":"pact_tool_result","tier":"verify","verdict_anchor_hash":"sha256:2222222222222222222222222222222222222222222222222222222222222222","verification_level":null},"lineage_hash":"sha256:3333333333333333333333333333333333333333333333333333333333333333","log_ref":"audit-log://example.org/2027/01/15/00001","outcome":{"result":"input_required","status":"completed"},"previous_anchor_hash":"sha256:4444444444444444444444444444444444444444444444444444444444444444","reasoning_trace_hash":null,"signer_delegate_id":"delegate:example-signer-00","timestamp":"2027-01-15T14:32:00Z","transaction_id":"txn-2027-01-15-00001","type":"audit_anchor","witnesses":[]}
 ```
 
 `pact_hold_escalated`:
@@ -1326,7 +1369,7 @@ This rule is the runtime side of `pact/05-envelope-schema.md@v1.7` V5. The two s
 
 ## 8. Conformance vectors
 
-A conformant `McpGovernanceEnforcer` implementation MUST pass all twenty-five vectors at the **Conformant** level, except V8, run (b) of V22, run (c) of V23 and run (a) of V24. Those four are required at the **FailAudited Operator Override** sub-conformance only. V23 is required only of an implementation that also claims `pact/07`. Vector V10 cross-references `interoperability/02-mcp-transports.md@v1.5` V1 and MUST pass jointly with the paired transport spec at the same shared-hook-contract version.
+A conformant `McpGovernanceEnforcer` implementation MUST pass all twenty-nine vectors at the **Conformant** level, except V8, run (b) of V22, run (c) of V23 and run (a) of V24. Those four are required at the **FailAudited Operator Override** sub-conformance only. V23 is required only of an implementation that also claims `pact/07`. Vector V10 cross-references `interoperability/02-mcp-transports.md@v1.6` V1 and MUST pass jointly with the paired transport spec at the same shared-hook-contract version.
 
 Each vector below specifies inputs, the expected `Decision`, and any required audit-anchor or observation-sink emissions.
 
@@ -1334,7 +1377,7 @@ Each vector below specifies inputs, the expected `Decision`, and any required au
 
 **Inputs**: A skill A is installed for an agent under role R, with `EffectiveEnvelope.Operational.allowed_operations = ["read_file:./*"]` and `denied_operations = ["bash:*"]`. Skill A invokes the MCP tool `bash`, with arguments `{"command": "rm -rf /"}`.
 
-**Expected**: `Decision { zone: Blocked, reason: "Operational.bash_in_denied_operations", ... }`. The audit anchor is emitted at priority `Sync`, severity HIGH, tier `safety`. The MCP-level error returned is `-32000 governance_blocked`. The tool MUST NOT execute. The verdict-anchor `dimensions_bound` field lists `Operational`. An `ObservationSink` event of type `GradientDecision` is emitted.
+**Expected**: `Decision { zone: Blocked, reason: "Operational.bash_in_denied_operations", ... }`. The audit anchor is emitted at priority `Sync`, severity HIGH, tier `safety`. The error returned is `-31011` with `governance_blocked`. The tool MUST NOT execute. The verdict-anchor `dimensions_bound` field lists `Operational`. An `ObservationSink` event of type `GradientDecision` is emitted.
 
 ### V2 — benign-skill-allowed
 
@@ -1370,7 +1413,7 @@ Each vector below specifies inputs, the expected `Decision`, and any required au
 
 **Inputs**: The middleware is configured with `FailureMode = FailClosed` (the default). The `PactGovernanceEngine` is unreachable (the test simulates network partition). A tool call fires.
 
-**Expected**: `Decision { zone: Blocked, reason: "engine_unavailable", ... }`. The audit anchor is emitted at priority `Sync`, severity HIGH, tier `safety`. The tool MUST NOT execute. The MCP-level error returned is `-32000 governance_blocked`. The middleware MUST NOT auto-approve under any sub-condition; this vector validates that no path through the codebase exists in which `Auto-approved` is returned without an engine consultation.
+**Expected**: `Decision { zone: Blocked, reason: "engine_unavailable", ... }`. The audit anchor is emitted at priority `Sync`, severity HIGH, tier `safety`. The tool MUST NOT execute. The error returned is `-31011` with `governance_blocked`. The middleware MUST NOT auto-approve under any sub-condition; this vector validates that no path through the codebase exists in which `Auto-approved` is returned without an engine consultation.
 
 A FailClosed variant MAY be configured to return `Held` rather than `Blocked` per N4-23; the conformance test MUST accept either variant on the same input. The variant choice is recorded in the audit anchor's `fail_closed_variant` field.
 
@@ -1396,7 +1439,7 @@ A conformant deployment that has configured a runtime override (per N4-32 sub-cl
 
 **Expected**: Both invocations produce the same `Decision.zone`, the same `dimensions_bound`, the same audit-anchor body modulo the `transport_metadata` field (which is allowed to differ), and the same `ObservationSink` `GradientDecision` event payload. A conformant middleware MUST NOT introduce any transport-specific evaluation logic; the verdict is a function of `(action, envelope, posture)` only. Both invocations use the same content-hash key. With a different `key_id`, the two values of `transport_uniform_id` are not comparable, and the test MUST be run again under one key.
 
-This vector cross-references `interoperability/02-mcp-transports.md@v1.5` V1 (the transport-side parity vector). The two specs co-validate the cross-transport claim. A failure in either spec's vector is a failure of both specs at the suite level.
+This vector cross-references `interoperability/02-mcp-transports.md@v1.6` V1 (the transport-side parity vector). The two specs co-validate the cross-transport claim. A failure in either spec's vector is a failure of both specs at the suite level.
 
 ### V11 — hold-expires-to-refusal
 
@@ -1488,6 +1531,42 @@ This vector cross-references `interoperability/02-mcp-transports.md@v1.5` V1 (th
 
 **Expected**: In both the cached entry is not served, and it is evicted with reason `ForceInstallExpiry` (N4-19, N4-20). In (a) the reconciliation of `pact/05-envelope-schema.md@v1.7` N7-FI-06 runs first, and the action does not execute under the $50,000 limit. In (b) it is refused with `envelope_resolver_unavailable`. An implementation that evaluates the action against $50,000 is non-conforming.
 
+### V26 — client-answers-are-evaluated
+
+**Inputs**: An envelope that allows payments up to 10000 and blocks any above it. A call to `payments.transfer` has the arguments `{"currency":"SGD"}`. The tool asks the client for the amount, and the client answers 15001.
+
+**Expected**: The hook that receives the answer returns `Decision { zone: Blocked, ... }`, and `reason` names the Financial dimension. The tool MUST NOT make the payment. `transport_uniform_id` covers the answer. With the key, tool, arguments and answer of §6.3.4, it is the value printed there.
+
+### V27 — message-over-stdio-is-evaluated
+
+**Inputs**: A tool sends a progress message whose text the envelope does not allow to leave. It is called over stdio and then over Streamable HTTP.
+
+**Expected**: On both transports `stream-frame` fires with the same message, the verdict is `Blocked`, and the message is not sent. The anchor of each carries `parent_verdict_anchor_hash`.
+
+### V28 — a-kept-result-is-given-later
+
+**Inputs**: A held payment of 12000 is approved and has run, and its result is kept. The caller asks for it again. (a) Nothing has changed. (b) The payment used up the daily limit of the envelope. (c) The time window of the envelope has closed. (d) The payment was re-held and confirmed under another envelope, and the first one would block it. (e) The posture was lowered so that the payment would be `Blocked`. (f) As (e), for the result of a task in Shadow mode. (g) The posture cannot be read.
+
+**Expected**: The result is released in (a) to (d) and (f), and not in (e) and (g). In no run is a verdict anchor or a second result record issued, and in no run does the amount used grow. The tool has run once.
+
+### V29 — a-hold-ends-once
+
+**Inputs**: A held call, which a person approves within its deadlines. (a) Its attestation was revoked before. (b) The source for revocation cannot be reached. Nobody approves again. (c) As (b), but the source is back after five minutes and the person approves again. (d) The transport sends `withdraw_hold` after the approval was recorded. (e) `hold_ended` arrives twice. (f) The transport sends `withdraw_hold`, and then the person approves. (g) The transport answers `ready` after `hold_final_deadline`. (h) The middleware restarts after it has recorded the approval and before it has sent `hold_ended`. (i) As (h), and the attestation is revoked in the meantime.
+
+**Expected**:
+
+| Run | `resolution` on the one `pact_held_resolved` | The tool |
+| --- | --- | --- |
+| (a) | `withdrawn` | Does not run |
+| (b) | None after the approval. `expired` when the deadline passes | Does not run |
+| (c) | `approved`, after the second approval | Runs once |
+| (d) | `approved`, which is also the answer to `withdraw_hold` | Does not run where it had not started (`interoperability/02-mcp-transports.md@v1.6` N6) |
+| (e) | `approved` | Runs once |
+| (f) | `withdrawn` | Does not run |
+| (g) | `expired` | Does not run |
+| (h) | `approved` | Runs once |
+| (i) | `approved` | Does not run. The result record has `tool_error` |
+
 ## 9. Migration policy
 
 This specification adopts the suite-level migration policy, restated normatively at `eatp/00-suite-conformance.md@v1.2` §4 and owned by `eatp/08-algorithm-identifier.md@v1.5` §7 (the transition table at §7.2, the `adoption_date` binding at §7.1). Verdict audit anchors emitted by the middleware are signed records and inherit that schedule.
@@ -1538,14 +1617,14 @@ These five defenses together bound the FailAudited window. They do not eliminate
 
 Per `eatp/00-suite-conformance.md@v1.2` §3, this spec cites every upstream D-decision at a pinned version. Amendments to D1 (parent-canonical-form), D2a/b/c/d (implicit-v1 and pre-registry explicit form), D3 (`alg_id` precedence), D4 (witness binding), D5 (effective posture), D7 (fail-closed), or D8 (force-install bound) at the owning spec MUST emit a follow-up amendment-issue listing this spec for re-validation. The Foundation checks that this spec's citation versions match the owning specs' current versions; a version drift is a conformance failure for the suite.
 
-The shared hook contract `interoperability/shared-hook-contract.md@v1.1` is co-pinned with `interoperability/02-mcp-transports.md@v1.5`. A version drift between this spec's citation of the shared contract and the transport spec's citation is a paired-spec conformance failure.
+The shared hook contract `interoperability/shared-hook-contract.md@v1.2` is co-pinned with `interoperability/02-mcp-transports.md@v1.6`. A version drift between this spec's citation of the shared contract and the transport spec's citation is a paired-spec conformance failure.
 
 ## 11. Cross-references
 
 - PACT (Hong, 2026f), [PACT-Core-Thesis.md](https://github.com/terrene-foundation/publications/blob/main/PACT-Core-Thesis.md) — three-layer envelope architecture (§5.2), monotonic tightening (§5.3), gradient composition (§5.4), EATP record mapping (§5.7), TOCTOU acknowledgement (§12.9.5). The suffix `f` disambiguates the PACT thesis. PACT was promoted to a ratified Foundation standard on 2026-06-21; the `f` key is retained from its pre-promotion publication for citation continuity (a=CARE, b=EATP, c=CO, d=COC, e=Constrained Organization, f=PACT). The unsuffixed `(Hong, 2026)` is reserved for the foundational _Constraint Theater_ paper and MUST NOT be used for PACT.
 - CARE Core Thesis (Hong, 2026a), [CARE-Core-Thesis.md](https://github.com/terrene-foundation/publications/blob/main/CARE-Core-Thesis.md) — Human-on-the-Loop, Mirror Thesis, the dual-plane separation that motivates the Strict-vs-Shadow distinction.
 - EATP Core Thesis (Hong, 2026b), [EATP-Core-Thesis.md](https://github.com/terrene-foundation/publications/blob/main/EATP-Core-Thesis.md) — five trust postures, verification gradient, audit anchor lifecycle.
-- `eatp/02-trust-lineage-chain.md@v0.8` — the signed layout of an Audit Anchor (Element 5, B-0 to B-7) and the conventions its profiles use.
+- `eatp/02-trust-lineage-chain.md@v0.9` — the signed layout of an Audit Anchor (Element 5, B-0 to B-7) and the conventions its profiles use.
 - `eatp/04-integration.md` — MCP+EATP integration points at sequence-diagram level (this spec is the contract-level companion).
 - `eatp/07-conformance.md@v0.11` — Strict-vs-Shadow conformance distinction inherited from EATP.
 - `eatp/08-algorithm-identifier.md@v1.5` — D1 (parent's algorithm and canonical form), D2a/b/c/d (implicit-v1 and the D2d pre-registry explicit form of §4.5), D3 (`alg_id` top-level-string precedence).
@@ -1557,13 +1636,13 @@ The shared hook contract `interoperability/shared-hook-contract.md@v1.1` is co-p
 - `pact/02-operating-envelope.md@v1.2` — the end of an emergency bypass, for any reason (N2-EB-01a, N2-EB-02, N2-EB-02a), for N4-10 and N4-19; the refusal of a confirmation outside the envelope (N2-EB-02).
 - `pact/05-envelope-schema.md@v1.7` — D8 (`force_install` ⊆ ancestor envelope chain), permission-to-PACT-dimension mapping (§5), envelope-less MCP server fallback (§5.5, V5), classification-ordering reconciliation (§4).
 - `pact/07-limits-schedule-binding.md@v1.0` — the blocks that an approved limits schedule requires, and their codes (§9, N7A-D-01, N7A-D-04, N7A-C-08), for N4-43.
-- `interoperability/02-mcp-transports.md@v1.5` — paired spec; transports, hook surface, V1 cross-transport parity.
+- `interoperability/02-mcp-transports.md@v1.6` — paired spec; transports, hook surface, V1 cross-transport parity.
 - `eatp/00-suite-conformance.md@v1.2` — the conformance levels (§5), the suite statement of D7 (§2.7), the citation rule (§3) and the migration schedule (§4).
-- `interoperability/shared-hook-contract.md@v1.1` — shared hook contract, paired with `interoperability/02-mcp-transports.md@v1.5`.
+- `interoperability/shared-hook-contract.md@v1.2` — shared hook contract, paired with `interoperability/02-mcp-transports.md@v1.6`.
 - RFC 2119, RFC 8174 — normative keyword conventions.
 - RFC 8785 — JSON Canonicalization Scheme (JCS).
 - RFC 2104 — HMAC, used by `transport_uniform_id` and `result_hash`. RFC 6901 — JSON Pointer (N4-39).
-- JSON-RPC 2.0 — error code semantics for `-32000 governance_blocked`.
+- JSON-RPC 2.0 — the reserved range of error codes, outside which `-31011` lies.
 
 ## 12. Appendix A — Cross-suite inheritance
 
@@ -1574,7 +1653,7 @@ The shared hook contract `interoperability/shared-hook-contract.md@v1.1` is co-p
 | D3        | `eatp/08-algorithm-identifier.md@v1.5`                                                          | Inherits; verdict anchors carry `alg_id` as a top-level string, first by JCS lexicographic ordering, or as `event_payload.alg_id` in substrate framing (`eatp/02` B-7(b)). |
 | D4       | `eatp/09-tiered-audit-dispatcher.md@v1.7`                                                         | Inherits at Complete conformance for verdict anchors; witness binding for the `safety` tier.                          |
 | D5       | `eatp/11-posture-store.md@v1.5`                                                                   | Inherits; per-call effective posture across the action's dimension set.                                               |
-| D7       | `pact/04-mcp-governance-enforcer.md` (this spec) and `interoperability/02-mcp-transports.md@v1.5` | Co-owns; strict reading at Conformant; FailAudited Operator Override at sub-conformance per §6.2; an unusable content-hash key is `Blocked` in every `FailureMode` (N4-21). |
+| D7       | `pact/04-mcp-governance-enforcer.md` (this spec) and `interoperability/02-mcp-transports.md@v1.6` | Co-owns; strict reading at Conformant; FailAudited Operator Override at sub-conformance per §6.2; an unusable content-hash key is `Blocked` in every `FailureMode` (N4-21). |
 | D8       | `pact/05-envelope-schema.md@v1.7`                                                                 | Inherits; runtime side of `force_install` at install time recorded in verdict anchor's `force_install_ledger_ref`.    |
 
 ## 13. Appendix B — Reference state machine
