@@ -13,7 +13,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 ## 0.1 Errata summary (v1.1)
 
@@ -198,14 +198,14 @@ A verifier encountering an `alg_id` that is **not present in this registry** (an
 
 ### 3.4 Parent's-algorithm-and-canonical-form rule (D1)
 
-When a record `R` references a parent `P` by hash (the field is conventionally `chain_ref`, `previous_anchor_hash`, or `prior_state_hash`; see EATP `02-trust-lineage-chain.md@v0.7` for chain semantics), the parent's hash MUST be computed under:
+When a record `R` references a parent `P` by hash (the field is conventionally `chain_ref`, `previous_anchor_hash`, or `prior_state_hash`; see EATP `02-trust-lineage-chain.md@v0.8` for chain semantics), the parent's hash MUST be computed under:
 
 1. **The parent's `alg_id`**, NOT the current record's. If `P.alg_id == "eatp-v1"` and `R.alg_id == "eatp-v2.ml-dsa"`, the hash is SHA-256, not SHAKE-256.
 2. **The parent's canonical form**:
    - If `P` carries an explicit `alg_id` field (any value), the v2 canonical form applies: `alg_id` is included in the JCS-canonicalized bytes that are hashed.
    - If `P` is an **implicit-v1** record (no `alg_id` field on the wire, accepted under D2a per §4), the v1 canonical form applies: `alg_id` is **excluded** from the hashed payload. The hash is computed over exactly the bytes the original v1 signer canonicalized, which did not contain `alg_id`.
 
-An Audit Anchor that carries `record_format` is hashed as `02-trust-lineage-chain.md@v0.7` B-7(b-bis) states. In substrate framing the hash covers the anchor's own prior link as well as its signed object.
+An Audit Anchor that carries `record_format` is hashed as `02-trust-lineage-chain.md@v0.8` B-7(b-bis) states. In substrate framing the hash covers the anchor's own prior link as well as its signed object.
 
 This rule is binding D1. Cross-spec citation form: `binding D1 from eatp/08-algorithm-identifier.md@v1.5`.
 
@@ -278,7 +278,7 @@ A conformant implementation that canonicalizes `H` under v2 form (incorrectly in
 
 A record without an `alg_id` field MAY be accepted as `eatp-v1` (Ed25519+SHA-256) only if ALL of:
 
-1. The record's chain head is dated **before the adoption date** (§7.1), where the date compared is the chain head's own, per `02-trust-lineage-chain.md@v0.7`: `created` on a Genesis Record, or `timestamp` where an older Genesis Record carries that instead (Element 1), and `timestamp` on a chain-head Audit Anchor (Element 5); AND
+1. The record's chain head is dated **before the adoption date** (§7.1), where the date compared is the chain head's own, per `02-trust-lineage-chain.md@v0.8`: `created` on a Genesis Record, or `timestamp` where an older Genesis Record carries that instead (Element 1), and `timestamp` on a chain-head Audit Anchor (Element 5); AND
 2. That chain-head date is **independently witnessed** under §4.3: the chain head's hash MUST appear in a witness/transparency-log entry whose own timestamp precedes the adoption date. A self-asserted head date that no pre-adoption witness corroborates MUST be rejected with `implicit-v1-witness-failure` (this closes the strip-attack hole where an attacker who can forge the Ed25519 signature also backdates the head field; the date the verifier trusts is the witnessed one, not the record-internal one); AND
 3. **No v2 record from this principal-chain comes before it.** A v2 record here is any verified record that carries a registry `alg_id`, `eatp-v1` included. Order is the order of the hash chain, and never that of timestamps. The record comes before a v2 record where the walk back from that v2 record, along the hash links of §3.4, reaches it. It comes after a v2 record where the walk back from the record reaches that one, and is then refused. Where the record's position is unknown, because no such walk reaches it, the verifier's trust store MUST contain no v2 record from this principal-chain at all.
 
@@ -447,7 +447,7 @@ These two encodings (nested-object `alg_id` value; unsigned `algorithm` metadata
 
 ### V10: signature-known-answer
 
-**Inputs**: The public keys, signed bytes and signatures of § *Signature and lineage vectors* in `02-trust-lineage-chain.md@v0.7`, and those of the receipt and the global anchor in `09-tiered-audit-dispatcher.md@v1.7` §3.2 and §5.2.
+**Inputs**: The public keys, signed bytes and signatures of § *Signature and lineage vectors* in `02-trust-lineage-chain.md@v0.8`, and those of the receipt and the global anchor in `09-tiered-audit-dispatcher.md@v1.7` §3.2 and §5.2.
 **Expected**: Every signature is accepted. A signer that uses the printed seeds and the deterministic nonce of RFC 8032 produces the same strings. A signer whose device adds randomness to the nonce produces others, and passes if they are accepted.
 
 ### V11: signature-refused
@@ -514,7 +514,7 @@ The D2a / D2d **dated-pre-adoption** test uses this global `adoption_date`. The 
 
 Implementations approaching the 2028-Q4 sunset SHOULD:
 
-- Re-sign chain heads they hold under v2 to remove the implicit-v1 and pre-registry-form dependency. This does not apply to an Audit Anchor already in a chain, which MUST NOT be rewritten (`02-trust-lineage-chain.md@v0.7` B-4a), or to a record that carries the marker of LR-1 there, which needs no re-signing because it has always carried `alg_id` (LR-7).
+- Re-sign chain heads they hold under v2 to remove the implicit-v1 and pre-registry-form dependency. This does not apply to an Audit Anchor already in a chain, which MUST NOT be rewritten (`02-trust-lineage-chain.md@v0.8` B-4a), or to a record that carries the marker of LR-1 there, which needs no re-signing because it has always carried `alg_id` (LR-7).
 - Migrate every emitter to the top-level `eatp-v1` string token; stop emitting the nested-object or unsigned-metadata forms entirely.
 - Log every implicit-v1 and D2d acceptance during the migration window so the tail of unmigrated records is observable.
 - Coordinate with downstream consumers before removing v1 emission paths.
@@ -530,8 +530,8 @@ Implementations approaching the 2028-Q4 sunset SHOULD:
 ## 9. Cross-references
 
 - [EATP Core Thesis](https://github.com/terrene-foundation/publications/blob/main/EATP-Core-Thesis.md) (Hong, 2026b), chain semantics this spec extends.
-- `eatp/02-trust-lineage-chain.md@v0.7`, chain semantics (existing); Element 1 (Genesis Record `created`) and Element 5 (Audit Anchor `timestamp`) are the D2a/D2d head-date comparison fields. B-7(i) applies SIG-1 to SIG-3 to an Audit Anchor.
-- `eatp/07-conformance.md@v0.10`, conformance level taxonomy. It defines the **Compatible-Legacy** sub-level used by §7.2.
+- `eatp/02-trust-lineage-chain.md@v0.8`, chain semantics (existing); Element 1 (Genesis Record `created`) and Element 5 (Audit Anchor `timestamp`) are the D2a/D2d head-date comparison fields. B-7(i) applies SIG-1 to SIG-3 to an Audit Anchor.
+- `eatp/07-conformance.md@v0.11`, conformance level taxonomy. It defines the **Compatible-Legacy** sub-level used by §7.2.
 - `eatp/09-tiered-audit-dispatcher.md@v1.7`, N9-G-06, who does not count as an outside witness (§4.3).
 - `eatp/10-shamir-recovery.md`, RecoveryRitualRecord and SLIP-0039 construction versioning (the sharing-construction agility surface EATP-08 delegates per §1).
 - `eatp/00-suite-conformance.md@v1.2`, the suite-level invariants that restate D1, D2a/b/c/d and D3 (§2), the citation-versioning rule (§3) and the migration schedule (§4).

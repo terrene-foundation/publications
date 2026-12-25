@@ -16,7 +16,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in BCP 14 [RFC 2119] [RFC 8174] when, and only when, they appear in all capitals, as shown here.
 
-Conformance levels referenced by this spec follow `eatp/00-suite-conformance.md@v1.2` §0 and `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/00-suite-conformance.md@v1.2` §0 and `eatp/07-conformance.md@v0.11`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 Requirement identifiers in this document take the form `N1-<group>-<nn>`, where the groups are **G** (grammar), **A** (addressing), **V** (occupancy and vacancy), **B** (bridges), **I** (inventory), and **R** (record obligations). Identifiers are stable across versions of this spec: a withdrawn requirement's number is retired, never reassigned.
 
@@ -107,6 +107,10 @@ _`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Revie
 _`pact/05-envelope-schema.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which has a tool that issues or compiles an envelope refuse a limit name that the schema does not define (N7-S-04), limits N7-Y-01 to extension keys, and says whom a change to an ancestor's envelope reaches (§6.6.1). **Basis:** the ordinals of §4.2, used by N1-B-08, and the envelope schema that §1 points to are unchanged. §6.6.1 there now reads N1-I-01, N1-I-03, N1-B-09 and N1-B-10 as they stand. N7-S-04 binds the tool that issues an envelope, and this spec issues none._
 
 _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.9` → `@v1.10` on 2026-12-25. **Reviewed against** v1.10, which defines invalidation events as the list in item 2 of N4-19 and cites version 1.1 of the hook contract. **Basis:** the `Held` and `Blocked` zones, N4-30 and the final deadline of N4-35 are unchanged._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. **Reviewed against** v0.8, which fixes the form in which a party proves that it holds a key (KP-1 to KP-6), has a delegator obtain that proof before it names a new key in a marked delegation (KP-5), lets `delegate_key` name the key of an agent that signs only such proofs, and says who may issue a Capability Attestation for an agent (LR-7, *Who may attest*). **Basis:** the fields of Elements 1, 2 and 4 and the layout that §6 and §6.2 follow are unchanged. N1-V-17 is **affected in substance** where a new occupant signs with a key of its own: the marked delegation that names the key needs that occupant's proof first (KP-5). That adds to N1-V-17 and does not conflict with it. §6 names the Capability Attestation, and no clause here has a party attest itself._
+
+_`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
 
 ### 0.3 Terms used in reporting requirements
 
@@ -412,7 +416,7 @@ D1-R1     contains  D1-R1          ✘  containment is proper; a node does not c
 Where the identifiers travel depends on the record:
 
 - **Audit Anchor**: both identifiers are members of its signed `event_payload` (§6).
-- **Genesis Record and Delegation Record**: `eatp/02-trust-lineage-chain.md@v0.7` defines no component for either identifier. The Audit Anchor that N1-R-04 requires for the record carries both identifiers for every node the record names, beside the record's hash. The record and its anchor are read together, and the obligation of this clause is met by the pair.
+- **Genesis Record and Delegation Record**: `eatp/02-trust-lineage-chain.md@v0.8` defines no component for either identifier. The Audit Anchor that N1-R-04 requires for the record carries both identifiers for every node the record names, beside the record's hash. The record and its anchor are read together, and the obligation of this clause is met by the pair.
 
 **N1-A-06.** A **reorganisation** — moving a node to a different parent, or any mutation that changes an existing node's address — MUST recompute the addresses of the moved node and of its entire subtree, MUST preserve every stable identifier unchanged, and MUST emit an Audit Anchor recording, for each affected node, its stable identifier, its prior address and its new address. A reorganisation MUST be atomic: either every affected address is recomputed or none is. A move is a node mutation and needs the authority of N1-G-14. Every bridge with an endpoint or a qualifying approver in the moved subtree MUST be suspended under N1-B-02 as part of the same mutation.
 
@@ -484,13 +488,13 @@ A deployment MUST count the **bridges in force**, the **bridges created in the r
 
 **N1-B-13.** A bridge MAY be revoked unilaterally by either endpoint, by the approver, or by the head Role of any containment node that contains either endpoint. `BOD` MAY revoke any bridge. An attempt by anyone else MUST be rejected with `bridge-revocation-not-authorised`. Revocation takes effect immediately and MUST emit an Audit Anchor.
 
-**N1-B-14.** A bridge MUST be recorded as **two cross-referencing EATP Delegation Records** (`eatp/02-trust-lineage-chain.md@v0.7`) — A grants B scoped access, B grants A scoped access — each cross-referenced to the other. `eatp/02` defines no component for that cross-reference, so the Audit Anchor of each record MUST carry the hash of both records. The pair MUST be created **atomically**: both records exist, or neither does and the bridge does not exist. Where the record store does not support multi-record transactions, the implementation MUST provide an equivalent wrapper that rolls back on partial failure. A bridge represented by a single Delegation Record is non-conformant.
+**N1-B-14.** A bridge MUST be recorded as **two cross-referencing EATP Delegation Records** (`eatp/02-trust-lineage-chain.md@v0.8`) — A grants B scoped access, B grants A scoped access — each cross-referenced to the other. `eatp/02` defines no component for that cross-reference, so the Audit Anchor of each record MUST carry the hash of both records. The pair MUST be created **atomically**: both records exist, or neither does and the bridge does not exist. Where the record store does not support multi-record transactions, the implementation MUST provide an equivalent wrapper that rolls back on partial failure. A bridge represented by a single Delegation Record is non-conformant.
 
 ---
 
 ## 6. EATP record obligations
 
-**N1-R-01.** A conforming implementation MUST emit the following EATP records (`eatp/02-trust-lineage-chain.md@v0.7`) for the structural mutations this specification defines. This table is the structural subset of the thesis §5.7 mapping; envelope, clearance and gradient mutations are the other specs' obligations.
+**N1-R-01.** A conforming implementation MUST emit the following EATP records (`eatp/02-trust-lineage-chain.md@v0.8`) for the structural mutations this specification defines. This table is the structural subset of the thesis §5.7 mapping; envelope, clearance and gradient mutations are the other specs' obligations.
 
 | Structural mutation                                                                    | EATP record                                                                                                                           | Tier         | Severity |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- |
@@ -587,7 +591,7 @@ Where a figure was used for a purpose this clause excludes, or a refusal failed,
 
 ### 6.1 The authority inventory
 
-A **principal** is an agent or person, identified by `agent_id`, acting under a Role. A grant of authority is **in force** at an instant when its Delegation Record is unexpired and unrevoked at that instant (`eatp/02-trust-lineage-chain.md@v0.7`).
+A **principal** is an agent or person, identified by `agent_id`, acting under a Role. A grant of authority is **in force** at an instant when its Delegation Record is unexpired and unrevoked at that instant (`eatp/02-trust-lineage-chain.md@v0.8`).
 
 **N1-I-01.** An implementation MUST be able to produce, for any instant in its retention period, the set of principals holding a grant in force at that instant. Each entry MUST carry the principal's Role address, the Role's stable identifier (N1-A-05) and the grant. The set MUST be derived from the grant and structure records. It MUST NOT be a separately maintained list.
 
@@ -603,7 +607,7 @@ Each Audit Anchor that this specification requires and that carries `record_form
 profile below. The clause in the Owner column fixes what must be recorded; the profile fixes how it is written.
 
 **How to read a profile.** The layout, the common members and the conventions are those of
-`eatp/02-trust-lineage-chain.md@v0.7` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
+`eatp/02-trust-lineage-chain.md@v0.8` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
 common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in
 substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time
 in whole seconds, `v` a constraint value, `c` a commitment to a name, `obj` an object and `[x]` an array of `x`.
@@ -1011,10 +1015,10 @@ Every `(occupied)` above is an **accepted** occupancy by a different person: eac
 - **PACT Core Thesis (Hong, 2026f)** — §4 accountability grammar, positional addressing, cross-containment bridges; §5.5 vacancy handling; §5.7 EATP record mapping; §12.3, §12.9 limitations this spec inherits and states in §7. The thesis is the source of the design; this document is its normative statement.
 - `pact/04-mcp-governance-enforcer.md@v1.10` — runtime enforcement; the `Held` / `Blocked` semantics N1-V-09 and the bridge suspension rules resolve to.
 - `pact/05-envelope-schema.md@v1.7` — constraint-envelope schema; §4.2 classification ordinal reconciliation used by N1-B-08.
-- `eatp/02-trust-lineage-chain.md@v0.7` — Genesis Record, Delegation Record, Capability Attestation, Audit Anchor (§6).
+- `eatp/02-trust-lineage-chain.md@v0.8` — Genesis Record, Delegation Record, Capability Attestation, Audit Anchor (§6).
 - `eatp/03-operations.md@v0.6` — VERIFY and the verification gradient zones.
 - `eatp/00-suite-conformance.md@v1.2` — suite conformance levels (§0) and the pin-register discipline (§0.2).
-- `eatp/07-conformance.md@v0.10` — conformance levels.
+- `eatp/07-conformance.md@v0.11` — conformance levels.
 - `eatp/09-tiered-audit-dispatcher.md@v1.7` — dispatch, tiers and retention (§6).
 - `eatp/12-trust-vault-key-binding.md@v1.3` — the signed `event_payload` pattern (§6).
 - `eatp/11-posture-store.md@v1.5` — trust posture; cited only as an out-of-scope boundary (§1.1).
