@@ -19,12 +19,12 @@ EATP defines the trust infrastructure — cryptographic trust chains, constraint
 
 0. [00-suite-conformance.md](./00-suite-conformance.md) - Suite rules: the seven suite-level invariants, citation pinning, the migration schedule and the conformance levels
 1. [01-first-principles.md](./01-first-principles.md) - Three first principles of enterprise AI adoption
-2. [02-trust-lineage-chain.md@v0.6](./02-trust-lineage-chain.md) - The five elements of Trust Lineage
+2. [02-trust-lineage-chain.md@v0.7](./02-trust-lineage-chain.md) - The five elements of Trust Lineage
 3. [03-operations.md@v0.6](./03-operations.md) - ESTABLISH, DELEGATE, VERIFY, AUDIT operations
 4. [04-integration.md](./04-integration.md) - Integration with MCP and A2A protocols
 5. [05-standalone-sdk.md](./05-standalone-sdk.md) - The Python reference implementation: installation, CLI, enforcement, storage
-6. [06-interoperability.md@v0.6](./06-interoperability.md) - Interoperability: JWT, W3C VC, DID, UCAN, SD-JWT, Biscuit, VerificationBundle
-7. [07-conformance.md@v0.9](./07-conformance.md) - Conformance levels: EATP Compatible, EATP Conformant, EATP Complete
+6. [06-interoperability.md@v0.7](./06-interoperability.md) - Interoperability: JWT, W3C VC, DID, UCAN, SD-JWT, Biscuit, VerificationBundle
+7. [07-conformance.md@v0.10](./07-conformance.md) - Conformance levels: EATP Compatible, EATP Conformant, EATP Complete
 8. [08-algorithm-identifier.md](./08-algorithm-identifier.md) - Algorithm-identifier versioning in signed artifacts (`alg_id` field, canonical-form rule, parent's-algorithm rule, implicit-v1 sunset)
 9. [09-tiered-audit-dispatcher.md](./09-tiered-audit-dispatcher.md) - TieredAuditDispatcher: tier model, dispatch contract, retention, global anchor inheritance
 10. [10-shamir-recovery.md](./10-shamir-recovery.md) - Shamir 3-of-5 recovery ritual: generation, reconstruction, post-recovery posture (forced SUPERVISED + 7-day cooling-off)
@@ -37,16 +37,16 @@ EATP defines the trust infrastructure — cryptographic trust chains, constraint
 | Specification | Version | Date |
 | --- | --- | --- |
 | [00-suite-conformance.md](./00-suite-conformance.md) | v1.2 | 2026-12-24 |
-| [02-trust-lineage-chain.md](./02-trust-lineage-chain.md) | v0.6 (Working Draft) | 2026-12-24 |
+| [02-trust-lineage-chain.md](./02-trust-lineage-chain.md) | v0.7 (Working Draft) | 2026-12-25 |
 | [03-operations.md](./03-operations.md) | v0.6 (Working Draft) | 2026-12-24 |
-| [06-interoperability.md](./06-interoperability.md) | v0.6 (Working Draft) | 2026-12-24 |
-| [07-conformance.md](./07-conformance.md) | v0.9 (Working Draft) | 2026-12-24 |
-| [08-algorithm-identifier.md](./08-algorithm-identifier.md) | v1.4 | 2026-12-24 |
-| [09-tiered-audit-dispatcher.md](./09-tiered-audit-dispatcher.md) | v1.6 | 2026-12-24 |
+| [06-interoperability.md](./06-interoperability.md) | v0.7 (Working Draft) | 2026-12-25 |
+| [07-conformance.md](./07-conformance.md) | v0.10 (Working Draft) | 2026-12-25 |
+| [08-algorithm-identifier.md](./08-algorithm-identifier.md) | v1.5 | 2026-12-25 |
+| [09-tiered-audit-dispatcher.md](./09-tiered-audit-dispatcher.md) | v1.7 | 2026-12-25 |
 | [10-shamir-recovery.md](./10-shamir-recovery.md) | v1.4 | 2026-12-23 |
-| [11-posture-store.md](./11-posture-store.md) | v1.4 | 2026-12-24 |
+| [11-posture-store.md](./11-posture-store.md) | v1.5 | 2026-12-25 |
 | [12-trust-vault-key-binding.md](./12-trust-vault-key-binding.md) | v1.3 | 2026-12-24 |
-| [13-origin-authentication.md](./13-origin-authentication.md) | v1.1 | 2026-12-23 |
+| [13-origin-authentication.md](./13-origin-authentication.md) | v1.2 | 2026-12-25 |
 
 `01`, `04` and `05` are informative and carry no version.
 

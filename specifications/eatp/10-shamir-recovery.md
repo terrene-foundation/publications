@@ -13,7 +13,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.9`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 This specification defines a **ritual** layered on top of an external cryptographic specification. The cryptography itself is delegated upstream and is not redefined here. The boundary is drawn explicitly in §3.
 
@@ -123,13 +123,23 @@ _`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.5` → `@v1.6` on 2026-12-2
 
 _`eatp/11-posture-store.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-24. **Reviewed against** v1.4, which refuses a person's posture history to others (N3-S-09), limits evidence about a person (N3-S-10) and treats a principal as a person until it is shown to be software (N3-S-11). **Basis:** §3.3, N3-E-08, V8, V9 and the members of §6.5 are unchanged. The downgrade of N8-PO-01 stands for a person, because N3-S-10 leaves a recovery as it is for software. N8-PO-03 sends a later upgrade through the evidence flow there, which **now** also needs a notice where the principal is a person or is not shown to be software. V6 is read with a principal shown to be software, as V9 there is._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.6` → `@v0.7` on 2026-12-25. **Reviewed against** v0.7, which says how an anchor's signature is made and written (B-7(i)) and what `lineage_hash` covers (B-7(j)), and closes the signed members of Genesis, Delegation, Constraint Envelope and Capability Attestation records that carry its new format marker (LR-1 to LR-7). **Basis:** the layout of B-7, to which §9.1 is written, is unchanged, and the signature of a ritual record now has one stated form. N8-R-03 is **affected** where it produces a fresh Genesis Record: that record starts a new chain, and the authority issues the live records below it again (LR-7). Where the ritual recovers the same key, nothing is issued again. N8-R-03 says neither, and does not conflict with either._
+
+_`eatp/07-conformance.md` re-pinned `@v0.9` → `@v0.10` on 2026-12-25. **Reviewed against** v0.10, which names SIG-1 to SIG-5 of `eatp/08`, and B-7(j) and the format marker of `eatp/02`, at Levels 1 and 2. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which says what an Ed25519 signature covers, how it is checked and how it is written (§3.5, SIG-1 to SIG-5), adds three error codes and vectors V10 to V12, and has D2a read the date of a Genesis Record from `created`. **Basis:** D1, D2b to D2d, D3 and the scope note of §1 (E3) are unchanged. §9.1 signs a ritual record under D1 and D3, and SIG-1 to SIG-3 now say how that signature is made and written. The new source for the date of a Genesis Record reaches §9.5 only where a legacy parent chains to one, by reference._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which applies the signature rules of `eatp/08` §3.5 to receipts and global anchors (§3.2, §5.2), lets an export carry the lineage object (N9-X-01) and adds V13. **Basis:** the `recovery` tier, N9-S-01, N9-D-02, D4 and clauses 1 to 9 of N9-X-03 are unchanged._
+
+_`eatp/11-posture-store.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which has N3-A-02 take the lineage hash of an anchor that carries `record_format` from `eatp/02` B-7(j). **Basis:** §3.3, N3-E-08, V8, V9 and the members of §6.5 are unchanged. The lineage hash of the downgrade anchor follows `eatp/02` B-7(j), and no clause here computes it._
+
 ## 1. Scope
 
-EATP authority chains terminate at a Genesis Record (`eatp/02-trust-lineage-chain.md@v0.6` (Element 1, Genesis Record)). When the human authority that signed a Genesis Record loses access to its signing key, the chain has no in-protocol recovery path. The EATP Core Thesis (Hong, 2026b) names this as a known limitation: _"Compromised Genesis Authority. If the root human is compromised, the entire chain inherits that compromise."_ Without a specified recovery procedure, the only response is a fresh Genesis Record and the discontinuity of the audit chain.
+EATP authority chains terminate at a Genesis Record (`eatp/02-trust-lineage-chain.md@v0.7` (Element 1, Genesis Record)). When the human authority that signed a Genesis Record loses access to its signing key, the chain has no in-protocol recovery path. The EATP Core Thesis (Hong, 2026b) names this as a known limitation: _"Compromised Genesis Authority. If the root human is compromised, the entire chain inherits that compromise."_ Without a specified recovery procedure, the only response is a fresh Genesis Record and the discontinuity of the audit chain.
 
 This specification defines the **Shamir Recovery Ritual**: the human, organizational, and audit procedure by which an EATP authority's signing-key material is split into k-of-n shards at provisioning time, distributed to named shard-holders, reconstituted from any k shards when needed, and rotated as shard-holders change. The cryptographic construction is delegated to **SLIP-0039** (Trezor Foundation, "Shamir's Secret-Sharing for Mnemonic Codes"). This spec specifies the ritual that wraps SLIP-0039 with EATP-signed audit, posture interaction, and operational guidance.
 
-This specification depends on `eatp/08-algorithm-identifier.md@v1.4` for ritual-record signing, `eatp/09-tiered-audit-dispatcher.md@v1.6` for ritual-record dispatch to the high-retention `recovery` tier, and `eatp/11-posture-store.md@v1.4` for post-recovery posture downgrade and the seven-day cooling-off interval.
+This specification depends on `eatp/08-algorithm-identifier.md@v1.5` for ritual-record signing, `eatp/09-tiered-audit-dispatcher.md@v1.7` for ritual-record dispatch to the high-retention `recovery` tier, and `eatp/11-posture-store.md@v1.5` for post-recovery posture downgrade and the seven-day cooling-off interval.
 
 ### Out of scope
 
@@ -185,7 +195,7 @@ The boundary is clean: SLIP-0039 produces shards; this spec produces an EATP-sig
 
 ### 3.4 Which SLIP-0039 revision, and who tracks it (v1.2)
 
-Delegating a dependency is not the same as pinning it. §3.1 and §3.2 delegate the cryptography upstream and say amendments "will follow upstream; this spec inherits" — which names no revision and assigns the tracking to nobody. `eatp/08-algorithm-identifier.md@v1.4` §1 (E3) already assigns SLIP-0039 versioning to **this spec and EATP-12**, and `eatp/12-trust-vault-key-binding.md` §3.3 (N12-CRY-PIN) pins the **parameters emitted within** a revision without selecting the revision. This section closes that gap on this spec's side and makes the EATP-08 assignment true.
+Delegating a dependency is not the same as pinning it. §3.1 and §3.2 delegate the cryptography upstream and say amendments "will follow upstream; this spec inherits" — which names no revision and assigns the tracking to nobody. `eatp/08-algorithm-identifier.md@v1.5` §1 (E3) already assigns SLIP-0039 versioning to **this spec and EATP-12**, and `eatp/12-trust-vault-key-binding.md` §3.3 (N12-CRY-PIN) pins the **parameters emitted within** a revision without selecting the revision. This section closes that gap on this spec's side and makes the EATP-08 assignment true.
 
 **SLIP-0039 carries no version number.** It is a living document maintained in `satoshilabs/slips` (`slip-0039.md`, "Shamir's Secret-Sharing for Mnemonic Codes", SatoshiLabs / Trezor); it is revised in place and identified by content and by the reference implementations that realize it, not by a `MAJOR.MINOR` label. A pin to SLIP-0039 must therefore name the **revision-distinguishing feature** and the **reference realization**, which is what N8-CRY-02 does.
 
@@ -284,7 +294,7 @@ The required sequence:
 6. **Card formatting**. Shards are formatted onto paper cards per §5.
 7. **Operator initialing**. Operator initials each card in real time; the UI displays the verification word for each shard.
 8. **Read-back**. Operator reads each card back into the UI shard-by-shard. The UI verifies the read-back against the generated shard contents and against the verification word. Discrepancies abort the ritual.
-9. **Record signing**. Once read-back completes, the `RecoveryRitualRecord` (kind = `generation`) is signed under the deployment's current `alg_id` (per `eatp/08-algorithm-identifier.md@v1.4`) and dispatched to the `recovery` tier (per `eatp/09-tiered-audit-dispatcher.md@v1.6`).
+9. **Record signing**. Once read-back completes, the `RecoveryRitualRecord` (kind = `generation`) is signed under the deployment's current `alg_id` (per `eatp/08-algorithm-identifier.md@v1.5`) and dispatched to the `recovery` tier (per `eatp/09-tiered-audit-dispatcher.md@v1.7`).
 10. **Distribution**. Cards are sealed in tamper-evident envelopes for distribution to holders. Operator records each holder's acknowledgement signature on receipt; this acknowledgement is captured separately from the audit record (paper trail).
 
 > **N8-U-01 (read-back required)**: Step 8 (read-back) is REQUIRED. Skipping read-back is non-conforming. The read-back catches printer errors, smudges, and font-rendering problems that would silently corrupt a shard. A corrupted shard's failure mode is delayed (it surfaces only at reconstruction, perhaps years later), so detecting it at generation time is the only practical mitigation.
@@ -317,7 +327,7 @@ The required sequence:
 7. **Reconstruction**. Once k commitment-matching shards are collected, SLIP-0039 reconstruction runs in-process. The master secret is materialized only inside a trusted module (hardware security module, secure enclave, or equivalent local trusted process).
 8. **No plaintext display**. The reconstructed master secret MUST NOT be displayed to the operator in plaintext. Reconstruction either re-establishes the authority's signing key inside a hardware module, or it is consumed directly by the next ritual step (e.g., a fresh Genesis Record signing operation).
 9. **Record signing**. The `RecoveryRitualRecord` (kind = `reconstruction`) is signed and dispatched to the `recovery` tier. If the recovery was triggered by suspected compromise, the record is dual-emitted to the `safety` tier (per §9).
-10. **Posture downgrade**. The principal's effective posture (per `eatp/11-posture-store.md@v1.4`) is downgraded to SUPERVISED across all five dimensions (a dimension that reads `Pseudo-Agent` stays there), and the 7-day cooling-off timer starts. This is **D6** and is specified normatively in §8.
+10. **Posture downgrade**. The principal's effective posture (per `eatp/11-posture-store.md@v1.5`) is downgraded to SUPERVISED across all five dimensions (a dimension that reads `Pseudo-Agent` stays there), and the 7-day cooling-off timer starts. This is **D6** and is specified normatively in §8.
 
 > **N8-R-01 (commitment check)**: Reconstruction MUST verify each input shard against the `shard_commitments` recorded in the latest valid `RecoveryRitualRecord` for the authority. A shard not matching any commitment MUST be rejected with the error code `unknown-shard`. This protects against an attacker presenting a foreign-but-valid SLIP-0039 shard manufactured under a different ritual.
 
@@ -358,17 +368,17 @@ The rotation audit is what turns "the operator changed shard-holders" into a ver
 
 ## 8. Post-recovery semantics — D6
 
-This section specifies **D6** (post-recovery posture and cooling-off), which is owned by this spec and inherited by `eatp/11-posture-store.md@v1.4`.
+This section specifies **D6** (post-recovery posture and cooling-off), which is owned by this spec and inherited by `eatp/11-posture-store.md@v1.5`.
 
 A successfully reconstructed authority is structurally compromised in expectation. The recovery happened because the original key was lost, the original holder was incapacitated, or the original key was compromised. A successful reconstruction restores cryptographic capability but does not restore the operational trust that was disrupted by whatever made recovery necessary.
 
 ### 8.1 Forced SUPERVISED across all five dimensions
 
-> **N8-PO-01 (post-recovery posture downgrade — D6 part 1)**: Immediately after a successful reconstruction (§6.3 step 10), the principal's effective posture (per `eatp/11-posture-store.md@v1.4` §3.3) MUST be set to **SUPERVISED** across all five constraint dimensions: **financial, operational, temporal, data access, communication**. This downgrade applies regardless of pre-recovery posture, with one exception. A dimension that reads `Pseudo-Agent` stays there, because SUPERVISED would raise it. The downgrade is not a recommendation; it is a normative consequence of reconstruction.
+> **N8-PO-01 (post-recovery posture downgrade — D6 part 1)**: Immediately after a successful reconstruction (§6.3 step 10), the principal's effective posture (per `eatp/11-posture-store.md@v1.5` §3.3) MUST be set to **SUPERVISED** across all five constraint dimensions: **financial, operational, temporal, data access, communication**. This downgrade applies regardless of pre-recovery posture, with one exception. A dimension that reads `Pseudo-Agent` stays there, because SUPERVISED would raise it. The downgrade is not a recommendation; it is a normative consequence of reconstruction.
 
 The five dimensions correspond to the EATP constraint envelope (Hong, 2026b). Forcing SUPERVISED on all five is broader than forcing it on a subset, because subsets create gaps that an attacker who induced the recovery can exploit.
 
-The PostureStore write path that implements this downgrade is `set_posture(supervised)` tagged with `kind=post-recovery`, applied atomically across all five dimensions. The cross-spec conformance vector V8 in `eatp/11-posture-store.md@v1.4` tests this write path; this spec's V5 (§11) tests the same write path from the recovery-side. EATP-11 v1.1 N3-A-04a states the sealed-tier interlock that keeps this write path performable against an indefinitely-sealed `recovery` tier; its V8(b) exercises it, and this spec's V5 inherits that guarantee.
+The PostureStore write path that implements this downgrade is `set_posture(supervised)` tagged with `kind=post-recovery`, applied atomically across all five dimensions. The cross-spec conformance vector V8 in `eatp/11-posture-store.md@v1.5` tests this write path; this spec's V5 (§11) tests the same write path from the recovery-side. EATP-11 v1.1 N3-A-04a states the sealed-tier interlock that keeps this write path performable against an indefinitely-sealed `recovery` tier; its V8(b) exercises it, and this spec's V5 inherits that guarantee.
 
 ### 8.2 Seven-day cooling-off interval
 
@@ -384,7 +394,7 @@ The cooling-off interval is a **floor**, not a ceiling. Deployments MAY require 
 
 ### 8.3 Re-earned upgrades follow the EATP-11 evidence flow
 
-> **N8-PO-03 (re-earned upgrades — D6 part 3)**: After the cooling-off interval elapses, posture upgrades follow the normal evidence-based flow specified in `eatp/11-posture-store.md@v1.4`. The pre-recovery posture is **not** restored automatically. Each dimension is upgraded independently as evidence accumulates, per the PostureStore's per-dimension evidence model.
+> **N8-PO-03 (re-earned upgrades — D6 part 3)**: After the cooling-off interval elapses, posture upgrades follow the normal evidence-based flow specified in `eatp/11-posture-store.md@v1.5`. The pre-recovery posture is **not** restored automatically. Each dimension is upgraded independently as evidence accumulates, per the PostureStore's per-dimension evidence model.
 
 This is the operational consequence of D6: recovery does not "undo" itself with the passage of time. The principal must demonstrate trust under SUPERVISED before any dimension is upgraded, and the demonstration follows the same evidence path that any SUPERVISED principal walks. Recovery puts the principal back at the start of the trust-earning sequence with the cooling-off interval as the minimum starting time.
 
@@ -400,11 +410,11 @@ The override is a deliberately narrow escape hatch. It exists because some recov
 
 ## 9. Audit integration
 
-This section specifies how recovery events integrate with the TieredAuditDispatcher specified in `eatp/09-tiered-audit-dispatcher.md@v1.6`. It inherits **D4** (global anchor mandatory, witness binding by conformance level) from EATP-09.
+This section specifies how recovery events integrate with the TieredAuditDispatcher specified in `eatp/09-tiered-audit-dispatcher.md@v1.7`. It inherits **D4** (global anchor mandatory, witness binding by conformance level) from EATP-09.
 
 ### 9.1 RecoveryRitualRecord schema
 
-A `RecoveryRitualRecord` is an Audit Anchor of subtype `recovery_ritual`, signed under the deployment's current `alg_id` per `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.4`. It may use either framing of `eatp/02-trust-lineage-chain.md@v0.6` B-7. Its `event_payload` carries the common members of every anchor under `record_format` `"eatp-record-1"` (`eatp/02` B-7(c)), and the members below. This section is the profile of that subtype.
+A `RecoveryRitualRecord` is an Audit Anchor of subtype `recovery_ritual`, signed under the deployment's current `alg_id` per `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.5`. It may use either framing of `eatp/02-trust-lineage-chain.md@v0.7` B-7. Its `event_payload` carries the common members of every anchor under `record_format` `"eatp-record-1"` (`eatp/02` B-7(c)), and the members below. This section is the profile of that subtype.
 
 | Member | Type | Content |
 | --- | --- | --- |
@@ -436,7 +446,7 @@ The one exception to these rules on `null` is in N8-A-08.
 
 **Tier, severity and outcome.** The anchor goes to the `recovery` tier (N8-A-01). Where `suspected_compromise` is `true` (N8-A-02) or `posture_override` is present (N8-PO-04), a second anchor goes to the `safety` tier. The two differ only in `tier` and in the members that identify or place an anchor. `severity` and `verification_level` are `null`. `outcome` has exactly two members: `status`, which is `completed`, and `result`, which is the value of `kind`.
 
-`previous_anchor_hash` chains the record to the previous anchor in the recovery tier (`binding D1 from eatp/08-algorithm-identifier.md@v1.4`). Where that parent is a legacy record, §9.5 states the resolution that precedes the hash.
+`previous_anchor_hash` chains the record to the previous anchor in the recovery tier (`binding D1 from eatp/08-algorithm-identifier.md@v1.5`). Where that parent is a legacy record, §9.5 states the resolution that precedes the hash.
 
 > **N8-A-03 (no person is identified in clear)**: No signed member of a `RecoveryRitualRecord` may contain a person's name, email address, telephone number or other contact detail, or a hash of any of these other than a commitment under N8-A-04. This covers identifiers, `evidence` and any free text. An identifier MUST NOT be built from a name or contact detail. An emitter MUST refuse to sign, with `identity-in-clear`, a record that contains `name_hint` or `contact_hash`, a string in `operator`, `ritual_witnesses`, `shard_holders` or `posture_override.authorised_by`, or an `@` in any identifier. That test catches the common forms and not every name; the obligation covers all of them.
 >
@@ -485,7 +495,7 @@ The one exception to these rules on `null` is in N8-A-08.
 >
 > To remove one person's details after N8-A-06 permits it, the deployment destroys every copy of that person's disclosures, backups included. The record is not touched.
 
-> **N8-A-09 (records signed before v1.4)**: A record signed under an earlier version keeps its bytes and its layout, and verifies as it did then. It MUST NOT be rewritten, re-signed or masked in storage. A verifier MUST NOT infer the version from which members are present; the rule for a record without `record_format` is `eatp/02` B-0a. A tool that displays such a record SHOULD hide `name_hint`, `operator`, `witnesses` and `contact_hash` from a reader with no need for them. An export either contains the whole record or omits it. An export that omits one MUST say so, and does not satisfy N9-X-03 of `eatp/09-tiered-audit-dispatcher.md@v1.6` for that range.
+> **N8-A-09 (records signed before v1.4)**: A record signed under an earlier version keeps its bytes and its layout, and verifies as it did then. It MUST NOT be rewritten, re-signed or masked in storage. A verifier MUST NOT infer the version from which members are present; the rule for a record without `record_format` is `eatp/02` B-0a. A tool that displays such a record SHOULD hide `name_hint`, `operator`, `witnesses` and `contact_hash` from a reader with no need for them. An export either contains the whole record or omits it. An export that omits one MUST say so, and does not satisfy N9-X-03 of `eatp/09-tiered-audit-dispatcher.md@v1.7` for that range.
 >
 > A later reconstruction may check shards against an earlier record. The digests are compared as values, whether or not they carry a `sha256:` prefix. The emitter takes the people from the earlier record, resolves them to the registry, and makes new commitments for the new record.
 
@@ -493,13 +503,13 @@ An example is vector V10 (§11).
 
 ### 9.2 Dispatch to the recovery tier
 
-> **N8-A-01 (recovery tier dispatch)**: Every `RecoveryRitualRecord` MUST be dispatched to the `recovery` tier of the TieredAuditDispatcher per `eatp/09-tiered-audit-dispatcher.md@v1.6`. The recovery tier is configured for high-importance, long-retention, append-only, sealed storage; per EATP-09 N9-S-01 the indefinite seal blocks `rotate()`/compaction but **not** `dispatch()`, so recovery anchors remain dispatchable for the life of the seal. The correct-tier obligation is satisfied by **targeting `tier="recovery"` at the call site**; EATP-09 defines no `info` tier and no `wrong-tier` code, and a record presenting an unrecognized tier name is rejected by the dispatcher with **`unknown-tier`** (EATP-09 N9-D-02). A conformant ritual MUST NOT rely on a `wrong-tier` outcome.
+> **N8-A-01 (recovery tier dispatch)**: Every `RecoveryRitualRecord` MUST be dispatched to the `recovery` tier of the TieredAuditDispatcher per `eatp/09-tiered-audit-dispatcher.md@v1.7`. The recovery tier is configured for high-importance, long-retention, append-only, sealed storage; per EATP-09 N9-S-01 the indefinite seal blocks `rotate()`/compaction but **not** `dispatch()`, so recovery anchors remain dispatchable for the life of the seal. The correct-tier obligation is satisfied by **targeting `tier="recovery"` at the call site**; EATP-09 defines no `info` tier and no `wrong-tier` code, and a record presenting an unrecognized tier name is rejected by the dispatcher with **`unknown-tier`** (EATP-09 N9-D-02). A conformant ritual MUST NOT rely on a `wrong-tier` outcome.
 
 The recovery tier's retention is intentionally indefinite. A recovery event from 2027 may be relevant to an investigation in 2037; the audit trail must preserve it.
 
 ### 9.3 Global anchor inheritance
 
-Per **D4** (`binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.6`), recovery records contribute to the global anchor at the dispatcher's configured interval. At Conformant level, the dispatcher's signature on the global anchor is sufficient. At Complete level, external witness binding is REQUIRED. This spec adds no further requirements on top of EATP-09's D4.
+Per **D4** (`binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7`), recovery records contribute to the global anchor at the dispatcher's configured interval. At Conformant level, the dispatcher's signature on the global anchor is sufficient. At Complete level, external witness binding is REQUIRED. This spec adds no further requirements on top of EATP-09's D4.
 
 ### 9.4 Dual-emit on suspected compromise
 
@@ -509,7 +519,7 @@ This is the ritual-level analogue of the override audit in §8.4: events that to
 
 ### 9.5 Inherited algorithm rules
 
-Per **D1** (parent's-algorithm-and-canonical-form rule, `binding D1 from eatp/08-algorithm-identifier.md@v1.4`), the `previous_anchor_hash` field MUST be computed under the previous anchor's `alg_id` and canonical form. Per **D2a/b/c/d** (`binding D2a/b/c/d from eatp/08-algorithm-identifier.md@v1.4`), every `RecoveryRitualRecord` emitted post-adoption MUST carry `alg_id` as a top-level JSON string registry token (EATP-08 §3.1).
+Per **D1** (parent's-algorithm-and-canonical-form rule, `binding D1 from eatp/08-algorithm-identifier.md@v1.5`), the `previous_anchor_hash` field MUST be computed under the previous anchor's `alg_id` and canonical form. Per **D2a/b/c/d** (`binding D2a/b/c/d from eatp/08-algorithm-identifier.md@v1.5`), every `RecoveryRitualRecord` emitted post-adoption MUST carry `alg_id` as a top-level JSON string registry token (EATP-08 §3.1).
 
 For a record in the layout of §9.1, two of these rules take the form `eatp/02` B-7 gives them. In substrate framing `alg_id` is carried as `event_payload.alg_id`. A parent that carries `record_format` is hashed as B-7(b-bis) states.
 
@@ -568,7 +578,7 @@ This is consistent with the EATP Core Thesis's habit of naming honest limitation
 
 ## 11. Conformance vectors
 
-A conformant implementation MUST pass all ten vectors at the **Conformant** level. Vectors V5 and V6 jointly test D6 and cross-reference the corresponding PostureStore vectors in `eatp/11-posture-store.md@v1.4`.
+A conformant implementation MUST pass all ten vectors at the **Conformant** level. Vectors V5 and V6 jointly test D6 and cross-reference the corresponding PostureStore vectors in `eatp/11-posture-store.md@v1.5`.
 
 ### V1 — generate-3of5
 
@@ -593,21 +603,21 @@ A conformant implementation MUST pass all ten vectors at the **Conformant** leve
 ### V5 — post-recovery-supervised (D6 part 1)
 
 **Inputs**: A successful reconstruction ritual completes for a principal that had AUTONOMOUS posture on all five dimensions immediately before reconstruction.
-**Expected**: Immediately after reconstruction (within the atomic write window), the principal's posture is SUPERVISED on all five dimensions: financial, operational, temporal, data access, communication. The PostureStore reflects this state. The cross-spec conformance vector V8 in `eatp/11-posture-store.md@v1.4` (`post-recovery-write-path`) tests the same write from the PostureStore side. This spec's V5 and EATP-11's V8 MUST agree on the observable state. In a second run, `communication` is at `Pseudo-Agent` immediately before reconstruction. It is still at `Pseudo-Agent` afterwards, and the other four dimensions are SUPERVISED (N8-PO-01).
+**Expected**: Immediately after reconstruction (within the atomic write window), the principal's posture is SUPERVISED on all five dimensions: financial, operational, temporal, data access, communication. The PostureStore reflects this state. The cross-spec conformance vector V8 in `eatp/11-posture-store.md@v1.5` (`post-recovery-write-path`) tests the same write from the PostureStore side. This spec's V5 and EATP-11's V8 MUST agree on the observable state. In a second run, `communication` is at `Pseudo-Agent` immediately before reconstruction. It is still at `Pseudo-Agent` afterwards, and the other four dimensions are SUPERVISED (N8-PO-01).
 
-**Cross-reference**: `eatp/11-posture-store.md@v1.4 V8 (post-recovery-write-path)`.
+**Cross-reference**: `eatp/11-posture-store.md@v1.5 V8 (post-recovery-write-path)`.
 
 ### V6 — post-recovery-cooling-off (D6 part 2)
 
-**Inputs**: A successful reconstruction ritual completes at time T. At time T + 6 days (less than 7 days), an operator attempts to upgrade the principal's posture on any dimension from SUPERVISED to a higher posture, supplying valid evidence gathered since the reconstruction, with an `EvidenceBasis` that satisfies `eatp/11-posture-store.md@v1.4` N3-E-08.
-**Expected**: The upgrade attempt MUST be rejected with the error code `recovery-cooling-off-active`. The PostureStore MUST emit an audit anchor recording the rejected attempt, of subtype `posture_transition_rejected` (`eatp/11-posture-store.md@v1.4` §6.5). The principal's posture remains SUPERVISED. At time T + 7 days + ε, the same evidence MUST be acceptable for an upgrade decision (the cooling-off floor has elapsed) while its configuration is still registered and its `valid_until` has not been reached, subject to the PostureStore's normal evidence flow. The cross-spec conformance vector V9 in `eatp/11-posture-store.md@v1.4` (`recovery-cooling-off`) tests the same rejection from the PostureStore side.
+**Inputs**: A successful reconstruction ritual completes at time T. At time T + 6 days (less than 7 days), an operator attempts to upgrade the principal's posture on any dimension from SUPERVISED to a higher posture, supplying valid evidence gathered since the reconstruction, with an `EvidenceBasis` that satisfies `eatp/11-posture-store.md@v1.5` N3-E-08.
+**Expected**: The upgrade attempt MUST be rejected with the error code `recovery-cooling-off-active`. The PostureStore MUST emit an audit anchor recording the rejected attempt, of subtype `posture_transition_rejected` (`eatp/11-posture-store.md@v1.5` §6.5). The principal's posture remains SUPERVISED. At time T + 7 days + ε, the same evidence MUST be acceptable for an upgrade decision (the cooling-off floor has elapsed) while its configuration is still registered and its `valid_until` has not been reached, subject to the PostureStore's normal evidence flow. The cross-spec conformance vector V9 in `eatp/11-posture-store.md@v1.5` (`recovery-cooling-off`) tests the same rejection from the PostureStore side.
 
-**Cross-reference**: `eatp/11-posture-store.md@v1.4 V9 (recovery-cooling-off)`.
+**Cross-reference**: `eatp/11-posture-store.md@v1.5 V9 (recovery-cooling-off)`.
 
 ### V7 — recovery-audit-anchor
 
 **Inputs**: A generation ritual followed by a reconstruction ritual, each emitting a `RecoveryRitualRecord`.
-**Expected**: Both records appear in the `recovery` tier (per N8-A-01). Both records carry `alg_id` (per `binding D2b from eatp/08-algorithm-identifier.md@v1.4`). The reconstruction record's `previous_anchor_hash` is computed under the generation record's `alg_id` and canonical form (per `binding D1 from eatp/08-algorithm-identifier.md@v1.4`). Both records are included in the dispatcher's next global anchor (per `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.6`). Implementations claiming Complete-level conformance MUST additionally emit external witness binding for the global anchor.
+**Expected**: Both records appear in the `recovery` tier (per N8-A-01). Both records carry `alg_id` (per `binding D2b from eatp/08-algorithm-identifier.md@v1.5`). The reconstruction record's `previous_anchor_hash` is computed under the generation record's `alg_id` and canonical form (per `binding D1 from eatp/08-algorithm-identifier.md@v1.5`). Both records are included in the dispatcher's next global anchor (per `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7`). Implementations claiming Complete-level conformance MUST additionally emit external witness binding for the global anchor.
 
 ### V8 — trezor-wordlist-roundtrip
 
@@ -729,12 +739,12 @@ The 19 disclosures are numbered in the order of `people`, and within each entry 
 
 - SLIP-0039 (Trezor Foundation, "Shamir's Secret-Sharing for Mnemonic Codes") — upstream cryptographic specification this spec layers a ritual upon. Cite the version current at draft time.
 - [EATP Core Thesis](https://github.com/terrene-foundation/publications/blob/main/EATP-Core-Thesis.md) (Hong, 2026b) — names "Compromised Genesis Authority" as an honest limitation; this spec is the recovery primitive that addresses it.
-- `eatp/02-trust-lineage-chain.md@v0.6` — Genesis Record specification (Element 1). Recovery rituals may produce a fresh Genesis Record per N8-R-03.
-- `eatp/02-trust-lineage-chain.md@v0.6` — chain semantics inherited via `previous_anchor_hash`.
-- `eatp/07-conformance.md@v0.9` — conformance level taxonomy.
-- `eatp/08-algorithm-identifier.md@v1.4` — `binding D1, D2a/b/c/d, D3 from eatp/08-algorithm-identifier.md@v1.4`. RecoveryRitualRecord signing inherits algorithm-id versioning; D2d (§4.5) governs a pre-registry-form chained parent per §9.5.
-- `eatp/09-tiered-audit-dispatcher.md@v1.6` — `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.6`. Recovery tier dispatch and global anchor inheritance.
-- `eatp/11-posture-store.md@v1.4` — D6 inheritor. V5 of this spec cross-references EATP-11 V8 (`post-recovery-write-path`); V6 of this spec cross-references EATP-11 V9 (`recovery-cooling-off`).
+- `eatp/02-trust-lineage-chain.md@v0.7` — Genesis Record specification (Element 1). Recovery rituals may produce a fresh Genesis Record per N8-R-03.
+- `eatp/02-trust-lineage-chain.md@v0.7` — chain semantics inherited via `previous_anchor_hash`.
+- `eatp/07-conformance.md@v0.10` — conformance level taxonomy.
+- `eatp/08-algorithm-identifier.md@v1.5` — `binding D1, D2a/b/c/d, D3 from eatp/08-algorithm-identifier.md@v1.5`. RecoveryRitualRecord signing inherits algorithm-id versioning; D2d (§4.5) governs a pre-registry-form chained parent per §9.5.
+- `eatp/09-tiered-audit-dispatcher.md@v1.7` — `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7`. Recovery tier dispatch and global anchor inheritance.
+- `eatp/11-posture-store.md@v1.5` — D6 inheritor. V5 of this spec cross-references EATP-11 V8 (`post-recovery-write-path`); V6 of this spec cross-references EATP-11 V9 (`recovery-cooling-off`).
 - RFC 2119, RFC 8174 — normative keyword conventions.
 - RFC 8785 — JSON Canonicalization Scheme (JCS), used for the `RecoveryRitualRecord` signed-payload canonical form per inherited D3.
 - RFC 9901 — *Selective Disclosure for JSON Web Tokens*, November 2025. The commitments of N8-A-04 encode and hash as it does, and write the digest differently.
@@ -749,7 +759,7 @@ There are no deployed Foundation-level Shamir rituals at the time of this spec's
 - **Records signed before v1.4**: they keep their bytes, their layout and any names they contain (N8-A-09). They remain the source of holders and `shard_commitments` for a reconstruction until a new `generation` record supersedes them.
 - **Hardware wallets**: Trezor and other SLIP-0039-compatible devices MAY hold or reconstruct shards generated under this spec. The spec deliberately uses SLIP-0039 for this interop (N8-P-01).
 
-The forward-compatibility consideration: when EATP rotates the primary signature algorithm (e.g., to `eatp-v2.ml-dsa` per `eatp/08-algorithm-identifier.md@v1.4` §3.3), historical `RecoveryRitualRecord`s signed under earlier `alg_id`s remain verifiable via the parent's-algorithm-and-canonical-form rule (D1). SLIP-0039 itself is independent of EATP's algorithm rotation; a SLIP-0039 amendment to a post-quantum-secure construction would be inherited automatically once SLIP-0039 publishes it.
+The forward-compatibility consideration: when EATP rotates the primary signature algorithm (e.g., to `eatp-v2.ml-dsa` per `eatp/08-algorithm-identifier.md@v1.5` §3.3), historical `RecoveryRitualRecord`s signed under earlier `alg_id`s remain verifiable via the parent's-algorithm-and-canonical-form rule (D1). SLIP-0039 itself is independent of EATP's algorithm rotation; a SLIP-0039 amendment to a post-quantum-secure construction would be inherited automatically once SLIP-0039 publishes it.
 
 ## 14. Security considerations
 
@@ -770,10 +780,10 @@ The following relationships hold:
 
 | Decision                                   | Owned by  | Inherited by this spec  | Citation                                                                  |
 | ------------------------------------------ | --------- | ----------------------- | ------------------------------------------------------------------------- |
-| D1 — parent's algorithm and canonical form | EATP-08  | Yes (§9.5)              | `binding D1 from eatp/08-algorithm-identifier.md@v1.4`                  |
-| D2a/b/c/d — dated implicit-v1 and pre-registry explicit form, witnessed | EATP-08  | Yes (§9.5) | `binding D2a/b/c/d from eatp/08-algorithm-identifier.md@v1.4`          |
-| D3 — `alg_id` first under JCS              | EATP-08  | Yes (§9.1)              | `binding D3 from eatp/08-algorithm-identifier.md@v1.4`                  |
-| D4 — global anchor; witness by conformance | EATP-09  | Yes (§9.3)              | `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.6`                 |
+| D1 — parent's algorithm and canonical form | EATP-08  | Yes (§9.5)              | `binding D1 from eatp/08-algorithm-identifier.md@v1.5`                  |
+| D2a/b/c/d — dated implicit-v1 and pre-registry explicit form, witnessed | EATP-08  | Yes (§9.5) | `binding D2a/b/c/d from eatp/08-algorithm-identifier.md@v1.5`          |
+| D3 — `alg_id` first under JCS              | EATP-08  | Yes (§9.1)              | `binding D3 from eatp/08-algorithm-identifier.md@v1.5`                  |
+| D4 — global anchor; witness by conformance | EATP-09  | Yes (§9.3)              | `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7`                 |
 | D6 — post-recovery posture + 7-day cooling | this spec | Owned (§8); cited by EATP-11 | this spec, §8 (cite as `binding D6 from eatp/10-shamir-recovery.md@v1.4`) |
 
 **D6 is unchanged from v1.0 to v1.1** (the v1.1 erratum touches V1, N8-R-04, and the N8-A-01 `wrong-tier` strike only — not D6). The current citation form is `binding D6 from eatp/10-shamir-recovery.md@v1.4`. The "Pin" column records each consumer's pin as of v1.4. **v1.3 amends D6** (§0.1.3, A3), so a consumer that relies on N8-PO-01 re-validates against v1.3. v1.4 leaves D6 unchanged.

@@ -1,9 +1,9 @@
 # EATP-11: PostureStore and PostureEvidence
 
-**Status**: Published; v1.4 amendment (supersedes v1.3)
-**Version**: 1.4
-**Date**: 2026-12-24
-**Supersedes**: v1.3 (2026-12-23), v1.2 (2026-12-23), v1.1.1 (2026-08-25), v1.1 (2026-08-23), v1.0 (2026-04-26)
+**Status**: Published; v1.5 erratum (supersedes v1.4)
+**Version**: 1.5
+**Date**: 2026-12-25
+**Supersedes**: v1.4 (2026-12-24), v1.3 (2026-12-23), v1.2 (2026-12-23), v1.1.1 (2026-08-25), v1.1 (2026-08-23), v1.0 (2026-04-26)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 
@@ -13,9 +13,9 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.9`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
-This spec inherits the suite-level cross-cutting decisions D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.4`, D4 from `eatp/09-tiered-audit-dispatcher.md@v1.6`, and D6 from `eatp/10-shamir-recovery.md@v1.4`. **This spec's dependence on EATP-09 is not D4 alone:** N3-A-04, N3-A-04a and N3-A-05 also depend on that spec's §3.4 seal semantics, its §4.1 tier set and sealing policies, and the sealed-tier dispatch-acceptance interlock **N9-S-01**, so an EATP-09 amendment touching those surfaces forces re-validation here even when D4 is unchanged. It owns D5 (effective-posture function and downgrade dominance). Citations are version-pinned per `eatp/00-suite-conformance.md` §3.
+This spec inherits the suite-level cross-cutting decisions D1, D2a/b/c/d, D3 from `eatp/08-algorithm-identifier.md@v1.5`, D4 from `eatp/09-tiered-audit-dispatcher.md@v1.7`, and D6 from `eatp/10-shamir-recovery.md@v1.4`. **This spec's dependence on EATP-09 is not D4 alone:** N3-A-04, N3-A-04a and N3-A-05 also depend on that spec's §3.4 seal semantics, its §4.1 tier set and sealing policies, and the sealed-tier dispatch-acceptance interlock **N9-S-01**, so an EATP-09 amendment touching those surfaces forces re-validation here even when D4 is unchanged. It owns D5 (effective-posture function and downgrade dominance). Citations are version-pinned per `eatp/00-suite-conformance.md` §3.
 
 ## 0.1 Errata summary (v1.1)
 
@@ -117,6 +117,18 @@ New vector V14, at the **Conformant** level. The expected results of the others 
 
 Origin: principle GP-27 of the Foundation's expert corpus.
 
+### 0.1.5 Errata summary (v1.5)
+
+A MINOR erratum. No fixture, member or posture rule changes.
+
+| Erratum | Defect in v1.4 | Resolution in v1.5 |
+| --- | --- | --- |
+| **E22** (two algorithms for one hash) | N3-A-02 computed the lineage hash under the algorithm of a parent record. `eatp/02` B-7(j), from its v0.7, defines the input of that hash and computes it under the anchor's own algorithm. | On an anchor that carries `record_format`, **N3-A-02** follows B-7(j). An earlier anchor keeps the rule it was issued under. |
+
+**What an existing deployment must do.** Verifiers accept a lineage hash made as B-7(j) states; stores then compute it so on new anchors. The value on an anchor already issued does not change. Where every record and anchor uses `eatp-v1`, the algorithm was the same under both rules.
+
+**Amendment-issue** (per `eatp/00-suite-conformance.md` §3.2). Citing specifications requiring re-validation: EATP-00, EATP-02, EATP-03, EATP-07, EATP-09, EATP-10, EATP-12, PACT-01 to PACT-07 and `interoperability/02`. **D5** is unchanged.
+
 ### 0.2 Pin register
 
 Cross-spec citations in this document whose pinned version diverges from the cited spec's current
@@ -165,6 +177,14 @@ _`eatp/03-operations.md` re-pinned `@v0.5` → `@v0.6` on 2026-12-24. **Reviewed
 
 _`eatp/08-algorithm-identifier.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-24. **Reviewed against** v1.4, which does not count a witness run by the Foundation for an adoption or first-v2 marker (D2c, §4.3). **Basis:** D1 and D3, used by N3-A-02 and N3-E-03, are unchanged. N3-A-02 leaves the acceptance of a legacy parent to EATP-08 §5.1, so who may witness its marker is settled there._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.6` → `@v0.7` on 2026-12-25. **Reviewed against** v0.7, which says how an anchor's signature is made and written (B-7(i)) and what `lineage_hash` covers (B-7(j)), and closes the signed members of Genesis, Delegation, Constraint Envelope and Capability Attestation records that carry its new format marker (LR-1 to LR-7). **Basis:** N3-A-02 is **affected**, because it said how a lineage hash is computed and B-7(j) now defines it. The new N3-A-02 is the re-validation. Elements 2 and 3, the adoption date of B-0b and the layout that §6.5 takes from B-7 are unchanged._
+
+_`eatp/07-conformance.md` re-pinned `@v0.9` → `@v0.10` on 2026-12-25. **Reviewed against** v0.10, which names SIG-1 to SIG-5 of `eatp/08`, and B-7(j) and the format marker of `eatp/02`, at Levels 1 and 2. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which says what an Ed25519 signature covers, how it is checked and how it is written (§3.5, SIG-1 to SIG-5), adds three error codes and vectors V10 to V12, and has D2a read the date of a Genesis Record from `created`. **Basis:** D1 and D3, used by N3-A-02 and N3-E-03, are unchanged. So are the algorithm and the form that §5.1 resolves for a legacy parent; its new step 4 only adds the signature check of §3.5. SIG-1 to SIG-3 now say how a transition anchor is signed; no clause here said otherwise._
+
+_`eatp/09-tiered-audit-dispatcher.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Reviewed against** v1.7, which applies the signature rules of `eatp/08` §3.5 to receipts and global anchors (§3.2, §5.2), lets an export carry the lineage object (N9-X-01) and adds V13. **Basis:** D4, N9-S-01, §3.4 and the tier set of §4.1 are unchanged. The new checks concern signatures and exports, which this spec leaves to that one._
+
 ## 1. Scope
 
 EATP defines the five trust postures (Pseudo-Agent, Supervised, Shared Planning, Continuous Insight, Delegated) as a structural element of the verification gradient. The thesis specifies the postures, the upgrade-on-performance and instant-downgrade dynamics, and the human-on-the-loop relationship between operators and postured principals. It does not specify how postures are persisted, how per-dimension postures interact, how transitions are audited, or how an evaluator collects and signs the evidence on which an upgrade rests.
@@ -181,8 +201,8 @@ This spec does **not** specify: the policy that decides whether evidence justifi
 
 ### Out of scope
 
-- Cryptographic specification of the algorithms used to hash evidence (delegated to `eatp/08-algorithm-identifier.md@v1.4`).
-- Tiered retention semantics for posture transition records (delegated to `eatp/09-tiered-audit-dispatcher.md@v1.6`).
+- Cryptographic specification of the algorithms used to hash evidence (delegated to `eatp/08-algorithm-identifier.md@v1.5`).
+- Tiered retention semantics for posture transition records (delegated to `eatp/09-tiered-audit-dispatcher.md@v1.7`).
 - The Shamir recovery flow that triggers post-recovery write paths (delegated to `eatp/10-shamir-recovery.md@v1.4`).
 - McpGovernanceEnforcer's per-call posture lookup (delegated to PACT-04; this spec exposes the lookup surface).
 - ENVELOPE.md's per-dimension posture preconditions (delegated to PACT-05; this spec exposes the value vocabulary).
@@ -208,7 +228,7 @@ This three-way split (lift to MUST, add as non-breaking extension, explicitly ma
 EATP v2.2 (Hong, 2026b) treats posture as a property of a principal but does not say where that property lives, who writes it, or how it is read at decision time. Three independent failures motivate this specification:
 
 1. **No persistence contract**. The reference implementation exposes a four-method `PostureStore` Protocol (`get_posture`, `set_posture`, `get_history`, `record_transition`). Unless a specification makes it a normative requirement, a second implementation could expose any shape it pleases. Cross-implementation parity then depends on accident.
-2. **No per-dimension semantics**. The five constraint dimensions (Financial, Operational, Temporal, Data Access, Communication) are defined in EATP `02-trust-lineage-chain.md@v0.6` Element 3. Per-dimension posture is implied by the dimension-scoped delegation language but never stated. An organization that wants AUTONOMOUS posture on financial operations and SUPERVISED on data access has no normative surface to express it.
+2. **No per-dimension semantics**. The five constraint dimensions (Financial, Operational, Temporal, Data Access, Communication) are defined in EATP `02-trust-lineage-chain.md@v0.7` Element 3. Per-dimension posture is implied by the dimension-scoped delegation language but never stated. An organization that wants AUTONOMOUS posture on financial operations and SUPERVISED on data access has no normative surface to express it.
 3. **No effective-posture function**. When an operation touches more than one dimension, the spec must say which posture governs. The intuition is "most restrictive wins". The trap is the fallback chain: an unset per-dimension entry can leak through to a permissive overall posture and silently bypass the most-restrictive intuition. Without a single formalized function, two implementations can produce different effective postures for the same inputs and both claim conformance. §10.1 describes the attack.
 
 A reference implementation already exists. The `kailash/trust/posture/` package of kailash-py ships `TrustPosture`, `PostureTransition`, `PostureTransitionRequest`, `TransitionResult`, `PostureEvidence`, `PostureEvaluationResult`, the `PostureStore` Protocol, and a `SQLitePostureStore` backend with WAL journal mode and 0o600 permissions. That reference creates ratification pressure: choices that the impl made without a spec become de facto normative through conformance fixtures. This document addresses that pressure by enumerating exactly which kailash-py choices are MUST, SHOULD, or MAY (§7) so future implementations have a textual specification rather than an implementation to read.
@@ -395,7 +415,7 @@ class PostureEvidence:
 
 The `reason` field is a free-form human-readable string. The evaluator is responsible for writing a reason that survives audit review six months later. Where it concerns a person, that person reads it (N3-S-10). Implementations MUST NOT enforce a structure on `reason`; the field is the authentic-voice surface.
 
-The `delegation_record_id` field references the Delegation Record under whose authority the evaluator collected the evidence. When present, it lets the audit trail trace a posture transition back into the lineage chain (per EATP `02-trust-lineage-chain.md@v0.6`). Implementations SHOULD populate this field whenever the evaluator's authority derives from a Delegation Record; implementations MAY omit it for evidence collected under direct human authority (Trigger 2: manual request).
+The `delegation_record_id` field references the Delegation Record under whose authority the evaluator collected the evidence. When present, it lets the audit trail trace a posture transition back into the lineage chain (per EATP `02-trust-lineage-chain.md@v0.7`). Implementations SHOULD populate this field whenever the evaluator's authority derives from a Delegation Record; implementations MAY omit it for evidence collected under direct human authority (Trigger 2: manual request).
 
 ### 4.2 Hash anchor
 
@@ -403,11 +423,11 @@ The `hash_anchor` field carries an algorithm-tagged hash of the canonical eviden
 
 > **N3-E-03 (hash anchor format)**: When `hash_anchor` is present, it MUST be of the form `<alg_id>:<hex>` where:
 >
-> - `<alg_id>` is a registry token whose `eatp/08-algorithm-identifier.md@v1.4` §3.3 row carries Status **Active**. A token whose row is **Reserved** or **Reserved-Unregistered** (`eatp-v1.1`, `eatp-v2`) is undispatchable under that spec's §3.3 and §5.1 step 2 and MUST NOT be written into a `hash_anchor`; a verifier presented with one MUST reject the evidence with `unsupported-algorithm`. The deprecated pre-registry literal `ed25519+sha256` is not a registry token and is likewise rejected with `unsupported-algorithm`. **The D2d pre-registry acceptance path (EATP-08 §4.5) does not reach this surface**: D2d recognises exactly two encodings of the wire `alg_id` *field* — a signed nested object, and unsigned `algorithm` metadata — whereas a `hash_anchor` prefix is a signed top-level string, which §5.1 step 2 matches against the registry and which a witness MUST NOT rescue (§4.5 exhaustiveness note).
+> - `<alg_id>` is a registry token whose `eatp/08-algorithm-identifier.md@v1.5` §3.3 row carries Status **Active**. A token whose row is **Reserved** or **Reserved-Unregistered** (`eatp-v1.1`, `eatp-v2`) is undispatchable under that spec's §3.3 and §5.1 step 2 and MUST NOT be written into a `hash_anchor`; a verifier presented with one MUST reject the evidence with `unsupported-algorithm`. The deprecated pre-registry literal `ed25519+sha256` is not a registry token and is likewise rejected with `unsupported-algorithm`. **The D2d pre-registry acceptance path (EATP-08 §4.5) does not reach this surface**: D2d recognises exactly two encodings of the wire `alg_id` *field* — a signed nested object, and unsigned `algorithm` metadata — whereas a `hash_anchor` prefix is a signed top-level string, which §5.1 step 2 matches against the registry and which a witness MUST NOT rescue (§4.5 exhaustiveness note).
 > - `<hex>` is the lowercase hexadecimal encoding of the hash bytes.
 > - The hash is computed over the JCS canonicalization (RFC 8785) of the evidence record with `hash_anchor` itself excluded from the input.
 
-> **N3-E-04 (hash anchor verification)**: A verifier presented with a `PostureEvidence` carrying a `hash_anchor` MUST recompute the hash and reject the evidence if the recomputed value does not match. Verification MUST use the algorithm declared by the `<alg_id>` prefix, NOT the verifier's preferred algorithm. This is binding D1 from `eatp/08-algorithm-identifier.md@v1.4`: the parent's algorithm and parent's canonical form determine the hash, never the current record's.
+> **N3-E-04 (hash anchor verification)**: A verifier presented with a `PostureEvidence` carrying a `hash_anchor` MUST recompute the hash and reject the evidence if the recomputed value does not match. Verification MUST use the algorithm declared by the `<alg_id>` prefix, NOT the verifier's preferred algorithm. This is binding D1 from `eatp/08-algorithm-identifier.md@v1.5`: the parent's algorithm and parent's canonical form determine the hash, never the current record's.
 
 > **N3-E-05 (hash anchor RECOMMENDED for Complete)**: Implementations claiming Complete-level conformance SHOULD populate `hash_anchor` on every `PostureEvidence` they construct. Implementations claiming Conformant-level conformance MAY omit `hash_anchor`; consumers MUST then accept evidence without it (and audit-trail integrity then rests on the dispatcher's chain rather than per-evidence linkage). Where the evidence supports a raise, its hash is REQUIRED in the `EvidenceBasis` even if `hash_anchor` is omitted (N3-E-08).
 
@@ -572,19 +592,19 @@ The 7-day interval is the suite-wide minimum. Implementations MAY enforce a long
 
 ## 6. Audit integration (binding D4)
 
-Posture transitions are state-changing operations and inherit the suite-level N-suite-5 claim: every state-changing operation emits an audit anchor via the dispatcher (EATP-09). Cross-spec citation form: `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.6`.
+Posture transitions are state-changing operations and inherit the suite-level N-suite-5 claim: every state-changing operation emits an audit anchor via the dispatcher (EATP-09). Cross-spec citation form: `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7`.
 
 ### 6.1 Dispatch contract
 
-> **N3-A-01 (transition audit anchor)**: Every successful invocation of `set_posture()` and every successful `record_transition()` MUST produce an Audit Anchor dispatched to the `posture` tier (per `eatp/09-tiered-audit-dispatcher.md@v1.6` §3.2). The anchor's `outcome` field MUST carry a `TransitionResult` with `success=true`, the prior and new posture, the dimension (or `None` for overall), and the evidence reference (or `null` if `evidence=None`). From v1.3 its subtype is `posture_transition`, and its members are those of §6.5.
+> **N3-A-01 (transition audit anchor)**: Every successful invocation of `set_posture()` and every successful `record_transition()` MUST produce an Audit Anchor dispatched to the `posture` tier (per `eatp/09-tiered-audit-dispatcher.md@v1.7` §3.2). The anchor's `outcome` field MUST carry a `TransitionResult` with `success=true`, the prior and new posture, the dimension (or `None` for overall), and the evidence reference (or `null` if `evidence=None`). From v1.3 its subtype is `posture_transition`, and its members are those of §6.5.
 
-> **N3-A-02 (anchor lineage hash)**: The anchor's lineage hash MUST cover the principal's current chain (per EATP `02-trust-lineage-chain.md@v0.6`) AND the canonical-form hash of the `PostureEvidence` if present. This lets a verifier who holds the evidence re-validate it against the anchor without trusting the store. Where the evidence is about a person, a verifier receives it only by the release of one transition that N3-S-09 allows. The hash MUST use the parent's `alg_id` per binding D1 from `eatp/08-algorithm-identifier.md@v1.4`. Where that parent is a legacy record, the `alg_id` used is the one EATP-08 §5.1 resolves for it — `eatp-v1` under **D2a** (no `alg_id` field on the wire; v1 canonical form) or under **D2d** (§4.5 pre-registry explicit form; the nested-object encoding takes the v2 canonical form, the unsigned-`algorithm`-metadata encoding the v1 form, per D1 §3.4 clause 2) — and the acceptance MUST be logged for migration tracking.
+> **N3-A-02 (anchor lineage hash)**: The anchor's lineage hash MUST cover the principal's current chain (per EATP `02-trust-lineage-chain.md@v0.7`) AND the canonical-form hash of the `PostureEvidence` if present. This lets a verifier who holds the evidence re-validate it against the anchor without trusting the store. Where the evidence is about a person, a verifier receives it only by the release of one transition that N3-S-09 allows. On an anchor that carries `record_format`, the lineage hash is that of `eatp/02` B-7(j): computed under the anchor's own `alg_id`, over the lineage object that B-7(j) gives for the subtype. On `posture_transition` its path is that of `subject_principal`, and its `bound` carries the evidence reference, which is the hash of the evidence (N3-E-03). The hash of each record listed in that object uses the `alg_id` of that record, per binding D1 from `eatp/08-algorithm-identifier.md@v1.5`. On an earlier anchor, the lineage hash uses the parent's `alg_id` per the same binding. In both cases, where such a parent or listed record is a legacy record, the `alg_id` used is the one EATP-08 §5.1 resolves for it — `eatp-v1` under **D2a** (no `alg_id` field on the wire; v1 canonical form) or under **D2d** (§4.5 pre-registry explicit form; the nested-object encoding takes the v2 canonical form, the unsigned-`algorithm`-metadata encoding the v1 form, per D1 §3.4 clause 2) — and the acceptance MUST be logged for migration tracking.
 
 > **N3-A-03 (verification surface)**: `VERIFY` operations consuming PostureStore (per PACT-04 §3.2, and per `eatp/03-operations.md@v0.6` for the four EATP operations) MUST consult `effective_posture(principal, dimensions)` for the operation's dimensions and include the returned posture in the `VerificationResult`. This ensures the verification gradient (Auto-approved, Flagged, Held, Blocked) is computed against the most-restrictive posture across dimensions touched, not against any single dimension's posture.
 
 ### 6.2 Post-recovery dual-tier emission
 
-> **N3-A-04 (post-recovery dual-tier emission)**: When `set_posture()` is invoked with `kind="post-recovery"`, the implementation MUST emit anchors to BOTH the `posture` tier AND the `recovery` tier (per `eatp/09-tiered-audit-dispatcher.md@v1.6` §3.2). Both anchors MUST carry `recovery_ritual_ref` (§6.5.1), which names the recovery that caused the write: a ritual or a vault restore. Implementations MUST NOT emit only to one tier; the dual emission is what lets the recovery tier's 7-year sealed retention cover the posture transition that the recovery induced. The `recovery` tier is sealed indefinitely (EATP-09 §4.1); N3-A-04a states the interlock that keeps this emission performable. The `event_payload` of both anchors carries `prior_postures` and `resulting_postures`, each with the five dimensions and `overall`.
+> **N3-A-04 (post-recovery dual-tier emission)**: When `set_posture()` is invoked with `kind="post-recovery"`, the implementation MUST emit anchors to BOTH the `posture` tier AND the `recovery` tier (per `eatp/09-tiered-audit-dispatcher.md@v1.7` §3.2). Both anchors MUST carry `recovery_ritual_ref` (§6.5.1), which names the recovery that caused the write: a ritual or a vault restore. Implementations MUST NOT emit only to one tier; the dual emission is what lets the recovery tier's 7-year sealed retention cover the posture transition that the recovery induced. The `recovery` tier is sealed indefinitely (EATP-09 §4.1); N3-A-04a states the interlock that keeps this emission performable. The `event_payload` of both anchors carries `prior_postures` and `resulting_postures`, each with the five dimensions and `overall`.
 
 > **N3-A-04a (sealed-tier dispatch-acceptance interlock — no post-recovery downgrade brick)**: N3-A-06 makes a successful dispatch a hard precondition for the posture write being persisted, and D6 (`binding D6 from eatp/10-shamir-recovery.md@v1.4`, N8-PO-01) makes the post-recovery downgrade to SUPERVISED mandatory. Published EATP-09 v1.0 §3.4 permitted a deployment to restrict `dispatch()` against a sealed tier ("unless the tier policy further restricts"), and the `recovery` tier is sealed indefinitely (EATP-09 §4.1). Composed, a conformant EATP-09 v1.0 deployment could make the D6 downgrade **permanently unperformable**, leaving a principal that has just completed a key reconstruction at its pre-recovery autonomy level with every retry failing identically. Therefore the `recovery` tier MUST accept `dispatch()` of post-recovery posture anchors **despite** its indefinite seal: the EATP-09 §3.4 "further restricts" escape MUST NOT be exercised against the `recovery` tier for the N3-A-04 emission. The indefinite seal blocks `rotate()`/compaction, **not** `dispatch()` (append-only is not append-prohibited). This interlock is ratified upstream by EATP-09 v1.1 **N9-S-01** (indefinite seal ⇒ `rotate()`/compaction blocked, `dispatch()` guaranteed), so this clause is a consumer-side restatement of an upstream guarantee rather than a local workaround. Converting "no downgrade without an audit anchor" (a fail-closed **safety** property) into "this downgrade can never complete" (a **liveness** failure) is never the intended effect of a seal. Exercised by V8(b).
 >
@@ -626,7 +646,7 @@ class TransitionResult:
 
 ### 6.5 Profiles of the posture anchors
 
-These are the profiles that `eatp/02-trust-lineage-chain.md@v0.6` B-7(c) requires. They apply to every anchor that carries `record_format` `"eatp-record-1"`. An earlier anchor keeps the layout it was signed under. The common members, the notation and the rules on arrays are in `eatp/02`, *Profile conventions*. Either framing of B-7 may be used. Every anchor under these profiles, and every earlier posture anchor, is held for the purpose `posture-decision` (N3-S-09), whoever the principal is. The profile states the purpose, and the anchor carries no member for it. The marks used here are:
+These are the profiles that `eatp/02-trust-lineage-chain.md@v0.7` B-7(c) requires. They apply to every anchor that carries `record_format` `"eatp-record-1"`. An earlier anchor keeps the layout it was signed under. The common members, the notation and the rules on arrays are in `eatp/02`, *Profile conventions*. Either framing of B-7 may be used. Every anchor under these profiles, and every earlier posture anchor, is held for the purpose `posture-decision` (N3-S-09), whoever the principal is. The profile states the purpose, and the anchor carries no member for it. The marks used here are:
 
 | Mark | JSON type |
 | --- | --- |
@@ -764,7 +784,7 @@ The kailash-py choice was driven by SQL-injection caution; modern parameterized 
 
 > **N3-R-08 (conformance-fixture meta-rule)**: A conformance fixture that fails an implementation strictly conforming to MUST and SHOULD-where-applicable is itself non-conforming. The fixture MUST be revised to match the spec text, not the other way around. This rule prevents the ratchet whereby reference-impl behaviors silently become normative through fixture inheritance.
 >
-> When a conflict arises between a fixture and the spec text, the spec text wins. When the spec text is ambiguous, the resolution MUST be documented as an amendment to this specification with the citation form `binding N3-R-08 from eatp/11-posture-store.md@v1.4`.
+> When a conflict arises between a fixture and the spec text, the spec text wins. When the spec text is ambiguous, the resolution MUST be documented as an amendment to this specification with the citation form `binding N3-R-08 from eatp/11-posture-store.md@v1.5`.
 
 ## 8. Conformance vectors
 
@@ -818,7 +838,7 @@ Adding a dimension can only lower or maintain the effective posture. An implemen
 
 **Inputs**: A `PostureEvidence` E with `hash_anchor = "eatp-v1:<hex>"` where `<hex>` is the SHA-256 hash of the JCS-canonicalized evidence (with `hash_anchor` excluded). `agent-007` is `Supervised` on `financial`, with configuration `C1` registered. Persist E via `set_posture("agent-007", Shared Planning, dimension=financial, evidence=E, basis=B)`, where B is an `EvidenceBasis` whose `evidence_ref` equals E's `hash_anchor`, whose `config_ref` is `C1`, whose `falls_to` is `Supervised` and whose other fields satisfy N3-E-08.
 
-**Expected**: A verifier reading the stored evidence MUST recompute the JCS canonicalization, hash under SHA-256 (per the `eatp-v1` algorithm tag), and assert byte equality with the stored `hash_anchor` hex. Verification under a different algorithm (e.g., the verifier's preferred SHA-512) MUST fail; per binding D1 from `eatp/08-algorithm-identifier.md@v1.4`, the parent's algorithm determines the hash. B is not part of the evidence and does not change its hash.
+**Expected**: A verifier reading the stored evidence MUST recompute the JCS canonicalization, hash under SHA-256 (per the `eatp-v1` algorithm tag), and assert byte equality with the stored `hash_anchor` hex. Verification under a different algorithm (e.g., the verifier's preferred SHA-512) MUST fail; per binding D1 from `eatp/08-algorithm-identifier.md@v1.5`, the parent's algorithm determines the hash. B is not part of the evidence and does not change its hash.
 
 ### V8 — post-recovery-write-path
 
@@ -990,13 +1010,13 @@ This section enumerates the threat models the spec defends against and the resid
 
 **Defense**: N3-E-06 mandates JCS (RFC 8785) for all evidence canonicalization. JCS is deterministic and bit-for-bit identical across implementations. Two conforming implementations cannot disagree on the canonical form. N3-E-07 mandates RFC 3339 with millisecond precision and explicit UTC offset for timestamps, eliminating the timezone-and-precision degree of freedom that would otherwise admit canonicalization drift.
 
-**Residual risk**: An attacker who finds a SHA-256 collision on two evidence payloads can forge. SHA-256 collision-resistance is the assumption inherited from `eatp-v1`. When `eatp-v2.ml-dsa` rolls out (per `eatp/08-algorithm-identifier.md@v1.4` §3.3), the collision-resistance assumption transfers to SHAKE-256.
+**Residual risk**: An attacker who finds a SHA-256 collision on two evidence payloads can forge. SHA-256 collision-resistance is the assumption inherited from `eatp-v1`. When `eatp-v2.ml-dsa` rolls out (per `eatp/08-algorithm-identifier.md@v1.5` §3.3), the collision-resistance assumption transfers to SHAKE-256.
 
 ### 10.4 Threat: emergency-downgrade burial
 
 **Description**: An attacker triggers an emergency downgrade for a principal under their control, hoping the emergency event is dispatched to the `posture` tier with 1-year retention rather than the `safety` tier with 7-year retention. After 1 year, the event ages out and the attacker can claim it never happened.
 
-**Defense**: N3-A-05 mandates dual-tier emission for emergency downgrades. The `safety` tier carries 7-year retention with sealed-at-rotation semantics (per `eatp/09-tiered-audit-dispatcher.md@v1.6` §3.2). V10 tests the dual emission. An implementation that emits only to `posture` is non-conforming.
+**Defense**: N3-A-05 mandates dual-tier emission for emergency downgrades. The `safety` tier carries 7-year retention with sealed-at-rotation semantics (per `eatp/09-tiered-audit-dispatcher.md@v1.7` §3.2). V10 tests the dual emission. An implementation that emits only to `posture` is non-conforming.
 
 **Residual risk**: An attacker who controls the dispatcher's tier-routing decision can suppress the safety-tier emission. The defense rests on the dispatcher's tier routing being implemented correctly per EATP-09; this spec's contract is "MUST emit to both tiers", not "the dispatcher MUST route correctly". Implementations are responsible for end-to-end testing.
 
@@ -1020,7 +1040,7 @@ This section enumerates the threat models the spec defends against and the resid
 
 **Description**: An attacker triggers a recovery for principal `A`, then re-registers the principal under a new identifier `A'` claiming `A'` is a fresh principal. The new identifier has no `RecoveryRitualRecord`, so the cooling-off does not apply, and the attacker can install AUTONOMOUS for `A'` immediately.
 
-**Defense**: This is partially defended by the lineage chain: principal renaming is itself a Delegation Record event (per EATP `02-trust-lineage-chain.md@v0.6` Element 2). A renaming that derives `A'` from `A` carries `A`'s lineage forward, including the recovery event. An evaluator that trusts a renamed principal as fresh is misreading the lineage chain.
+**Defense**: This is partially defended by the lineage chain: principal renaming is itself a Delegation Record event (per EATP `02-trust-lineage-chain.md@v0.7` Element 2). A renaming that derives `A'` from `A` carries `A`'s lineage forward, including the recovery event. An evaluator that trusts a renamed principal as fresh is misreading the lineage chain.
 
 **Residual risk**: An attacker who can register a genuinely fresh principal (not a rename) can bypass the cooling-off because the cooling-off attaches to the recovered identity, not to the human behind it. This is a known limitation of cryptographic identity: the system cannot distinguish "fresh principal from same human" from "fresh principal from different human" without out-of-band attestation. Mitigation rests on operational controls (KYC at principal registration), not on this spec.
 
@@ -1059,11 +1079,11 @@ Two further limits follow from the rules. A clock that jumps ahead by mistake en
 ## 11. Cross-references
 
 - [EATP Core Thesis](https://github.com/terrene-foundation/publications/blob/main/EATP-Core-Thesis.md) (Hong, 2026b) — five trust postures, verification gradient.
-- `eatp/02-trust-lineage-chain.md@v0.6` — five constraint dimensions.
+- `eatp/02-trust-lineage-chain.md@v0.7` — five constraint dimensions.
 - `eatp/03-operations.md@v0.6` — the four EATP operations (ESTABLISH, DELEGATE, VERIFY, AUDIT) that consume PostureStore via the verification surface (N3-A-03).
-- `eatp/07-conformance.md@v0.9` — conformance-level taxonomy this spec extends.
-- `eatp/08-algorithm-identifier.md@v1.4` — D1, D3 inheritance for `hash_anchor`.
-- `eatp/09-tiered-audit-dispatcher.md@v1.6` — D4 inheritance for tier model and audit emission.
+- `eatp/07-conformance.md@v0.10` — conformance-level taxonomy this spec extends.
+- `eatp/08-algorithm-identifier.md@v1.5` — D1, D3 inheritance for `hash_anchor`.
+- `eatp/09-tiered-audit-dispatcher.md@v1.7` — D4 inheritance for tier model and audit emission.
 - `eatp/10-shamir-recovery.md@v1.4` — D6 inheritance for post-recovery write path and 7-day cooling-off.
 - `eatp/12-trust-vault-key-binding.md@v1.3` — N12-RT-05: a vault restore also causes the post-recovery write, and its anchor is named in `recovery_ritual_ref` (§6.5.1).
 - `kailash` on PyPI — reference implementation in `kailash/trust/posture/`.
@@ -1077,15 +1097,15 @@ This spec inherits and is inherited by the following:
 
 | Direction     | Spec                                           | Decision               | Citation form                                              |
 | ------------- | ---------------------------------------------- | ---------------------- | ---------------------------------------------------------- |
-| Inherits from | `eatp/08-algorithm-identifier.md@v1.4`  | D1, D3                 | `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.4` |
-| Inherits from | `eatp/08-algorithm-identifier.md@v1.4`  | D2a/b/c/d              | via N-suite-3                                              |
-| Inherits from | `eatp/09-tiered-audit-dispatcher.md@v1.6` | D4; **N9-S-01**; §4.1 tier set and sealing policies (`posture`, `recovery`, `safety`) | `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.6`; N3-A-04a restates N9-S-01 consumer-side. **Not a D4-only consumer** — see §0 |
+| Inherits from | `eatp/08-algorithm-identifier.md@v1.5`  | D1, D3                 | `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.5` |
+| Inherits from | `eatp/08-algorithm-identifier.md@v1.5`  | D2a/b/c/d              | via N-suite-3                                              |
+| Inherits from | `eatp/09-tiered-audit-dispatcher.md@v1.7` | D4; **N9-S-01**; §4.1 tier set and sealing policies (`posture`, `recovery`, `safety`) | `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7`; N3-A-04a restates N9-S-01 consumer-side. **Not a D4-only consumer** — see §0 |
 | Inherits from | `eatp/10-shamir-recovery.md@v1.4`         | D6                     | `binding D6 from eatp/10-shamir-recovery.md@v1.4`          |
-| Owns          | this spec                                      | D5                     | `binding D5 from eatp/11-posture-store.md@v1.4`            |
-| Inherited by  | PACT-04 McpGovernanceEnforcer                  | D5                     | `binding D5 from eatp/11-posture-store.md@v1.4`            |
-| Inherited by  | PACT-05 ENVELOPE.md                            | D5, posture vocabulary | `binding D5 from eatp/11-posture-store.md@v1.4`            |
+| Owns          | this spec                                      | D5                     | `binding D5 from eatp/11-posture-store.md@v1.5`            |
+| Inherited by  | PACT-04 McpGovernanceEnforcer                  | D5                     | `binding D5 from eatp/11-posture-store.md@v1.5`            |
+| Inherited by  | PACT-05 ENVELOPE.md                            | D5, posture vocabulary | `binding D5 from eatp/11-posture-store.md@v1.5`            |
 
-Per `eatp/00-suite-conformance.md` §3, citations to D5 from downstream specs MUST pin to `eatp/11-posture-store.md@v1.4`. Amendments to D5 (the effective-posture function, the fallback chain, the total-order assumption) MUST emit a follow-up amendment-issue listing every citing spec for re-validation.
+Per `eatp/00-suite-conformance.md` §3, citations to D5 from downstream specs MUST pin to `eatp/11-posture-store.md@v1.5`. Amendments to D5 (the effective-posture function, the fallback chain, the total-order assumption) MUST emit a follow-up amendment-issue listing every citing spec for re-validation.
 
 ## 13. Appendix B — Worked example: a full transition
 
@@ -1142,7 +1162,7 @@ record = posture_store.set_posture(
 - `event_payload`: the common members of `eatp/02` B-7(c), with `subtype="posture_transition"` and `tier="posture"`; `subject_principal="agent-payments-001"`; and `kind=null`.
 - `outcome.status`: `completed`. `outcome.result`: `UPGRADE`.
 - `outcome.transition_result`: `TransitionResult(success=True, from_posture=Supervised, to_posture=Continuous Insight, transition_type=UPGRADE, dimension=financial, evidence_ref=evidence.hash_anchor, reason="evidence-supported", timestamp=2027-05-15T10:45:00.000Z, basis=basis)`. The evaluator's sentence stays in the evidence and does not appear on the anchor.
-- `lineage_hash`: covers the principal's chain plus the canonical-form hash of the evidence (per N3-A-02), under `eatp-v1` algorithm.
+- `lineage_hash`: covers the principal's chain plus the canonical-form hash of the evidence (per N3-A-02), under the anchor's own algorithm, `eatp-v1`.
 - The anchor is dispatched atomically with the store write (per N3-S-03).
 
 The signed bytes of this anchor are fixture 1 of Appendix E.
@@ -1239,7 +1259,7 @@ Before any code change:
 
 1. Run V1–V14 against the migrated deployment.
 2. Document any §7 MAY ratifications the deployment has chosen (e.g., agent-id regex enforcement, 10000 history bound).
-3. Publish a conformance report citing this spec at `eatp/11-posture-store.md@v1.4`.
+3. Publish a conformance report citing this spec at `eatp/11-posture-store.md@v1.5`.
 
 The migration runbook above is illustrative. Organizations with non-kailash-py deployments will follow a similar structure with implementation-specific differences. The phases (assess, extend schemas, implement function, implement audit, implement cooling-off, implement evidence expiry, declare) are stable across implementations.
 

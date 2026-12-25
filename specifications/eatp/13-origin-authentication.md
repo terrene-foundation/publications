@@ -1,13 +1,13 @@
 # EATP-13: Origin Authentication (SAFR BH3)
 
-**Status**: Published; v1.1 erratum (supersedes v1.0.1)
-**Version**: 1.1
-**Date**: 2026-12-23
-**Supersedes**: v1.0.1 (2026-08-25), v1.0 (2026-07-13)
+**Status**: Published; v1.2 erratum (supersedes v1.1)
+**Version**: 1.2
+**Date**: 2026-12-25
+**Supersedes**: v1.1 (2026-12-23), v1.0.1 (2026-08-25), v1.0 (2026-07-13)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
 **Arbiter**: the byte contract of OA1–OA4, not any implementation (§2)
-**Inherits**: `binding D3 from eatp/08-algorithm-identifier.md@v1.4` (JCS canonical form for signed records)
+**Inherits**: `binding D3 from eatp/08-algorithm-identifier.md@v1.5` (JCS canonical form for signed records)
 **Composes with**: `subject_hash` of the EATP v3.0 draft, which is not yet published (external-subject anchoring, EATP v3 §5); both are conditional signing-pre-image keys (§10)
 
 ---
@@ -16,7 +16,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.9`: **Compatible**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`: **Compatible**, **Conformant**, **Complete**.
 
 This spec adopts the JSON Canonicalization Scheme (JCS, RFC 8785) as the canonical form for EATP signed records, per `eatp/08-algorithm-identifier.md` §3.2 (binding D3). Every byte-level claim below is stated over JCS-canonical bytes.
 
@@ -56,6 +56,12 @@ _`eatp/03-operations.md` re-pinned `@v0.5` → `@v0.6` on 2026-12-24. **Reviewed
 
 _`eatp/08-algorithm-identifier.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-24. **Reviewed against** v1.4, which does not count a witness run by the Foundation for an adoption or first-v2 marker (D2c, §4.3). **Basis:** D3 (§3.2) and D1 (§3.4) are unchanged. §10 leaves everything about `alg_id` to EATP-08, legacy records included, so the limit on markers has nothing to change here._
 
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.6` → `@v0.7` on 2026-12-25. **Reviewed against** v0.7, which says how an anchor's signature is made and written (B-7(i)) and what `lineage_hash` covers (B-7(j)), and closes the signed members of Genesis, Delegation, Constraint Envelope and Capability Attestation records that carry its new format marker (LR-1 to LR-7). **Basis:** the place of `origin` in each framing (B-7) and the rules of Section 6 that OA1 and OA5 use are unchanged. A marked delegation (LR-2) and a trace admit `origin` as OA3 and OA5 place it, and OA-V12 tests both._
+
+_`eatp/07-conformance.md` re-pinned `@v0.9` → `@v0.10` on 2026-12-25. **Reviewed against** v0.10, which names SIG-1 to SIG-5 of `eatp/08`, and B-7(j) and the format marker of `eatp/02`, at Levels 1 and 2. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
+_`eatp/08-algorithm-identifier.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which says what an Ed25519 signature covers, how it is checked and how it is written (§3.5, SIG-1 to SIG-5), adds three error codes and vectors V10 to V12, and has D2a read the date of a Genesis Record from `created`. **Basis:** D3 (§3.2) and D1 (§3.4) are unchanged. SIG-1 to SIG-3 now fix the signature that covers an origin, and OA-V12 uses that form. SIG-5 separates kinds of record by their members, and `origin` is not one that it bars._
+
 ## 0.1 Errata summary (v1.0.1)
 
 v1.0.1 is a **documentation-grade erratum**. It originates no requirement, changes no conformance vector, and alters no byte contract. It makes editorial corrections to the header and §9. The byte contract is the arbiter (§2).
@@ -72,9 +78,20 @@ This is a MINOR erratum over v1.0.1. `eatp/02-trust-lineage-chain.md` v0.4 B-7 f
 
 The bytes of a record in any other layout do not change. `eatp/02` cites OA2 and OA4 and is published with this version.
 
+### 0.1.2 Errata summary (v1.2)
+
+This is a MINOR erratum over v1.1. No signed byte changes.
+
+| Erratum | Defect in v1.1 | Resolution in v1.2 |
+| --- | --- | --- |
+| E4 (where the declared origin is) | OA4 has the verifier read the object that the record carries, and no clause names the member. A verifier could not find it, and then treated the record as stripped. | §3.4 names it `declared_origin`. |
+| E5 (nothing to test against) | No vector held an origin, a key and a signature. | OA-V12. |
+
+**What an existing deployment must do.** In this order: verifiers read `declared_origin` beside the name they read today; emitters then write it; holders MAY rename the member on stored records, because it is not signed.
+
 ## 1. Scope
 
-EATP signed evidence and audit records (Delegation Records, Audit Anchors, and any signed action-trace record per `eatp/02-trust-lineage-chain.md@v0.6` and `eatp/03-operations.md@v0.6`) prove the **integrity** of the record the signer constructs: a valid signature attests that the signed bytes have not been altered since signing. They do **not** today prove that the agent-declared action-trace is bound to the **human instruction or authority that originated it**. The signature covers the record the agent itself assembles and signs, so a well-formed **fabricated** trace — a matching trace structure, a fresh valid signature under the agent's own key, and an **arbitrary declared origin** — passes signature verification. Nothing in the signed pre-image binds the declared trace to a real originating instruction.
+EATP signed evidence and audit records (Delegation Records, Audit Anchors, and any signed action-trace record per `eatp/02-trust-lineage-chain.md@v0.7` and `eatp/03-operations.md@v0.6`) prove the **integrity** of the record the signer constructs: a valid signature attests that the signed bytes have not been altered since signing. They do **not** today prove that the agent-declared action-trace is bound to the **human instruction or authority that originated it**. The signature covers the record the agent itself assembles and signs, so a well-formed **fabricated** trace — a matching trace structure, a fresh valid signature under the agent's own key, and an **arbitrary declared origin** — passes signature verification. Nothing in the signed pre-image binds the declared trace to a real originating instruction.
 
 This specification adds **origin authentication**: a rule that binds the identity of the originating instruction **into the canonical signing pre-image**, so that a trace whose declared origin does not match the origin the signature actually covers fails verification. It specifies:
 
@@ -89,9 +106,9 @@ This spec aligns EATP with **MAS SAFR v1.0** (SAFR = **Safeguards for Agentic Fi
 ### Out of scope
 
 - The **content** or schema of the originating-instruction object itself (the "origin"). This spec treats the origin as an opaque JCS-canonicalizable object and binds a hash of it; what fields an origin carries is defined by the deployment and by upstream instruction-provenance standards, not here.
-- **Who** is authorized to be an origin (authorization is EATP trust-lineage and PACT envelope concerns, `eatp/02-trust-lineage-chain.md@v0.6`, PACT-05); this spec authenticates the _binding_, not the _authority_.
+- **Who** is authorized to be an origin (authorization is EATP trust-lineage and PACT envelope concerns, `eatp/02-trust-lineage-chain.md@v0.7`, PACT-05); this spec authenticates the _binding_, not the _authority_.
 - The signature and hash **algorithms** for the record signature (governed by EATP-08; this spec is algorithm-agnostic for the outer record signature and rides whatever `alg_id` the record carries). Note the origin hash itself is always SHA-256 (OA1), like its `reasoning_trace_hash` / `subject_hash` siblings.
-- Transport and storage of the declared origin object (implementation-defined; this spec specifies the pre-image contract, not the wire envelope that carries the origin object alongside the record).
+- Transport and storage of the declared origin object, apart from the name of the member that carries it (OA4). The rest is implementation-defined; this spec specifies the pre-image contract, not the wire envelope that carries the origin object alongside the record.
 
 ## 2. Motivation
 
@@ -113,9 +130,9 @@ Let `origin` be the originating-instruction object the record declares. The **or
 origin_hash = SHA-256( JCS-canonical-bytes( origin ) )
 ```
 
-`origin_hash` is **always SHA-256**, independent of the record's `alg_id`. It is rendered for binding (OA2) as the lowercase-hex string `sha256:<64-lowercase-hex>` — the same `sha256:<hex>` rendering EATP uses for `reasoning_trace_hash` (`eatp/02-trust-lineage-chain.md@v0.6` §6) and EATP v3 `subject_hash` (§5). Origin hash rides SHA-256 for the same reason those two component hashes do: it is an internal component of _this_ record's own pre-image, computed by this record's signer and re-checked by this record's verifier — it never crosses a record boundary, so the EATP-08 D1 parent's-algorithm rule (which governs a _parent's_ hash across a chain ref) does not reach it. A future hash-agility migration retires `origin_hash`, `reasoning_trace_hash`, and `subject_hash` uniformly, as one decision, not per-record via `alg_id`.
+`origin_hash` is **always SHA-256**, independent of the record's `alg_id`. It is rendered for binding (OA2) as the lowercase-hex string `sha256:<64-lowercase-hex>` — the same `sha256:<hex>` rendering EATP uses for `reasoning_trace_hash` (`eatp/02-trust-lineage-chain.md@v0.7` §6) and EATP v3 `subject_hash` (§5). Origin hash rides SHA-256 for the same reason those two component hashes do: it is an internal component of _this_ record's own pre-image, computed by this record's signer and re-checked by this record's verifier — it never crosses a record boundary, so the EATP-08 D1 parent's-algorithm rule (which governs a _parent's_ hash across a chain ref) does not reach it. A future hash-agility migration retires `origin_hash`, `reasoning_trace_hash`, and `subject_hash` uniformly, as one decision, not per-record via `alg_id`.
 
-**Canonicalization regime — full RFC 8785.** The origin is canonicalized under **full RFC 8785**, including RFC 8785 number canonicalization (floats permitted). This matches the sibling `subject_hash` (EATP v3 §5), which requires full RFC 8785 precisely because an external instruction/subject object may carry arbitrary JSON including non-integer numbers. The origin is NOT restricted to the EATP no-float sort-keys subset that `eatp/02-trust-lineage-chain.md@v0.6` §6 permits for the reasoning trace; §10 records this deliberate parity with `subject_hash`. Conformance MUST include RFC 8785 float-canonicalization vectors for `origin` (aligned with the `subject_hash` float vectors).
+**Canonicalization regime — full RFC 8785.** The origin is canonicalized under **full RFC 8785**, including RFC 8785 number canonicalization (floats permitted). This matches the sibling `subject_hash` (EATP v3 §5), which requires full RFC 8785 precisely because an external instruction/subject object may carry arbitrary JSON including non-integer numbers. The origin is NOT restricted to the EATP no-float sort-keys subset that `eatp/02-trust-lineage-chain.md@v0.7` §6 permits for the reasoning trace; §10 records this deliberate parity with `subject_hash`. Conformance MUST include RFC 8785 float-canonicalization vectors for `origin` (aligned with the `subject_hash` float vectors).
 
 **Origin equality is _canonical_ equality (numeric-identity caveat).** Because canonicalization is deliberately non-injective over numbers, two origin objects that differ only in a **canonically-equivalent number** produce identical canonical bytes and therefore the identical `origin_hash`: `{"n":1}` / `{"n":1.0}` / `{"n":1e0}` are one origin; `-0` and `0` are one origin; and, under RFC 8785 / I-JSON, two distinct integers **above 2⁵³** that round to the same IEEE-754 double are one origin. This is a property of canonicalization, not of SHA-256. Consequently, **security-relevant origin identity MUST NOT be carried in a raw number**: an origin whose identity distinguishes instructions by a numeric field above 2⁵³, or by float precision, is not reliably bound. Implementations and deployments **MUST** encode any identity-bearing origin field as a **string** (or a number ≤ 2⁵³ used only where exact-integer semantics hold). §8 states the guarantee accordingly; OA-V9 exercises the collision pairs so an implementation cannot silently treat two canonically-equal origins as distinct.
 
@@ -137,7 +154,7 @@ If any bound is exceeded, the implementation MUST reject with `origin-oversize-r
 
 A deployment MAY tighten or (with documented justification) loosen these; it MUST NOT omit any of the three. Where a deployment participates in a closed federation that requires identical accept/reject behavior across parties, that federation MAY additionally pin the three limits by profile — but that is a deployment-profile decision, not a requirement of this spec.
 
-This rule is binding **OA1**. Cross-spec citation form: `binding OA1 from eatp/13-origin-authentication.md@v1.1`.
+This rule is binding **OA1**. Cross-spec citation form: `binding OA1 from eatp/13-origin-authentication.md@v1.2`.
 
 ### 3.2 OA2 — Binding is a sorted canonical-JSON key, not a raw-byte suffix
 
@@ -153,9 +170,9 @@ Binding as a JSON key rather than a trailing-byte suffix is normative for two re
 
 **`origin` is a reserved pre-image member.** The member name `origin` is **spec-owned** in the signing pre-image: it is inserted by OA2 and derived by OA4, never carried as an independently-settable serialized field (OA4). A record type whose own signable member set already contains a member named `origin` for any other purpose would collide with the binding — the OA2 insertion would clobber it (or produce a duplicate member, which RFC 8785 forbids). An implementation therefore **MUST reject**, with `origin-member-reserved` (§7), any record whose signable member set already contains an `origin` member from a source other than this binding; it MUST NOT insert, clobber, or silently reinterpret a pre-existing `origin`. (Record types in the EATP suite do not use `origin` as a payload field; this rule reserves it so a future record type or an attacker-influenced payload cannot smuggle a value into the binding position.) OA-V11 exercises the rejection.
 
-In substrate framing (`eatp/02-trust-lineage-chain.md@v0.6` B-7(b)), `origin` is inserted into `event_payload.anchor`, not at the top level of the signed object.
+In substrate framing (`eatp/02-trust-lineage-chain.md@v0.7` B-7(b)), `origin` is inserted into `event_payload.anchor`, not at the top level of the signed object.
 
-This rule is binding **OA2**. Cross-spec citation form: `binding OA2 from eatp/13-origin-authentication.md@v1.1`.
+This rule is binding **OA2**. Cross-spec citation form: `binding OA2 from eatp/13-origin-authentication.md@v1.2`.
 
 #### 3.2.1 Reference canonical form (illustrative)
 
@@ -192,11 +209,13 @@ This mirrors the EATP-08 implicit-v1 discipline (a record with no `alg_id` field
 
 **No sunset of its own.** Because absence is byte-identical to the legacy form, OA introduces no implicit-vN acceptance window and no sunset clause. The deeper reason: unlike EATP-08 (where a stripped `alg_id` could force _alternate-algorithm_ semantics on a v2 payload, requiring the dated/witnessed/sunset envelope), an origin strip changes the _pre-image_ and so **fails closed against the record's own signature**; and origin is permanently **opt-in**, so absence is never a violation and there is no ambiguous legacy corpus to bound. This conclusion rests on origin remaining permanently opt-in: if a future deployment or spec _mandates_ origin on a record class, the presence-discriminator and sunset questions reopen (see the OA4 strip note and §8). Where an origin-bound record also participates in EATP-08's implicit-v1 / D2d transition population, the EATP-08 rules govern the `alg_id` surface unchanged; OA composes with them (§5).
 
-This rule is binding **OA3**. Cross-spec citation form: `binding OA3 from eatp/13-origin-authentication.md@v1.1`.
+This rule is binding **OA3**. Cross-spec citation form: `binding OA3 from eatp/13-origin-authentication.md@v1.2`.
 
 ### 3.4 OA4 — The verifier derives the origin hash from the origin the record itself declares
 
 The `origin` key of OA2 exists **only in the transient signing pre-image bytes**. It is **not** an independently-settable serialized field of the record. What the record serializes is the **declared-origin object** itself (the opaque instruction object of OA1), carried alongside the record in its wire envelope.
+
+The record carries that object in the member `declared_origin`, at the top level beside `signature`, in both framings and outside the signed object. The same object serves `reasoning_signature` (OA5). A signer MUST NOT put `declared_origin` in the signed bytes. A record issued before v1.2 may carry the object under another name, and a verifier MAY read it from where its emitter published. A record that carries it in two places, with different values, MUST be rejected with `origin-binding-mismatch`.
 
 On verification, the verifier MUST:
 
@@ -218,11 +237,11 @@ Consequences:
 
 **Strip vs. discriminator (honest limitation).** Unlike its sibling `subject_hash`, which carries an unsigned-but-fail-closed `schema_version` presence discriminator, origin has **no signed or fail-closed signal that a record was minted origin-bound**. Origin presence is signalled only by the strippable, unsigned wire object. The consequence is the one above: a _strip_ is caught by fail-closed signature mismatch (correct and safe) but is not _affirmatively attributable_ as a strip. This is acceptable while origin is opt-in (a stripped record is byte-identical to a legitimate no-origin record, so there is nothing to attribute). If a future deployment mandates origin on a record class, it MUST add a presence discriminator analogous to `schema_version` so that "origin-bound but no origin object" becomes an affirmative `origin-binding-mismatch`; that is out of scope for this opt-in spec.
 
-This rule is binding **OA4**. Cross-spec citation form: `binding OA4 from eatp/13-origin-authentication.md@v1.1`.
+This rule is binding **OA4**. Cross-spec citation form: `binding OA4 from eatp/13-origin-authentication.md@v1.2`.
 
 ### 3.5 OA5 — Reasoning-signature origin overlay
 
-EATP records may carry an optional reasoning trace with its own `reasoning_signature`. Per `eatp/02-trust-lineage-chain.md@v0.6` §6 (Signing Strategy), the `reasoning_signature` pre-image in current EATP is the **JCS-canonical serialization of the `reasoning_trace` JSON object**. This is the **primary and authoritative** overlay case:
+EATP records may carry an optional reasoning trace with its own `reasoning_signature`. Per `eatp/02-trust-lineage-chain.md@v0.7` §6 (Signing Strategy), the `reasoning_signature` pre-image in current EATP is the **JCS-canonical serialization of the `reasoning_trace` JSON object**. This is the **primary and authoritative** overlay case:
 
 - **JSON-object pre-image (authoritative, matches `eatp/02` §6).** Origin binding is the OA2 key insertion applied to the reasoning-trace object: insert `"origin":"sha256:<hex>"` into the reasoning object before canonicalization. No new mechanism, no domain tag.
 
@@ -247,7 +266,7 @@ Domain-separation for the hash-chain case:
 
 A reasoning-overlay origin binding that is stripped or swapped fails by the same derive-from-declared-origin logic as OA4 (the verifier recomputes `origin_hash` from the declared origin and reconstructs the overlay); a swap/graft fails with `reasoning-origin-binding-mismatch`, a strip fails closed against the `reasoning_signature`.
 
-This rule is binding **OA5**. Cross-spec citation form: `binding OA5 from eatp/13-origin-authentication.md@v1.1`.
+This rule is binding **OA5**. Cross-spec citation form: `binding OA5 from eatp/13-origin-authentication.md@v1.2`.
 
 ## 4. Verification
 
@@ -268,11 +287,11 @@ A verifier presented with a record that carries **no** declared-origin object MU
 - **With legacy records (OA3).** Byte-identical when no origin is declared; no re-signing, no flag-day, no sunset window. Forward-compat is one-way (§3.3): a with-origin record needs an origin-auth-aware verifier.
 - **With EATP-08 (`alg_id`).** OA rides whatever `alg_id` the record's outer signature uses; the origin hash itself is always SHA-256 (OA1). A record carrying both `alg_id` and `origin` canonicalizes with both keys in JCS order (OA2). An EATP-08 implicit-v1 / D2d record MAY additionally bind an origin; the EATP-08 rules govern the `alg_id` surface and OA governs the `origin` surface independently — neither reinterprets the other.
 - **With EATP v3 (`subject_hash`).** See §10. Both are conditional pre-image keys; a record may carry neither, either, or both, and JCS orders whatever is present. Both use full RFC 8785 (float-safe), a deliberate parity.
-- **Cross-spec citation versioning.** Any amendment to OA1–OA5 MUST emit a follow-up amendment-issue listing every citing spec for re-validation (the EATP-08 §8 cross-spec-dependency discipline). This spec inherits `binding D3 from eatp/08-algorithm-identifier.md@v1.4`; if EATP-08 amends D3's canonical-form surface, this spec MUST re-pin or confirm it is unaffected.
+- **Cross-spec citation versioning.** Any amendment to OA1–OA5 MUST emit a follow-up amendment-issue listing every citing spec for re-validation (the EATP-08 §8 cross-spec-dependency discipline). This spec inherits `binding D3 from eatp/08-algorithm-identifier.md@v1.5`; if EATP-08 amends D3's canonical-form surface, this spec MUST re-pin or confirm it is unaffected.
 
 ## 6. Conformance vectors
 
-A conformant implementation MUST pass OA-V1 through OA-V6 and OA-V8 through OA-V11 at the **Conformant** level; OA-V7 (compose) is required at **Complete** level. The OA1-bound vectors (OA-V5, OA-V10) assert **fail-closed rejection at the implementation's configured bound**, not a specific pinned size — an implementation passes by rejecting an origin that exceeds _its own_ limit, per §3.1.
+A conformant implementation MUST pass OA-V1 through OA-V6 and OA-V8 through OA-V12 at the **Conformant** level; OA-V7 (compose) is required at **Complete** level. The OA1-bound vectors (OA-V5, OA-V10) assert **fail-closed rejection at the implementation's configured bound**, not a specific pinned size — an implementation passes by rejecting an origin that exceeds _its own_ limit, per §3.1.
 
 ### OA-V1: origin-bound round-trip
 
@@ -329,6 +348,29 @@ A conformant implementation MUST pass OA-V1 through OA-V6 and OA-V8 through OA-V
 **Inputs**: A record whose signable member set already contains an `origin` member from another source, presented for origin-bound signing/verification.
 **Expected**: MUST emit `origin-member-reserved` (OA2); the implementation MUST NOT clobber, duplicate, or reinterpret the pre-existing `origin`.
 
+### OA-V12: signature-known-answer
+
+**Inputs**: The origin below. Its canonical bytes are the text, and its hash is `sha256:e07fcbf67eaf485664f7bbdbd4c5d68b22e590e22e05309c87d196c67b9fb774`. The records are fixtures of `eatp/02`, each with this object in `declared_origin` and `origin` inserted in the signed bytes. The keys are the test keys printed there.
+
+```json
+{"instruction_id":"instr-2027-01-03-0001","issued_by":"role:board-01","text":"Pay approved supplier invoices up to SGD 15 000."}
+```
+
+| Record | Key | Bytes | SHA-256 | Signature |
+| --- | --- | --- | --- | --- |
+| Second marked Delegation Record | board | 631 | `06b80ceef6262734883033dc22ae6b1d5e3eae61e2b6f3a06c591968105678d2` | `F6mi2X03t49A/xa3vj8OpqtZ8o8ogGSwrrz+GSoZbJAkByLLLendHzrZZ7QVjNLPSNZi0NVy649nq4VxyKuSDA==` |
+| `action_outcome`, native | signer | 960 | `03c286c9f9a3c3168426a74b5d008e9c8e63486c6f4bbc1c75917bcae6302e2e` | `avHIMU1h+mOi4GX376u4hVimJQNhIwvVEJPn4K25/X2A2EOSaY4Rb68/G+33A4tUpfLuz3OOlxHWyz7q8cfVCg==` |
+| `action_outcome`, substrate | signer | 888 | `e671f638774bc9b86c7382c12af2d7981e509a9497002ce15ee2aa505fb40a48` | `LD9ABlhpXuaDq6/8C+9e8ZC3OpyDB1RjOpqjTA/RVHIectEpVmLDeSklebZXXzCxs3VZKilm65PxNdPHEatHAA==` |
+| The reasoning trace of the lineage vector, whose signature is `reasoning_signature` | signer | 274 | `efcf718ae45c2b9efae81371c4558665c0cf1e7b5e37f5f853b7ec4dbe4343ba` | `KOwHSXVQ6OT8DKkcV+xIe8SNcdk6+TrwbJDZISngvD7ef+4I/oZgHvlx8mWpfb67xMyJMoo9Bz7Ga/h8sv+lBg==` |
+
+The signed bytes of the first are:
+
+```json
+{"alg_id":"eatp-v1","chain_ref":"sha256:2ed67c0c2972afdd230ae8f81927163b6ba531e78d94167700ba45b0afcf429f","constraints":{"financial":{"currency":"SGD","max_transaction_amount":15000},"temporal":{"valid_until":"2027-07-01T00:00:00Z"}},"created":"2027-01-03T00:00:00Z","delegate":"role:ops-07","delegate_key":null,"delegation_depth":1,"delegator":"role:board-01","dimension_scope":["financial","temporal"],"origin":"sha256:e07fcbf67eaf485664f7bbdbd4c5d68b22e590e22e05309c87d196c67b9fb774","reasoning_required":true,"reasoning_trace_hash":null,"record_format":"eatp-lineage-1","scope":["payments.transfer"],"type":"delegation_record"}
+```
+
+**Expected**: Every signature is accepted. With the origin changed, each record gives `origin-binding-mismatch`, and the trace `reasoning-origin-binding-mismatch`. With `declared_origin` removed, the signature fails. A record whose stored members include `origin` gives `origin-member-reserved`.
+
 ## 7. Error codes
 
 The following error codes are normative. An implementation MUST emit one of these when the corresponding failure occurs. (A **strip** of a declared origin does not have its own code: it is caught by the generic fail-closed record-signature check, OA4 / OA-V3.)
@@ -353,10 +395,10 @@ The following error codes are normative. An implementation MUST emit one of thes
 
 ## 9. Cross-references
 
-- `eatp/08-algorithm-identifier.md@v1.4` — JCS canonical form for signed records (binding D3, inherited). (EATP-08 v1.2 amends D1 at §3.4 and the re-signing advice at §7.3, v1.3 amends D2a at §4.1, and v1.4 amends D2c at §4.3. D3, at §3.2, is unchanged.)
-- `eatp/02-trust-lineage-chain.md@v0.6` §6 — reasoning traces, `reasoning_trace_hash`/`reasoning_signature` (JCS over the reasoning JSON object), the `sha256:<hex>` rendering OA1 reuses.
+- `eatp/08-algorithm-identifier.md@v1.5` — JCS canonical form for signed records (binding D3, inherited). (EATP-08 v1.2 amends D1 at §3.4 and the re-signing advice at §7.3, v1.3 and v1.5 amend D2a at §4.1, and v1.4 amends D2c at §4.3. D3, at §3.2, is unchanged.)
+- `eatp/02-trust-lineage-chain.md@v0.7` §6 — reasoning traces, `reasoning_trace_hash`/`reasoning_signature` (JCS over the reasoning JSON object), the `sha256:<hex>` rendering OA1 reuses.
 - `eatp/03-operations.md@v0.6` — VERIFY operation and the verification gradient OA §4 rides.
-- `eatp/07-conformance.md@v0.9` — conformance levels (Compatible / Conformant / Complete).
+- `eatp/07-conformance.md@v0.10` — conformance levels (Compatible / Conformant / Complete).
 - EATP v3.0 draft, not yet published (`subject_hash`, external-subject anchoring) — the sibling conditional pre-image key (§10); full-RFC-8785 float precedent and `schema_version` discriminator.
 - **MAS SAFR v1.0 (Safeguards for Agentic Finance at Runtime), July 2026, Building-block BH3** — the origin-authentication recommendation this spec encodes. SAFR v1.0 is a non-binding white paper (specifies / recommends). BH3 is rendered in §1/§2 as a paraphrase, not a verbatim quotation; a deployment quoting BH3 verbatim MUST verify the exact string against the MAS primary document.
 - RFC 2119, RFC 8174 — normative keyword conventions.
@@ -367,7 +409,7 @@ The following error codes are normative. An implementation MUST emit one of thes
 
 The EATP v3.0 draft adds a conditional `subject_hash` to the Audit Anchor signing payload — present only when an external governed artifact is anchored, byte-identical to v2.2 when absent. `subject_hash` and `origin` are **orthogonal and complementary** conditional pre-image keys:
 
-An Audit Anchor under `record_format` `"eatp-record-1"` MUST NOT carry `subject_hash`, because `eatp/02-trust-lineage-chain.md@v0.6` B-7 does not list it. Adding it there needs a new `record_format` value. What follows applies to other records, and to Audit Anchors without `record_format`.
+An Audit Anchor under `record_format` `"eatp-record-1"` MUST NOT carry `subject_hash`, because `eatp/02-trust-lineage-chain.md@v0.7` B-7 does not list it. Adding it there needs a new `record_format` value. What follows applies to other records, and to Audit Anchors without `record_format`.
 
 - `subject_hash` binds a record to the **external artifact it governs** (what the action was _about_).
 - `origin` binds a record to the **instruction that originated it** (what the action _came from_).
