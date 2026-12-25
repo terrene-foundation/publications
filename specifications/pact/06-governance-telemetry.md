@@ -6,7 +6,7 @@
 **Supersedes**: v1.0 (2026-12-24)
 **License**: CC BY 4.0
 **Editor**: Terrene Foundation Standards Working Group
-**Inherits**: `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier and JCS canonical form on every signed snapshot record); `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7` (dispatcher-mediated emission, tier model, retention); the signed layout of an Audit Anchor and the profile conventions of `eatp/02-trust-lineage-chain.md@v0.7` Element 5 (B-0 to B-7)
+**Inherits**: `binding D1, D3 from eatp/08-algorithm-identifier.md@v1.5` (algorithm identifier and JCS canonical form on every signed snapshot record); `binding D4 from eatp/09-tiered-audit-dispatcher.md@v1.7` (dispatcher-mediated emission, tier model, retention); the signed layout of an Audit Anchor and the profile conventions of `eatp/02-trust-lineage-chain.md@v0.8` Element 5 (B-0 to B-7)
 **Composes with**: `pact/04-mcp-governance-enforcer.md@v1.10` (the `pact_verdict` and `pact_held_resolved` anchors this spec counts), `pact/02-operating-envelope.md@v1.2` (the bypass anchors and limits, and the pass-through determination), `pact/05-envelope-schema.md@v1.7` (the envelope dimensions and the `pact_force_install` anchor), `pact/01-accountability-grammar.md@v1.2` (addresses and stable identifiers)
 
 > **Implementation status.** Nothing specified here is implemented in any Foundation artefact. No statement in this document reports shipped behaviour.
@@ -17,7 +17,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10` and the suite-level taxonomy of `eatp/00-suite-conformance.md@v1.2`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11` and the suite-level taxonomy of `eatp/00-suite-conformance.md@v1.2`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 Every cross-spec citation in this document is version-pinned. Any amendment to a cited binding MUST emit an amendment-issue naming this spec for re-validation, per the suite cross-spec amendment discipline (`eatp/09-tiered-audit-dispatcher.md@v1.7` §10).
 
@@ -77,6 +77,11 @@ role one supervisor's figures. No snapshot is rewritten.
 - `pact/04-mcp-governance-enforcer.md` `@v1.9` → `@v1.10`. **Reviewed against** v1.10, which defines invalidation events as the list in item 2 of N4-19 and cites version 1.1 of the hook contract. **Basis:** no anchor gains or loses a member. N4-7, N4-8, N4-8a, N4-10, N4-11, N4-13a, N4-21 to N4-23, N4-25, N4-27, N4-28, N4-30, N4-34 to N4-38 and B-8 are unchanged.
 - `pact/05-envelope-schema.md` `@v1.6` → `@v1.7`. **Reviewed against** v1.7, which has a tool that issues or compiles an envelope refuse a limit name that the schema does not define (N7-S-04), limits N7-Y-01 to extension keys, and says whom a change to an ancestor's envelope reaches (§6.6.1). **Basis:** N7-FI-03, N7-C-02, vectors V3, V6 and V7 and the profile of `pact_force_install` (§6.6.1) are unchanged. The new code of N7-S-04 is on `pact_skill_install_rejected`, which no metric counts.
 
+**Citations read again on 2026-12-25.**
+
+- `eatp/02-trust-lineage-chain.md` `@v0.7` → `@v0.8`. **Reviewed against** v0.8, which fixes the form in which a party proves that it holds a key (KP-1 to KP-6), has a delegator obtain that proof before it names a new key in a marked delegation (KP-5), lets `delegate_key` name the key of an agent that signs only such proofs, and says who may issue a Capability Attestation for an agent (LR-7, *Who may attest*). **Basis:** Element 5 B-0 to B-7, the older names of B-6 and the profile conventions are unchanged. A snapshot is an Audit Anchor, and a possession proof is none.
+- `eatp/07-conformance.md` `@v0.10` → `@v0.11`. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this specification cites it for the names of the conformance levels, which are unchanged.
+
 ---
 
 ## 1. Scope
@@ -131,7 +136,7 @@ Every metric in this spec is computed from records that published specifications
 | Lost detail | `tier_compacted` and `tier_purged`: `range_start`, `range_end` | `eatp/09`@v1.7 §4.4 |
 | A changed parameter | `pact_telemetry_parameter_changed` | §8.1 |
 
-**Older anchors.** An anchor signed before `eatp-record-1` keeps its bare name, such as `held_resolved`. A reader MUST count both names (`eatp/02-trust-lineage-chain.md@v0.7` B-6). An older verdict anchor has no subtype and is recognised by the content N4-30 requires. An anchor without `principal_ref` MUST NOT count towards a figure for one principal (B-4 of that specification). In this specification it counts at deployment scope only, and in no count of supervisors.
+**Older anchors.** An anchor signed before `eatp-record-1` keeps its bare name, such as `held_resolved`. A reader MUST count both names (`eatp/02-trust-lineage-chain.md@v0.8` B-6). An older verdict anchor has no subtype and is recognised by the content N4-30 requires. An anchor without `principal_ref` MUST NOT count towards a figure for one principal (B-4 of that specification). In this specification it counts at deployment scope only, and in no count of supervisors.
 
 **Holds outside MCP.** Where `verdict_anchor_hash` on a `pact_held_resolved` anchor names a `verify_outcome` anchor, the action was not evaluated by a PACT-04 enforcer. It is outside every rate in this document, numerator and denominator alike. Such resolutions MUST be counted as `resolution.outside_mcp`.
 
@@ -407,7 +412,7 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 
 > **N6T-E-01 (cadence)**: A conformant implementation MUST emit a snapshot at **deployment** scope at least **daily**. Where a deployment reports subtrees, it MUST emit one for each at least **weekly**. It MUST decide which subtrees it reports before a reporting period starts. The snapshot that closes a reporting period also carries the people figures and the counts of supervisors, and MUST be emitted within a day of the period's end. Cadences are design judgment (§0.1). A deployment MAY emit system figures more often and MUST NOT emit any figure less often.
 
-> **N6T-E-02 (the emission surface, and the tier it requires)**: Every snapshot MUST be an Audit Anchor of subtype `pact_telemetry_snapshot` (§8.1), in the signed layout of `eatp/02-trust-lineage-chain.md@v0.7` B-7, enrolled through `AuditDispatcher.dispatch()` per `eatp/09`@v1.7 **N9-D-01**. Direct writes to storage are non-conforming. Its canonical form is that of `eatp/08`@v1.5 D3.
+> **N6T-E-02 (the emission surface, and the tier it requires)**: Every snapshot MUST be an Audit Anchor of subtype `pact_telemetry_snapshot` (§8.1), in the signed layout of `eatp/02-trust-lineage-chain.md@v0.8` B-7, enrolled through `AuditDispatcher.dispatch()` per `eatp/09`@v1.7 **N9-D-01**. Direct writes to storage are non-conforming. Its canonical form is that of `eatp/08`@v1.5 D3.
 >
 > Snapshots MUST be dispatched to a deployment-provisioned tier named **`governance`**, configured append-only, not compactable, with retention of **at least 7 years**. `eatp/09`@v1.7 §4.1 permits deployment-defined tiers; it also requires that a tier neither in the five-tier reference set nor explicitly provisioned be rejected with **`unknown-tier`** (N9-D-02). **Provisioning the `governance` tier is therefore a hard precondition of PACT-06 conformance**: an implementation that emits snapshots before provisioning it will have every dispatch rejected, and MUST treat that rejection as a conformance failure rather than degrading to an unaudited local store.
 >
@@ -434,7 +439,7 @@ Two more figures are computable with a limit that a report MUST state. `bypass_g
 
 Each Audit Anchor that this specification requires has the profile below. The clause in the Owner column fixes what must be recorded; the profile fixes how it is written. Every other anchor named in this document is defined by the specification cited beside it.
 
-**How to read a profile.** The layout, the common members and the conventions are those of `eatp/02-trust-lineage-chain.md@v0.7` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time in whole seconds, `c` a commitment, `obj` an object and `[x]` an array of `x`. A type followed by `?` may be `null`, only in the case stated. **ROLE** is an `obj` with `address` `s` and `stable_id` `s`; `BOD` is its stable identifier and the empty address. `outcome` has exactly the members `status` and `result`, both `s`. A severity shown as null is JSON `null`. A *conditional* member is present exactly when its condition holds, and any other member is rejected. An array that is a set is sorted as `eatp/02` states.
+**How to read a profile.** The layout, the common members and the conventions are those of `eatp/02-trust-lineage-chain.md@v0.8` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time in whole seconds, `c` a commitment, `obj` an object and `[x]` an array of `x`. A type followed by `?` may be `null`, only in the case stated. **ROLE** is an `obj` with `address` `s` and `stable_id` `s`; `BOD` is its stable identifier and the empty address. `outcome` has exactly the members `status` and `result`, both `s`. A severity shown as null is JSON `null`. A *conditional* member is present exactly when its condition holds, and any other member is rejected. An array that is a set is sorted as `eatp/02` states.
 
 **Group AUTH** is `authorised_by` **ROLE** and, where `BOD` acted, `resolution` `obj`: `reference` `s`, a reference in the form of `eatp/02` *Reasons for an override*, never prose; `date` `t`; `recorded_by_sd` `c`, a commitment to the name of the person who recorded the resolution (`pact/01-accountability-grammar.md@v1.2` N1-G-07a). That person is not reported as having decided.
 
@@ -694,10 +699,10 @@ The report raises one high notice, on the count, and names nobody. An implementa
 - `pact/05-envelope-schema.md@v1.7` — the five dimension blocks (§3.6), classification ordinal comparison (N7-C-02) and its conformance vector V3, `force_install` and its ledger, expiry and audit anchors (§6.6.1, §7, §7.5, vectors V6/V7).
 - `pact/02-operating-envelope.md@v1.2` — emergency bypass, its limits and its anchors (§4.3, §13.2.1), the pass-through determination, a supervisor's hold figures and who receives them (§9).
 - `pact/01-accountability-grammar.md@v1.2` — addresses, containment and stable identifiers (§4), who decides during a suspension (N1-V-09), acts of `BOD` (N1-G-07a), exercised stops (N1-R-06), bridge totals and the number of approvers beyond capacity (N1-R-07).
-- `eatp/02-trust-lineage-chain.md@v0.7` — Element 5, B-0 to B-7 and *Profile conventions*.
+- `eatp/02-trust-lineage-chain.md@v0.8` — Element 5, B-0 to B-7 and *Profile conventions*.
 - `eatp/09-tiered-audit-dispatcher.md@v1.7` — dispatcher mediation (N9-D-01), tier required / `unknown-tier` (N9-D-02), the reference tier set and retention/compaction model (§4.1), retention auditability (N9-R-02), the sealed-tier liveness interlock (N9-S-01), whose reasoning N6T-B-05 follows.
 - `eatp/08-algorithm-identifier.md@v1.5` — `alg_id` and JCS canonical form for the signed snapshot (D1, D3).
-- `eatp/07-conformance.md@v0.10`, `eatp/00-suite-conformance.md@v1.2` — conformance levels and the suite-level taxonomy.
+- `eatp/07-conformance.md@v0.11`, `eatp/00-suite-conformance.md@v1.2` — conformance levels and the suite-level taxonomy.
 - **PACT Core Thesis v1.0 (Hong, 2026f), June 2026** — §4.3 positional addressing; §5.4 gradient composition and the auto-approved-to-held ratio; §9 emergency bypass tiers and the rate-limiting promise; §12.1 the 10% calibration figure; §12.8 surveillance dual-use; §12.9(1) envelope dereliction and pass-through envelopes.
 - *The Terrene Expert Corpus*, [Expert-Corpus.md](https://github.com/terrene-foundation/publications/blob/main/Expert-Corpus.md) — GP-27 (principle 27), on the use of governance records (§2.6); GP-11 and GP-18, on who sets a bound (N6T-O-04).
 - *CARE Human Competency: Working Draft for Comment*, v0.1 (not a standard) — NC-22 to NC-26a, on the use of execution records. Informative.

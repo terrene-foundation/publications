@@ -16,7 +16,7 @@
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119 and RFC 8174.
 
-Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.10`: **Compatible-Legacy**, **Conformant**, **Complete**.
+Conformance levels referenced by this spec follow `eatp/07-conformance.md@v0.11`: **Compatible-Legacy**, **Conformant**, **Complete**.
 
 Requirement identifiers in this document carry the prefix `N2-` followed by a cluster tag and a two-digit sequence (`N2-DM-01`, `N2-MT-02`, …). The clusters are `DM` (dimensions and the tightening algebra), `MT` (monotonic tightening), `EE` (Effective Envelope), `WT` (write-time enforcement), `VC` (vacancy), `DG` (degenerate envelopes), `DR` (dereliction detection), `TC` (temporal currency / TOCTOU), and `EB` (emergency bypass).
 
@@ -24,7 +24,7 @@ In this document `BOD` means the organizational root: the board or equivalent ap
 
 ### 0.1 Currency of citations
 
-Every cross-spec version pin below was read from the cited file's own `**Version**` header on **2026-12-25**, by enumerating `{eatp,pact,interoperability}/*.md`. The pins are: `eatp/00@v1.2`, `eatp/02@v0.7`, `eatp/03@v0.6`, `eatp/07@v0.10`, `eatp/08@v1.5`, `eatp/09@v1.7`, `eatp/11@v1.5`, `pact/01@v1.2`, `pact/04@v1.10`, `pact/05@v1.7`, `interoperability/02@v1.4`, and schema `constraint-envelope.schema.json@v1.1` (from its `$id`, `…/constraint-envelope/v1.1`).
+Every cross-spec version pin below was read from the cited file's own `**Version**` header on **2026-12-25**, by enumerating `{eatp,pact,interoperability}/*.md`. The pins are: `eatp/00@v1.2`, `eatp/02@v0.8`, `eatp/03@v0.6`, `eatp/07@v0.11`, `eatp/08@v1.5`, `eatp/09@v1.7`, `eatp/11@v1.5`, `pact/01@v1.2`, `pact/04@v1.10`, `pact/05@v1.7`, `interoperability/02@v1.5`, and schema `constraint-envelope.schema.json@v1.1` (from its `$id`, `…/constraint-envelope/v1.1`).
 
 ### 0.2 Pin register
 
@@ -111,6 +111,12 @@ _`pact/05-envelope-schema.md` re-pinned `@v1.6` → `@v1.7` on 2026-12-25. **Rev
 _`pact/04-mcp-governance-enforcer.md` re-pinned `@v1.9` → `@v1.10` on 2026-12-25. **Reviewed against** v1.10, which defines invalidation events as the list in item 2 of N4-19 and cites version 1.1 of the hook contract. **Basis:** N4-19 is changed in wording only: the events that §10.5 calls invalidation events now have that name there, and the list is the same. N4-9, N4-10, N4-30, N4-34 to N4-38 and §5.1 are unchanged._
 
 _`interoperability/02-mcp-transports.md` re-pinned `@v1.3` → `@v1.4` on 2026-12-25. **Reviewed against** v1.4, which requires a Capability Attestation, and proof of possession, when a Streamable HTTP or legacy SSE connection opens (N7), and cites version 1.1 of the hook contract. **Basis:** cited as the transport surface that the runtime layer composes with. N7 settles who is calling before a call reaches that layer. No clause here states how a caller is identified, and N1 to N6 are unchanged._
+
+_`eatp/02-trust-lineage-chain.md` re-pinned `@v0.7` → `@v0.8` on 2026-12-25. **Reviewed against** v0.8, which fixes the form in which a party proves that it holds a key (KP-1 to KP-6), has a delegator obtain that proof before it names a new key in a marked delegation (KP-5), lets `delegate_key` name the key of an agent that signs only such proofs, and says who may issue a Capability Attestation for an agent (LR-7, *Who may attest*). **Basis:** `N2-WT-05` is **affected in substance**: where the Delegation Record that it requires is marked and names a key new to the delegator, the delegate's proof comes first (KP-5). `N2-WT-01a` stands, because no tightening write waits for a proof. Where the delegator has once accepted a proof of the key for this delegate, it needs none. Where that key was replaced, or may be lost or stolen, or the key was never proven, the delegator tightens at once with a Delegation Record whose `delegate_key` is `null`, which needs no proof, and names a new key in a later one. The delegation lineage of Element 2 and the layout that §13.2.1 follows are unchanged._
+
+_`eatp/07-conformance.md` re-pinned `@v0.10` → `@v0.11` on 2026-12-25. **Reviewed against** v0.11, which has Level 1 make and check possession proofs as `eatp/02` KP-1 to KP-5 state, and has Levels 1 and 2 apply *Who may attest* of its LR-7. **Basis:** this spec cites it for the names of the conformance levels, which are unchanged._
+
+_`interoperability/02-mcp-transports.md` re-pinned `@v1.4` → `@v1.5` on 2026-12-25. **Reviewed against** v1.5, which fixes the form of the caller's proof, has every request carry the attestation and a proof of its own, and says which attestations and agents a server accepts (N7, V7, V8). **Basis:** cited as the transport surface that the runtime layer composes with. No clause here states how a caller is identified, and N1 to N6 are unchanged._
 
 ### 0.3 Errata summary (v1.0.1)
 
@@ -976,7 +982,7 @@ the summary anchor of `N2-WT-04`(b). The clause in the Owner column fixes what m
 it is written.
 
 **How to read a profile.** The layout, the common members and the conventions are those of
-`eatp/02-trust-lineage-chain.md@v0.7` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
+`eatp/02-trust-lineage-chain.md@v0.8` Element 5: B-0 to B-7 and *Profile conventions*. The tables do not repeat the
 common members `record_format`, `principal_ref`, `subtype`, `severity`, `verification_level` and `tier`, or, in
 substrate framing, `alg_id` and `anchor`. `s` is a string, `int` an integer, `b` a boolean, `h` a hash, `t` a time
 in whole seconds, `v` a constraint value, `c` a commitment to a name, or to free text where a profile says so, `obj` an object and `[x]` an array of `x`.
@@ -1122,12 +1128,12 @@ Each row pins the bytes for one fixed input (`eatp/02` B-3(d)). The text below t
 - `pact/04-mcp-governance-enforcer.md@v1.10` — N4-9 (single-pass), N4-10 (held-resume binding), N4-19 (cache eviction and invalidation events), N4-30 (`gradient_owner`), N4-34 to N4-38 (hold deadlines), §5.1 (warm-cache complexity claim). See §10.5.
 - `eatp/00-suite-conformance.md@v1.2` — §2.7 N-suite-4 (fail-closed default; `FailAudited` is a sub-conformance), §3.3 (version-pin re-validation discipline), §3.4 (pin register).
 - `eatp/09-tiered-audit-dispatcher.md@v1.7` — §4.1 reference tier set and retention (`safety`, `delegation`, `verify`, `posture`, `recovery`); N9-D-02 (`unknown-tier`).
-- `eatp/02-trust-lineage-chain.md@v0.7` — the delegation lineage chain that forms half of D8's ancestor envelope chain.
+- `eatp/02-trust-lineage-chain.md@v0.8` — the delegation lineage chain that forms half of D8's ancestor envelope chain.
 - `eatp/03-operations.md@v0.6` — the VERIFY operation and verification gradient the runtime layer rides.
-- `eatp/07-conformance.md@v0.10` — conformance levels.
+- `eatp/07-conformance.md@v0.11` — conformance levels.
 - `eatp/08-algorithm-identifier.md@v1.5` — signing and canonical form for envelope records (reached via `pact/05` §6.6; no requirement originated here).
 - `eatp/11-posture-store.md@v1.5` — posture transitions, named in `pact/04` N4-19's invalidation-event list.
-- `interoperability/02-mcp-transports.md@v1.4` — the transport surface the runtime layer composes with.
+- `interoperability/02-mcp-transports.md@v1.5` — the transport surface the runtime layer composes with.
 - `interoperability/schemas/constraint-envelope.schema.json@v1.1` — the canonical wire form whose thirty-four fields §3.3 assigns polarities to.
 - RFC 2119, RFC 8174 — normative keyword conventions. RFC 3339 — timestamp form. ISO 4217 — currency codes. ISO 3166-1 alpha-2 — jurisdiction codes.
 - XACML (OASIS, 2013) — the deny-overrides combining algorithm thesis §5.3 adopts and `N2-DM-03` restates at the composition layer.
